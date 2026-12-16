@@ -66,6 +66,8 @@ def main() -> int:
 
         raiz.deiconify()
         AplicacaoA(raiz=raiz, logica=logica, ao_fechar=_limpar_ao_fechar)
+        raiz.lift()
+        raiz.focus_force()
         raiz.mainloop()
         return 0
     finally:

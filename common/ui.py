@@ -211,7 +211,14 @@ class DialogoLogin(tk.Toplevel):
         self._construir()
         centrar_janela(self, 410, 260)
         self.protocol("WM_DELETE_WINDOW", self._cancelar)
-        self.transient(pai)
+        # Em Windows, transient() sobre uma janela pai oculta (withdrawn) esconde o diálogo
+        if pai.winfo_viewable():
+            self.transient(pai)
+        self.deiconify()
+        self.lift()
+        self.attributes("-topmost", True)
+        self.after(250, lambda: self.winfo_exists() and self.attributes("-topmost", False))
+        self.focus_force()
         self.grab_set()
         self.bind("<Return>", lambda _e: self._submeter())
         self.bind("<Escape>", lambda _e: self._cancelar())
