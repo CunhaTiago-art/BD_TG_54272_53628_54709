@@ -1,0 +1,49 @@
+# Registo de Progresso — Projeto BookLedger (`TG/`)
+
+> Documento vivo de acompanhamento do que já foi implementado, validado e decidido na pasta limpa `TG/`. Atualizado a cada marco concluído.
+
+---
+
+## Marco 1 — Base de Dados SQL Server Definitiva (`TG/sql/` + `TG/loader/gerar_sql_csv.py`)
+
+**Estado:** Concluído e validado estaticamente (sintaxe T-SQL, contrato 3FN, dependências entre objetos, contagens dos 8 CSV oficiais e `py_compile`).
+
+### Ficheiros Criados
+
+| Ficheiro | Finalidade | Objetos / Conteúdo Principal |
+|---|---|---|
+| `TG/sql/01_criar_bd_e_tabelas.sql` | DDL completo da BD `RastreabilidadeBD` sob colação `Latin1_General_100_CI_AS_SC_UTF8` | **17 tabelas de domínio** (`snake_case`, PKs `INT IDENTITY(1,1)`), **31 FKs** (incl. 3 compostas em `bloco`, `rececao_loja` e `venda`), **9 UKs compostas**, `CHECK`s com `COLLATE Latin1_General_BIN2` + **9 tabelas técnicas** (`7 stg_*`, `erro_importacao`, `segredo_sessao`). |
+| `TG/sql/02_funcoes.sql` | Funções definidas pelo utilizador (UDFs) | `fn_gs1_valido`, `fn_nipc_pt_valido`, `fn_sessao_valida`, `fn_sessao_utilizador`, `fn_sessao_perfil`, `fn_sessao_empresa`, `fn_sessao_loja`, `fn_calcular_hash` (SHA-256 determinístico em `VARCHAR(MAX)` UTF-8, ISO 126), `fn_detalhe_cadeia`, `fn_validar_lote` (`SemBlocos`, `EventoNaoSelado`, `EncadeamentoQuebrado`, `CadeiaComprometida`, `Valida`), `fn_classificar_alerta`. |
+| `TG/sql/03_procedures.sql` | Stored Procedures transacionais e importação CSV | `sp_obter_parametros_auth`, `sp_autenticar` (validação obrigatória de `IS_ROLEMEMBER` + `SESSION_CONTEXT` assinado por HMAC + `@@SPID`), `sp_terminar_sessao`, `sp_criar_lote`, `sp_registar_evento` (atómico + `sp_getapplock` com verificação `@lock_ret < 0` + `Recolha` para Produtor/Transformador/Distribuidor/Loja), `sp_associar_documento` (N:M), `sp_registar_rececao`, `sp_registar_venda`, `sp_validar_lote`, `sp_validar_todos` (com `OUTPUT` sem corrida), `sp_gerar_alertas_periodicos`, `sp_resolver_alerta`, `sp_atualizar_pref_notificacoes`, `sp_marcar_notificacao_lida`, `sp_criar_utilizador`, `sp_atualizar_utilizador`, e os 7 `sp_importar_*` (`;`, UTF-8, limpeza `\r`, ISO 126, documentos N:M e vendas 1-a-1 sem duplicar eventos). |
+| `TG/sql/04_triggers.sql` | Triggers de imutabilidade, integridade e alertas | `trg_bloco_imutavel`, `trg_evento_imutavel`, `trg_evento_venda_recolhido`, `trg_rececao_validar`, `trg_venda_validar`, `trg_evento_alertas_automaticos` (quebra de frio > 30 min com 2 leituras fora ou 1 fora + recuperação e escalonamento 3→4; atraso > 24 h em perecíveis após qualquer etapa operacional), `trg_lote_historico_e_recolha` (`id_utilizador` real em `historico_estado_lote`; recolha por loja com stock incluindo `INSERT` direto), `trg_alerta_notificar_e_fornecedor` (inserção automática em `notificacao` quando `notificar_alertas_alta = 1`; regra > 5 alertas/fornecedor/mês). |
+| `TG/sql/05_vistas.sql` | 6 vistas obrigatórias + estatísticas + isolamento por perfil | Obrigatórias: `v_ultimos_cinco_lotes`, `v_produtos_por_loja`, `v_alertas_ativos`, `v_classificacao_fornecedores` (inclui alertas sem `id_empresa` via `COALESCE`), `v_rastreabilidade_lote`, `v_estado_cadeias`. Estatísticas: `v_lotes_em_transporte` (desde início do trânsito sem reset), `v_novos_lotes_ultimo_mes`, `v_quebras_frio_evolucao`, `v_estatisticas_globais`, `v_estatisticas_loja`, `v_estatisticas_minha_loja`. Isolamento/suporte: `v_lotes_empresa`, `v_eventos_empresa`, `v_documentos_empresa`, `v_alertas_empresa`, `v_alertas_minha_loja`, `v_produtos_minha_loja`, `v_notificacoes_utilizador`, `v_certificacoes_lote`, `v_produtos_catalogo`, `v_empresas_catalogo`, `v_lotes_publico`, `v_auditoria_validacoes`, `v_utilizadores_admin`. |
+| `TG/sql/06_indices.sql` | Índices idempotentes (`IF NOT EXISTS`) | **21 índices**, incluindo `ix_bloco_lote_bloco`, `ix_lote_estado_validade`, `ix_alerta_tipo_alerta`, `ix_alerta_nivel`, `ix_alerta_estado_prio_nivel`, `ix_notificacao_utilizador_lida`, `ix_evento_lote_data`, `ix_ev_doc_documento`, `ix_auditoria_lote_data`. |
+| `TG/sql/07_seguranca.sql` | Controlo de acessos e privilégios mínimos | 4 roles (`rl_admin`, `rl_operador`, `rl_gestor_loja`, `rl_consumidor`), `DENY` global em `bloco`/`evento`/`segredo_sessao`/`utilizador`, isolamento de vistas por empresa/loja, permissão de importação CSV (`sp_importar_eventos` + `stg_eventos`) para `rl_operador`, e provisionamento opcional dos 4 logins via variáveis SQLCMD (sem passwords hardcoded). |
+| `TG/loader/gerar_sql_csv.py` | Gerador Python reprodutível a partir de `TG/csv/` | Lê e valida os 7 CSV oficiais (GS1, cabeçalhos, vendas 1-a-1) e gera `TG/sql/08_dados_csv_oficiais.sql` via `stg_*` + `sp_importar_*`. |
+| `TG/sql/08_dados_csv_oficiais.sql` | Povoamento oficial gerado diretamente de `TG/csv/` | **7** categorias, **14** produtos, **28** empresas (incl. 5 lojas), **24** certificações, **5** lojas, **14** lotes, **355** eventos/blocos (incl. **44** receções em loja), **82** vendas (1-a-1), **184** documentos únicos (**294** associações N:M). |
+| `TG/sql/09_seed_complementar.sql` | Povoamento complementar oficial (`RNF06`) | **19** utilizadores (2 Admin, 10 Operadores alinhados a GLNs reais, 5 Gestores `LIS01..AVE01`, 2 Consumidores — apenas hashes PBKDF2-HMAC-SHA256), enriquecimento de metadados/hashes dos 184 documentos, `sp_gerar_alertas_periodicos`, backfill de `notificacao` e `sp_validar_todos` (14 registos de auditoria). |
+| `TG/sql/00_run_all.sql` | Script mestre SQLCMD (`01` → `09`) | Execução reprodutível de raiz (`sqlcmd -S localhost\SQLEXPRESS -E -f 65001 -b -i 00_run_all.sql`). |
+
+### Contas de Utilizador Seed (`09_seed_complementar.sql` — PBKDF2-HMAC-SHA256, 200.000 iterações)
+
+- **Administradores:** `admin`, `auditor.qualidade`
+- **Operadores (App A):** `op.gardunha`, `op.queijaria`, `op.pescasnorte`, `op.gafanha`, `op.fjordlaks`, `op.nordlys`, `op.transfrio`, `op.logcentro`, `op.mirandes`, `op.hortalizas`
+- **Gestores de Loja (App B):** `gestor.lis01`, `gestor.coi01`, `gestor.cov01`, `gestor.vis01`, `gestor.ave01`
+- **Consumidores (App C):** `consumidor.ana`, `consumidor.joao`
+
+- `TG/CONTEXTO_NOVO.md` — Documento de contexto limpo e auto-contido da pasta `TG/` com todo o trabalho realizado nesta conversa e o contrato fechado de `TG/sql/`.
+- `TG/.gitignore` — Exclusões de `.venv/`, `__pycache__/`, `config.ini`, `.env`, `*.bak` e ficheiros de editor/SO.
+
+### Validações Efetuadas
+
+- `py_compile` e execução de `TG/loader/gerar_sql_csv.py` sobre `TG/csv/`: **OK** (todas as contagens exatas verificadas).
+- Validação estática completa de `TG/sql/00..09`: 17 tabelas de domínio, 31 FKs (3 compostas), 9 UKs compostas, balanço de parênteses e `BEGIN`/`END`, resolução de todas as referências `dbo.*` por ordem de dependência, ausência de `NVARCHAR` em `fn_calcular_hash`, ausência do antipadrão `SET NOCOUNT ON; IF @@ROWCOUNT = 0`, ausência de palavras-passe em claro nos scripts SQL.
+- *Nota de ambiente:* a execução em tempo real via `sqlcmd` na instância local `localhost\SQLEXPRESS` não pôde ser concluída dentro do ambiente isolado; recomenda-se executar `00_run_all.sql` na instância SQL Server 2019+ local antes dos testes de integração.
+
+---
+
+## Próximos Marcos Pendentes
+
+- [ ] **Marco 2 — Base Python Partilhada + Elemento 1:** `requirements.txt`, `config.example.ini`, `TG/common/` (`db.py`, `auth.py`, `validacao.py`, `ui.py`), `TG/loader/load_reference_data.py`, `TG/app_a_produtores/` (UI/Lógica/Dados separados — `RNF07`) e `TG/tests/` (`_comum.py`, Teste 1 e Teste 5).
+- [ ] **Marco 3 — Elemento 2 e Elemento 3:** `app_b_lojas/` (+ Testes 2 e 6) e `app_c_consumidor_auditoria/` (+ Testes 3 e 4).
+- [ ] **Marco 4 — Relatório Final e Empacotamento.**

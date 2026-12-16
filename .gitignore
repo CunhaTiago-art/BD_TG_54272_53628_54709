@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Configuração local e credenciais (nunca enviar para o GitHub)
+config.ini
+.env
+*.local.ini
+
+# Base de dados / backups / logs
+*.bak
+*.ldf
+*.mdf
+*.log
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,1949 @@
+{
+  "diagramType": 1,
+  "data": {
+    "nodes": [
+      {
+        "id": "e-produto",
+        "type": "Entity",
+        "position": {
+          "x": 420,
+          "y": 320
+        },
+        "data": {
+          "label": "produto",
+          "type": "Regular",
+          "isConnectable": true,
+          "isSelected": false
+        },
+        "measured": {
+          "width": 100,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "e-lote",
+        "type": "Entity",
+        "position": {
+          "x": 1360,
+          "y": 320
+        },
+        "data": {
+          "label": "lote",
+          "type": "Regular",
+          "isConnectable": true,
+          "isSelected": false
+        },
+        "measured": {
+          "width": 100,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "e-empresa",
+        "type": "Entity",
+        "position": {
+          "x": 1360,
+          "y": 1140
+        },
+        "data": {
+          "label": "empresa",
+          "type": "Regular",
+          "isConnectable": true,
+          "isSelected": false
+        },
+        "measured": {
+          "width": 100,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "e-loja",
+        "type": "Entity",
+        "position": {
+          "x": 2320,
+          "y": 1140
+        },
+        "data": {
+          "label": "loja",
+          "type": "Regular",
+          "isConnectable": true,
+          "isSelected": false
+        },
+        "measured": {
+          "width": 100,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "e-certificacao",
+        "type": "Entity",
+        "position": {
+          "x": 420,
+          "y": 1140
+        },
+        "data": {
+          "label": "certificacao",
+          "type": "Regular",
+          "isConnectable": true,
+          "isSelected": false
+        },
+        "measured": {
+          "width": 100,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "e-evento",
+        "type": "Entity",
+        "position": {
+          "x": 2320,
+          "y": 320
+        },
+        "data": {
+          "label": "evento",
+          "type": "Regular",
+          "isConnectable": true,
+          "isSelected": false
+        },
+        "measured": {
+          "width": 100,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "e-venda",
+        "type": "Entity",
+        "position": {
+          "x": 3240,
+          "y": 740
+        },
+        "data": {
+          "label": "venda",
+          "type": "Regular",
+          "isConnectable": true,
+          "isSelected": false
+        },
+        "measured": {
+          "width": 100,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-produto-id_produto",
+        "parentId": "e-produto",
+        "type": "Attribute",
+        "position": {
+          "x": 199,
+          "y": 50
+        },
+        "data": {
+          "label": "id_produto",
+          "types": {
+            "Unique": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-produto-codigo_ean",
+        "parentId": "e-produto",
+        "type": "Attribute",
+        "position": {
+          "x": 82,
+          "y": 120
+        },
+        "data": {
+          "label": "codigo_ean",
+          "types": {
+            "Unique": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-produto-nome",
+        "parentId": "e-produto",
+        "type": "Attribute",
+        "position": {
+          "x": -82,
+          "y": 120
+        },
+        "data": {
+          "label": "nome",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-produto-categoria",
+        "parentId": "e-produto",
+        "type": "Attribute",
+        "position": {
+          "x": -199,
+          "y": 50
+        },
+        "data": {
+          "label": "categoria",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-produto-descricao",
+        "parentId": "e-produto",
+        "type": "Attribute",
+        "position": {
+          "x": -199,
+          "y": -50
+        },
+        "data": {
+          "label": "descricao",
+          "types": {
+            "Optional": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-produto-unidade",
+        "parentId": "e-produto",
+        "type": "Attribute",
+        "position": {
+          "x": -82,
+          "y": -120
+        },
+        "data": {
+          "label": "unidade",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-produto-validade_dias",
+        "parentId": "e-produto",
+        "type": "Attribute",
+        "position": {
+          "x": 82,
+          "y": -120
+        },
+        "data": {
+          "label": "validade_dias",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-produto-conservacao",
+        "parentId": "e-produto",
+        "type": "Attribute",
+        "position": {
+          "x": 199,
+          "y": -50
+        },
+        "data": {
+          "label": "conservacao",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-produto-temp_min",
+        "parentId": "e-produto",
+        "type": "Attribute",
+        "position": {
+          "x": 365,
+          "y": 0
+        },
+        "data": {
+          "label": "temp_min",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-produto-temp_max",
+        "parentId": "e-produto",
+        "type": "Attribute",
+        "position": {
+          "x": 258,
+          "y": 159
+        },
+        "data": {
+          "label": "temp_max",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-lote-id_lote",
+        "parentId": "e-lote",
+        "type": "Attribute",
+        "position": {
+          "x": 199,
+          "y": 50
+        },
+        "data": {
+          "label": "id_lote",
+          "types": {
+            "Unique": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-lote-codigo_lote",
+        "parentId": "e-lote",
+        "type": "Attribute",
+        "position": {
+          "x": 82,
+          "y": 120
+        },
+        "data": {
+          "label": "codigo_lote",
+          "types": {
+            "Unique": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-lote-data_producao",
+        "parentId": "e-lote",
+        "type": "Attribute",
+        "position": {
+          "x": -82,
+          "y": 120
+        },
+        "data": {
+          "label": "data_producao",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-lote-data_validade",
+        "parentId": "e-lote",
+        "type": "Attribute",
+        "position": {
+          "x": -199,
+          "y": 50
+        },
+        "data": {
+          "label": "data_validade",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-lote-quantidade_inicial",
+        "parentId": "e-lote",
+        "type": "Attribute",
+        "position": {
+          "x": -199,
+          "y": -50
+        },
+        "data": {
+          "label": "quantidade_inicial",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-lote-pais_origem",
+        "parentId": "e-lote",
+        "type": "Attribute",
+        "position": {
+          "x": -82,
+          "y": -120
+        },
+        "data": {
+          "label": "pais_origem",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-lote-estado",
+        "parentId": "e-lote",
+        "type": "Attribute",
+        "position": {
+          "x": 82,
+          "y": -120
+        },
+        "data": {
+          "label": "estado",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-empresa-id_empresa",
+        "parentId": "e-empresa",
+        "type": "Attribute",
+        "position": {
+          "x": 199,
+          "y": 50
+        },
+        "data": {
+          "label": "id_empresa",
+          "types": {
+            "Unique": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-empresa-gln",
+        "parentId": "e-empresa",
+        "type": "Attribute",
+        "position": {
+          "x": 82,
+          "y": 120
+        },
+        "data": {
+          "label": "gln",
+          "types": {
+            "Unique": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-empresa-nome",
+        "parentId": "e-empresa",
+        "type": "Attribute",
+        "position": {
+          "x": -82,
+          "y": 120
+        },
+        "data": {
+          "label": "nome",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-empresa-id_fiscal",
+        "parentId": "e-empresa",
+        "type": "Attribute",
+        "position": {
+          "x": -199,
+          "y": 50
+        },
+        "data": {
+          "label": "id_fiscal",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-empresa-tipo_empresa",
+        "parentId": "e-empresa",
+        "type": "Attribute",
+        "position": {
+          "x": -199,
+          "y": -50
+        },
+        "data": {
+          "label": "tipo_empresa",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-empresa-pais",
+        "parentId": "e-empresa",
+        "type": "Attribute",
+        "position": {
+          "x": -82,
+          "y": -120
+        },
+        "data": {
+          "label": "pais",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-empresa-morada",
+        "parentId": "e-empresa",
+        "type": "Attribute",
+        "position": {
+          "x": 82,
+          "y": -120
+        },
+        "data": {
+          "label": "morada",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-empresa-cidade",
+        "parentId": "e-empresa",
+        "type": "Attribute",
+        "position": {
+          "x": 199,
+          "y": -50
+        },
+        "data": {
+          "label": "cidade",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-loja-id_loja",
+        "parentId": "e-loja",
+        "type": "Attribute",
+        "position": {
+          "x": 199,
+          "y": 50
+        },
+        "data": {
+          "label": "id_loja",
+          "types": {
+            "Unique": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-loja-codigo_loja",
+        "parentId": "e-loja",
+        "type": "Attribute",
+        "position": {
+          "x": 82,
+          "y": 120
+        },
+        "data": {
+          "label": "codigo_loja",
+          "types": {
+            "Unique": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-loja-responsavel",
+        "parentId": "e-loja",
+        "type": "Attribute",
+        "position": {
+          "x": -82,
+          "y": 120
+        },
+        "data": {
+          "label": "responsavel",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-certificacao-id_certificacao",
+        "parentId": "e-certificacao",
+        "type": "Attribute",
+        "position": {
+          "x": 199,
+          "y": 50
+        },
+        "data": {
+          "label": "id_certificacao",
+          "types": {
+            "Unique": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-certificacao-nome_certificacao",
+        "parentId": "e-certificacao",
+        "type": "Attribute",
+        "position": {
+          "x": 82,
+          "y": 120
+        },
+        "data": {
+          "label": "nome_certificacao",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-certificacao-organismo",
+        "parentId": "e-certificacao",
+        "type": "Attribute",
+        "position": {
+          "x": -82,
+          "y": 120
+        },
+        "data": {
+          "label": "organismo",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-certificacao-numero",
+        "parentId": "e-certificacao",
+        "type": "Attribute",
+        "position": {
+          "x": -199,
+          "y": 50
+        },
+        "data": {
+          "label": "numero",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-certificacao-data_emissao",
+        "parentId": "e-certificacao",
+        "type": "Attribute",
+        "position": {
+          "x": -199,
+          "y": -50
+        },
+        "data": {
+          "label": "data_emissao",
+          "types": {
+            "Optional": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-certificacao-data_validade",
+        "parentId": "e-certificacao",
+        "type": "Attribute",
+        "position": {
+          "x": -82,
+          "y": -120
+        },
+        "data": {
+          "label": "data_validade",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-evento-id_evento",
+        "parentId": "e-evento",
+        "type": "Attribute",
+        "position": {
+          "x": 199,
+          "y": 50
+        },
+        "data": {
+          "label": "id_evento",
+          "types": {
+            "Unique": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-evento-ordem_lote",
+        "parentId": "e-evento",
+        "type": "Attribute",
+        "position": {
+          "x": 82,
+          "y": 120
+        },
+        "data": {
+          "label": "ordem_lote",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-evento-tipo_evento",
+        "parentId": "e-evento",
+        "type": "Attribute",
+        "position": {
+          "x": -82,
+          "y": 120
+        },
+        "data": {
+          "label": "tipo_evento",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-evento-data_hora",
+        "parentId": "e-evento",
+        "type": "Attribute",
+        "position": {
+          "x": -199,
+          "y": 50
+        },
+        "data": {
+          "label": "data_hora",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-evento-localizacao",
+        "parentId": "e-evento",
+        "type": "Attribute",
+        "position": {
+          "x": -199,
+          "y": -50
+        },
+        "data": {
+          "label": "localizacao",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-evento-latitude",
+        "parentId": "e-evento",
+        "type": "Attribute",
+        "position": {
+          "x": -82,
+          "y": -120
+        },
+        "data": {
+          "label": "latitude",
+          "types": {
+            "Optional": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-evento-longitude",
+        "parentId": "e-evento",
+        "type": "Attribute",
+        "position": {
+          "x": 82,
+          "y": -120
+        },
+        "data": {
+          "label": "longitude",
+          "types": {
+            "Optional": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-evento-temperatura",
+        "parentId": "e-evento",
+        "type": "Attribute",
+        "position": {
+          "x": 199,
+          "y": -50
+        },
+        "data": {
+          "label": "temperatura",
+          "types": {
+            "Optional": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-evento-origem",
+        "parentId": "e-evento",
+        "type": "Attribute",
+        "position": {
+          "x": 365,
+          "y": 0
+        },
+        "data": {
+          "label": "origem",
+          "types": {
+            "Optional": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-evento-destino",
+        "parentId": "e-evento",
+        "type": "Attribute",
+        "position": {
+          "x": 258,
+          "y": 159
+        },
+        "data": {
+          "label": "destino",
+          "types": {
+            "Optional": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-evento-motivo_correcao",
+        "parentId": "e-evento",
+        "type": "Attribute",
+        "position": {
+          "x": 0,
+          "y": 225
+        },
+        "data": {
+          "label": "motivo_correcao",
+          "types": {
+            "Optional": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-evento-observacoes",
+        "parentId": "e-evento",
+        "type": "Attribute",
+        "position": {
+          "x": -258,
+          "y": 159
+        },
+        "data": {
+          "label": "observacoes",
+          "types": {
+            "Optional": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-venda-id_venda",
+        "parentId": "e-venda",
+        "type": "Attribute",
+        "position": {
+          "x": 199,
+          "y": 50
+        },
+        "data": {
+          "label": "id_venda",
+          "types": {
+            "Unique": true
+          },
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-venda-quantidade",
+        "parentId": "e-venda",
+        "type": "Attribute",
+        "position": {
+          "x": 82,
+          "y": 120
+        },
+        "data": {
+          "label": "quantidade",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "a-venda-preco_unitario",
+        "parentId": "e-venda",
+        "type": "Attribute",
+        "position": {
+          "x": -82,
+          "y": 120
+        },
+        "data": {
+          "label": "preco_unitario",
+          "types": {},
+          "isSelected": false
+        },
+        "measured": {
+          "width": 75,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "r-da_origem_a",
+        "type": "Relationship",
+        "position": {
+          "x": 960,
+          "y": 320
+        },
+        "data": {
+          "label": "da_origem_a",
+          "sourceEntityDetails": {
+            "id": "e-produto",
+            "minCardinality": "Mandatory",
+            "maxCardinality": "One"
+          },
+          "targetEntityDetails": {
+            "id": "e-lote",
+            "minCardinality": "Optional",
+            "maxCardinality": "Many"
+          },
+          "isIdentifying": false,
+          "isSelected": false
+        },
+        "measured": {
+          "width": 100,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "r-produz",
+        "type": "Relationship",
+        "position": {
+          "x": 1360,
+          "y": 730
+        },
+        "data": {
+          "label": "produz",
+          "sourceEntityDetails": {
+            "id": "e-empresa",
+            "minCardinality": "Mandatory",
+            "maxCardinality": "One"
+          },
+          "targetEntityDetails": {
+            "id": "e-lote",
+            "minCardinality": "Optional",
+            "maxCardinality": "Many"
+          },
+          "isIdentifying": false,
+          "isSelected": false
+        },
+        "measured": {
+          "width": 100,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "r-especializa_em",
+        "type": "Relationship",
+        "position": {
+          "x": 1840,
+          "y": 1140
+        },
+        "data": {
+          "label": "especializa_em",
+          "sourceEntityDetails": {
+            "id": "e-empresa",
+            "minCardinality": "Mandatory",
+            "maxCardinality": "One"
+          },
+          "targetEntityDetails": {
+            "id": "e-loja",
+            "minCardinality": "Optional",
+            "maxCardinality": "One"
+          },
+          "isIdentifying": false,
+          "isSelected": false
+        },
+        "measured": {
+          "width": 100,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "r-possui",
+        "type": "Relationship",
+        "position": {
+          "x": 890,
+          "y": 1140
+        },
+        "data": {
+          "label": "possui",
+          "sourceEntityDetails": {
+            "id": "e-empresa",
+            "minCardinality": "Mandatory",
+            "maxCardinality": "One"
+          },
+          "targetEntityDetails": {
+            "id": "e-certificacao",
+            "minCardinality": "Optional",
+            "maxCardinality": "Many"
+          },
+          "isIdentifying": false,
+          "isSelected": false
+        },
+        "measured": {
+          "width": 100,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "r-tem",
+        "type": "Relationship",
+        "position": {
+          "x": 1840,
+          "y": 320
+        },
+        "data": {
+          "label": "tem",
+          "sourceEntityDetails": {
+            "id": "e-lote",
+            "minCardinality": "Mandatory",
+            "maxCardinality": "One"
+          },
+          "targetEntityDetails": {
+            "id": "e-evento",
+            "minCardinality": "Optional",
+            "maxCardinality": "Many"
+          },
+          "isIdentifying": false,
+          "isSelected": false
+        },
+        "measured": {
+          "width": 100,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "r-executa",
+        "type": "Relationship",
+        "position": {
+          "x": 1840,
+          "y": 730
+        },
+        "data": {
+          "label": "executa",
+          "sourceEntityDetails": {
+            "id": "e-empresa",
+            "minCardinality": "Mandatory",
+            "maxCardinality": "One"
+          },
+          "targetEntityDetails": {
+            "id": "e-evento",
+            "minCardinality": "Optional",
+            "maxCardinality": "Many"
+          },
+          "isIdentifying": false,
+          "isSelected": false
+        },
+        "measured": {
+          "width": 100,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "r-corrige",
+        "type": "Relationship",
+        "position": {
+          "x": 2650,
+          "y": 70
+        },
+        "data": {
+          "label": "corrige",
+          "sourceEntityDetails": {
+            "id": "e-evento",
+            "minCardinality": "Optional",
+            "maxCardinality": "One",
+            "exactConstraints": {
+              "role": "evento corrigido"
+            }
+          },
+          "targetEntityDetails": {
+            "id": "e-evento",
+            "minCardinality": "Optional",
+            "maxCardinality": "Many",
+            "exactConstraints": {
+              "role": "correcao"
+            }
+          },
+          "isIdentifying": false,
+          "isSelected": false,
+          "isSelfReferencing": true
+        },
+        "measured": {
+          "width": 100,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "r-detalha_venda",
+        "type": "Relationship",
+        "position": {
+          "x": 2780,
+          "y": 530
+        },
+        "data": {
+          "label": "detalha_venda",
+          "sourceEntityDetails": {
+            "id": "e-evento",
+            "minCardinality": "Mandatory",
+            "maxCardinality": "One"
+          },
+          "targetEntityDetails": {
+            "id": "e-venda",
+            "minCardinality": "Optional",
+            "maxCardinality": "One"
+          },
+          "isIdentifying": false,
+          "isSelected": false
+        },
+        "measured": {
+          "width": 100,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "r-realiza",
+        "type": "Relationship",
+        "position": {
+          "x": 2780,
+          "y": 940
+        },
+        "data": {
+          "label": "realiza",
+          "sourceEntityDetails": {
+            "id": "e-loja",
+            "minCardinality": "Mandatory",
+            "maxCardinality": "One"
+          },
+          "targetEntityDetails": {
+            "id": "e-venda",
+            "minCardinality": "Optional",
+            "maxCardinality": "Many"
+          },
+          "isIdentifying": false,
+          "isSelected": false
+        },
+        "measured": {
+          "width": 100,
+          "height": 50
+        },
+        "selected": false,
+        "dragging": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "ea-e-produto-a-produto-id_produto",
+        "type": "Attribute",
+        "source": "e-produto",
+        "target": "a-produto-id_produto"
+      },
+      {
+        "id": "ea-e-produto-a-produto-codigo_ean",
+        "type": "Attribute",
+        "source": "e-produto",
+        "target": "a-produto-codigo_ean"
+      },
+      {
+        "id": "ea-e-produto-a-produto-nome",
+        "type": "Attribute",
+        "source": "e-produto",
+        "target": "a-produto-nome"
+      },
+      {
+        "id": "ea-e-produto-a-produto-categoria",
+        "type": "Attribute",
+        "source": "e-produto",
+        "target": "a-produto-categoria"
+      },
+      {
+        "id": "ea-e-produto-a-produto-descricao",
+        "type": "Attribute",
+        "source": "e-produto",
+        "target": "a-produto-descricao"
+      },
+      {
+        "id": "ea-e-produto-a-produto-unidade",
+        "type": "Attribute",
+        "source": "e-produto",
+        "target": "a-produto-unidade"
+      },
+      {
+        "id": "ea-e-produto-a-produto-validade_dias",
+        "type": "Attribute",
+        "source": "e-produto",
+        "target": "a-produto-validade_dias"
+      },
+      {
+        "id": "ea-e-produto-a-produto-conservacao",
+        "type": "Attribute",
+        "source": "e-produto",
+        "target": "a-produto-conservacao"
+      },
+      {
+        "id": "ea-e-produto-a-produto-temp_min",
+        "type": "Attribute",
+        "source": "e-produto",
+        "target": "a-produto-temp_min"
+      },
+      {
+        "id": "ea-e-produto-a-produto-temp_max",
+        "type": "Attribute",
+        "source": "e-produto",
+        "target": "a-produto-temp_max"
+      },
+      {
+        "id": "ea-e-lote-a-lote-id_lote",
+        "type": "Attribute",
+        "source": "e-lote",
+        "target": "a-lote-id_lote"
+      },
+      {
+        "id": "ea-e-lote-a-lote-codigo_lote",
+        "type": "Attribute",
+        "source": "e-lote",
+        "target": "a-lote-codigo_lote"
+      },
+      {
+        "id": "ea-e-lote-a-lote-data_producao",
+        "type": "Attribute",
+        "source": "e-lote",
+        "target": "a-lote-data_producao"
+      },
+      {
+        "id": "ea-e-lote-a-lote-data_validade",
+        "type": "Attribute",
+        "source": "e-lote",
+        "target": "a-lote-data_validade"
+      },
+      {
+        "id": "ea-e-lote-a-lote-quantidade_inicial",
+        "type": "Attribute",
+        "source": "e-lote",
+        "target": "a-lote-quantidade_inicial"
+      },
+      {
+        "id": "ea-e-lote-a-lote-pais_origem",
+        "type": "Attribute",
+        "source": "e-lote",
+        "target": "a-lote-pais_origem"
+      },
+      {
+        "id": "ea-e-lote-a-lote-estado",
+        "type": "Attribute",
+        "source": "e-lote",
+        "target": "a-lote-estado"
+      },
+      {
+        "id": "ea-e-empresa-a-empresa-id_empresa",
+        "type": "Attribute",
+        "source": "e-empresa",
+        "target": "a-empresa-id_empresa"
+      },
+      {
+        "id": "ea-e-empresa-a-empresa-gln",
+        "type": "Attribute",
+        "source": "e-empresa",
+        "target": "a-empresa-gln"
+      },
+      {
+        "id": "ea-e-empresa-a-empresa-nome",
+        "type": "Attribute",
+        "source": "e-empresa",
+        "target": "a-empresa-nome"
+      },
+      {
+        "id": "ea-e-empresa-a-empresa-id_fiscal",
+        "type": "Attribute",
+        "source": "e-empresa",
+        "target": "a-empresa-id_fiscal"
+      },
+      {
+        "id": "ea-e-empresa-a-empresa-tipo_empresa",
+        "type": "Attribute",
+        "source": "e-empresa",
+        "target": "a-empresa-tipo_empresa"
+      },
+      {
+        "id": "ea-e-empresa-a-empresa-pais",
+        "type": "Attribute",
+        "source": "e-empresa",
+        "target": "a-empresa-pais"
+      },
+      {
+        "id": "ea-e-empresa-a-empresa-morada",
+        "type": "Attribute",
+        "source": "e-empresa",
+        "target": "a-empresa-morada"
+      },
+      {
+        "id": "ea-e-empresa-a-empresa-cidade",
+        "type": "Attribute",
+        "source": "e-empresa",
+        "target": "a-empresa-cidade"
+      },
+      {
+        "id": "ea-e-loja-a-loja-id_loja",
+        "type": "Attribute",
+        "source": "e-loja",
+        "target": "a-loja-id_loja"
+      },
+      {
+        "id": "ea-e-loja-a-loja-codigo_loja",
+        "type": "Attribute",
+        "source": "e-loja",
+        "target": "a-loja-codigo_loja"
+      },
+      {
+        "id": "ea-e-loja-a-loja-responsavel",
+        "type": "Attribute",
+        "source": "e-loja",
+        "target": "a-loja-responsavel"
+      },
+      {
+        "id": "ea-e-certificacao-a-certificacao-id_certificacao",
+        "type": "Attribute",
+        "source": "e-certificacao",
+        "target": "a-certificacao-id_certificacao"
+      },
+      {
+        "id": "ea-e-certificacao-a-certificacao-nome_certificacao",
+        "type": "Attribute",
+        "source": "e-certificacao",
+        "target": "a-certificacao-nome_certificacao"
+      },
+      {
+        "id": "ea-e-certificacao-a-certificacao-organismo",
+        "type": "Attribute",
+        "source": "e-certificacao",
+        "target": "a-certificacao-organismo"
+      },
+      {
+        "id": "ea-e-certificacao-a-certificacao-numero",
+        "type": "Attribute",
+        "source": "e-certificacao",
+        "target": "a-certificacao-numero"
+      },
+      {
+        "id": "ea-e-certificacao-a-certificacao-data_emissao",
+        "type": "Attribute",
+        "source": "e-certificacao",
+        "target": "a-certificacao-data_emissao"
+      },
+      {
+        "id": "ea-e-certificacao-a-certificacao-data_validade",
+        "type": "Attribute",
+        "source": "e-certificacao",
+        "target": "a-certificacao-data_validade"
+      },
+      {
+        "id": "ea-e-evento-a-evento-id_evento",
+        "type": "Attribute",
+        "source": "e-evento",
+        "target": "a-evento-id_evento"
+      },
+      {
+        "id": "ea-e-evento-a-evento-ordem_lote",
+        "type": "Attribute",
+        "source": "e-evento",
+        "target": "a-evento-ordem_lote"
+      },
+      {
+        "id": "ea-e-evento-a-evento-tipo_evento",
+        "type": "Attribute",
+        "source": "e-evento",
+        "target": "a-evento-tipo_evento"
+      },
+      {
+        "id": "ea-e-evento-a-evento-data_hora",
+        "type": "Attribute",
+        "source": "e-evento",
+        "target": "a-evento-data_hora"
+      },
+      {
+        "id": "ea-e-evento-a-evento-localizacao",
+        "type": "Attribute",
+        "source": "e-evento",
+        "target": "a-evento-localizacao"
+      },
+      {
+        "id": "ea-e-evento-a-evento-latitude",
+        "type": "Attribute",
+        "source": "e-evento",
+        "target": "a-evento-latitude"
+      },
+      {
+        "id": "ea-e-evento-a-evento-longitude",
+        "type": "Attribute",
+        "source": "e-evento",
+        "target": "a-evento-longitude"
+      },
+      {
+        "id": "ea-e-evento-a-evento-temperatura",
+        "type": "Attribute",
+        "source": "e-evento",
+        "target": "a-evento-temperatura"
+      },
+      {
+        "id": "ea-e-evento-a-evento-origem",
+        "type": "Attribute",
+        "source": "e-evento",
+        "target": "a-evento-origem"
+      },
+      {
+        "id": "ea-e-evento-a-evento-destino",
+        "type": "Attribute",
+        "source": "e-evento",
+        "target": "a-evento-destino"
+      },
+      {
+        "id": "ea-e-evento-a-evento-motivo_correcao",
+        "type": "Attribute",
+        "source": "e-evento",
+        "target": "a-evento-motivo_correcao"
+      },
+      {
+        "id": "ea-e-evento-a-evento-observacoes",
+        "type": "Attribute",
+        "source": "e-evento",
+        "target": "a-evento-observacoes"
+      },
+      {
+        "id": "ea-e-venda-a-venda-id_venda",
+        "type": "Attribute",
+        "source": "e-venda",
+        "target": "a-venda-id_venda"
+      },
+      {
+        "id": "ea-e-venda-a-venda-quantidade",
+        "type": "Attribute",
+        "source": "e-venda",
+        "target": "a-venda-quantidade"
+      },
+      {
+        "id": "ea-e-venda-a-venda-preco_unitario",
+        "type": "Attribute",
+        "source": "e-venda",
+        "target": "a-venda-preco_unitario"
+      },
+      {
+        "id": "r-da_origem_a->e-produto;e-produto->e-lote",
+        "type": "Relationship",
+        "source": "r-da_origem_a",
+        "target": "e-produto",
+        "data": {
+          "id": "r-da_origem_a->e-produto",
+          "minCardinality": "Mandatory",
+          "maxCardinality": "One"
+        }
+      },
+      {
+        "id": "r-da_origem_a->e-lote;e-produto->e-lote",
+        "type": "Relationship",
+        "source": "r-da_origem_a",
+        "target": "e-lote",
+        "data": {
+          "id": "r-da_origem_a->e-lote",
+          "minCardinality": "Optional",
+          "maxCardinality": "Many"
+        }
+      },
+      {
+        "id": "r-produz->e-empresa;e-empresa->e-lote",
+        "type": "Relationship",
+        "source": "r-produz",
+        "target": "e-empresa",
+        "data": {
+          "id": "r-produz->e-empresa",
+          "minCardinality": "Mandatory",
+          "maxCardinality": "One"
+        }
+      },
+      {
+        "id": "r-produz->e-lote;e-empresa->e-lote",
+        "type": "Relationship",
+        "source": "r-produz",
+        "target": "e-lote",
+        "data": {
+          "id": "r-produz->e-lote",
+          "minCardinality": "Optional",
+          "maxCardinality": "Many"
+        }
+      },
+      {
+        "id": "r-especializa_em->e-empresa;e-empresa->e-loja",
+        "type": "Relationship",
+        "source": "r-especializa_em",
+        "target": "e-empresa",
+        "data": {
+          "id": "r-especializa_em->e-empresa",
+          "minCardinality": "Mandatory",
+          "maxCardinality": "One"
+        }
+      },
+      {
+        "id": "r-especializa_em->e-loja;e-empresa->e-loja",
+        "type": "Relationship",
+        "source": "r-especializa_em",
+        "target": "e-loja",
+        "data": {
+          "id": "r-especializa_em->e-loja",
+          "minCardinality": "Optional",
+          "maxCardinality": "One"
+        }
+      },
+      {
+        "id": "r-possui->e-empresa;e-empresa->e-certificacao",
+        "type": "Relationship",
+        "source": "r-possui",
+        "target": "e-empresa",
+        "data": {
+          "id": "r-possui->e-empresa",
+          "minCardinality": "Mandatory",
+          "maxCardinality": "One"
+        }
+      },
+      {
+        "id": "r-possui->e-certificacao;e-empresa->e-certificacao",
+        "type": "Relationship",
+        "source": "r-possui",
+        "target": "e-certificacao",
+        "data": {
+          "id": "r-possui->e-certificacao",
+          "minCardinality": "Optional",
+          "maxCardinality": "Many"
+        }
+      },
+      {
+        "id": "r-tem->e-lote;e-lote->e-evento",
+        "type": "Relationship",
+        "source": "r-tem",
+        "target": "e-lote",
+        "data": {
+          "id": "r-tem->e-lote",
+          "minCardinality": "Mandatory",
+          "maxCardinality": "One"
+        }
+      },
+      {
+        "id": "r-tem->e-evento;e-lote->e-evento",
+        "type": "Relationship",
+        "source": "r-tem",
+        "target": "e-evento",
+        "data": {
+          "id": "r-tem->e-evento",
+          "minCardinality": "Optional",
+          "maxCardinality": "Many"
+        }
+      },
+      {
+        "id": "r-executa->e-empresa;e-empresa->e-evento",
+        "type": "Relationship",
+        "source": "r-executa",
+        "target": "e-empresa",
+        "data": {
+          "id": "r-executa->e-empresa",
+          "minCardinality": "Mandatory",
+          "maxCardinality": "One"
+        }
+      },
+      {
+        "id": "r-executa->e-evento;e-empresa->e-evento",
+        "type": "Relationship",
+        "source": "r-executa",
+        "target": "e-evento",
+        "data": {
+          "id": "r-executa->e-evento",
+          "minCardinality": "Optional",
+          "maxCardinality": "Many"
+        }
+      },
+      {
+        "id": "r-corrige->e-evento(1);e-evento->e-evento",
+        "type": "SelfRelationship",
+        "source": "r-corrige",
+        "target": "e-evento",
+        "data": {
+          "id": "r-corrige->e-evento(1)",
+          "minCardinality": "Optional",
+          "maxCardinality": "Many",
+          "exactConstraints": {
+            "role": "correcao"
+          }
+        }
+      },
+      {
+        "id": "r-corrige->e-evento(2);e-evento->e-evento",
+        "type": "SelfRelationship",
+        "source": "e-evento",
+        "target": "r-corrige",
+        "data": {
+          "id": "r-corrige->e-evento(2)",
+          "minCardinality": "Optional",
+          "maxCardinality": "One",
+          "exactConstraints": {
+            "role": "evento corrigido"
+          }
+        }
+      },
+      {
+        "id": "r-detalha_venda->e-evento;e-evento->e-venda",
+        "type": "Relationship",
+        "source": "r-detalha_venda",
+        "target": "e-evento",
+        "data": {
+          "id": "r-detalha_venda->e-evento",
+          "minCardinality": "Mandatory",
+          "maxCardinality": "One"
+        }
+      },
+      {
+        "id": "r-detalha_venda->e-venda;e-evento->e-venda",
+        "type": "Relationship",
+        "source": "r-detalha_venda",
+        "target": "e-venda",
+        "data": {
+          "id": "r-detalha_venda->e-venda",
+          "minCardinality": "Optional",
+          "maxCardinality": "One"
+        }
+      },
+      {
+        "id": "r-realiza->e-loja;e-loja->e-venda",
+        "type": "Relationship",
+        "source": "r-realiza",
+        "target": "e-loja",
+        "data": {
+          "id": "r-realiza->e-loja",
+          "minCardinality": "Mandatory",
+          "maxCardinality": "One"
+        }
+      },
+      {
+        "id": "r-realiza->e-venda;e-loja->e-venda",
+        "type": "Relationship",
+        "source": "r-realiza",
+        "target": "e-venda",
+        "data": {
+          "id": "r-realiza->e-venda",
+          "minCardinality": "Optional",
+          "maxCardinality": "Many"
+        }
+      }
+    ],
+    "viewport": {
+      "x": 40,
+      "y": 40,
+      "zoom": 0.36
+    }
+  },
+  "name": "DER v1 — Núcleo do Domínio (BookLedger)",
+  "folder": {
+    "name": "Diagrams",
+    "folderType": 1,
+    "depth": 0,
+    "id": 1
+  },
+  "id": 1,
+  "updatedAtTimestamp": 0
+}
