@@ -47,7 +47,8 @@ Sistema de rastreabilidade de lotes alimentares numa rede de supermercados, desd
 │   ├── der.md
 │   └── esquema_relacional.md
 ├── loader/
-│   └── gerar_sql_csv.py                   # Gera sql/08_dados_csv_oficiais.sql a partir de csv/
+│   ├── gerar_sql_csv.py                   # Gera sql/08_dados_csv_oficiais.sql a partir de csv/
+│   └── definir_passwords_seed.py          # Define o hash PBKDF2 local das 19 contas seed (sem passwords em claro)
 └── sql/                                   # Scripts definitivos T-SQL (SQL Server 2019+)
     ├── 00_run_all.sql                     # Script mestre SQLCMD (executa 01 -> 09)
     ├── 01_criar_bd_e_tabelas.sql          # BD UTF-8 + 17 tabelas domínio + 9 técnicas
@@ -89,7 +90,15 @@ sqlcmd -S localhost\SQLEXPRESS -E -f 65001 -b -i 10_logins.sql `
      PWD_CONSUMIDOR="SubstituirSenhaForte4!"
 ```
 
-### 2. Regenerar o Script de Povoamento Oficial a partir de `csv/`
+### 2. Definir a Palavra-Passe Local das 19 Contas *Seed* (Apps A, B e C)
+Como o repositório nunca guarda palavras-passe em claro (`RNF03`), cada colega pode definir em 1 comando a palavra-passe de demonstração local (guardada apenas como hash PBKDF2-HMAC-SHA256 único por conta na sua instância SQL Server):
+
+```powershell
+python loader/definir_passwords_seed.py
+```
+*(Pede a palavra-passe de forma oculta no terminal, ou aceita `BOOKLEDGER_DEMO_PASSWORD` / `--username op.pescasnorte`.)*
+
+### 3. Regenerar o Script de Povoamento Oficial a partir de `csv/`
 Sempre que os ficheiros em `csv/` sejam revistos:
 
 ```powershell
