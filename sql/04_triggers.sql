@@ -533,11 +533,19 @@ BEGIN
         JOIN dbo.empresa AS e_lj ON e_lj.id_empresa = lj.id_empresa
         CROSS APPLY (
             SELECT
-                ISNULL(SUM(v.quantidade), 0) AS vend_lote,
-                ISNULL(SUM(CASE WHEN v.id_loja = lj.id_loja THEN v.quantidade ELSE 0 END), 0) AS vend_loja
-            FROM dbo.venda  AS v
-            JOIN dbo.evento AS ev ON ev.id_evento = v.id_evento
-            WHERE ev.id_lote = lr.id_lote
+                ISNULL(SUM(x.quantidade), 0) AS vend_lote,
+                ISNULL(SUM(x.qtd_loja), 0)   AS vend_loja
+            FROM (
+                -- O CASE com referência externa (lj.id_loja) é calculado fora do SUM,
+                -- porque o SQL Server não aceita agregar expressões que misturam
+                -- colunas externas e internas (Msg 8124).
+                SELECT
+                    v.quantidade,
+                    CASE WHEN v.id_loja = lj.id_loja THEN v.quantidade ELSE 0 END AS qtd_loja
+                FROM dbo.venda  AS v
+                JOIN dbo.evento AS ev ON ev.id_evento = v.id_evento
+                WHERE ev.id_lote = lr.id_lote
+            ) AS x
         ) AS vnd
         WHERE (lr.quantidade_inicial - vnd.vend_lote) > 0
           AND (rec.sem_qtd > 0 OR (rec.qtd_recebida - vnd.vend_loja) > 0)
