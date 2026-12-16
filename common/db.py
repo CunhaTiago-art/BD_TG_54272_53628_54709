@@ -1,0 +1,355 @@
+"""Ligação parametrizada a Microsoft SQL Server via pyodbc (RNF03 / RNF07).
+
+Âmbito estrito do Elemento 1 (Aplicação A — perfil Operador / role rl_operador).
+Nunca guarda palavras-passe em claro; lê credenciais de config.ini ou variáveis
+de ambiente e garante fecho seguro de cursores e drenagem de result sets.
+"""
+
+from __future__ import annotations
+
+import configparser
+import os
+import re
+from pathlib import Path
+from typing import Any, Sequence
+
+try:
+    import pyodbc
+except ImportError:  # pragma: no cover - tratado em tempo de execução se faltar pyodbc
+    pyodbc = None  # type: ignore[assignment]
+
+RAIZ_PROJETO = Path(__file__).resolve().parent.parent
+CAMINHO_CONFIG_PADRAO = RAIZ_PROJETO / "config.ini"
+
+DRIVERS_PREFERIDOS = (
+    "ODBC Driver 18 for SQL Server",
+    "ODBC Driver 17 for SQL Server",
+    "SQL Server Native Client 11.0",
+    "SQL Server",
+)
+
+
+class ErroBaseDados(Exception):
+    """Erro operacional ou de integridade devolvido pela base de dados."""
+
+    def __init__(self, mensagem: str, causa: Exception | None = None) -> None:
+        super().__init__(mensagem)
+        self.causa = causa
+
+
+class ErroConfiguracao(ErroBaseDados):
+    """Erro de configuração de ligação ou credenciais em falta."""
+
+
+def _escapar_valor_odbc(valor: str) -> str:
+    """Envolve valores com caracteres especiais ODBC em chavetas, escapando '}'."""
+    if any(ch in valor for ch in (";", "{", "}", " ")):
+        return "{" + valor.replace("}", "}}") + "}"
+    return valor
+
+
+def _parse_bool_ini(valor: str, padrao: bool) -> bool:
+    texto = (valor or "").strip().lower()
+    if texto in ("1", "true", "yes", "sim", "on"):
+        return True
+    if texto in ("0", "false", "no", "nao", "não", "off"):
+        return False
+    return padrao
+
+
+def carregar_config(caminho: Path | str | None = None) -> configparser.ConfigParser:
+    """Carrega config.ini (ou caminho indicado / BOOKLEDGER_CONFIG)."""
+    if caminho is not None:
+        ficheiro = Path(caminho)
+    elif os.environ.get("BOOKLEDGER_CONFIG"):
+        ficheiro = Path(os.environ["BOOKLEDGER_CONFIG"])
+    else:
+        ficheiro = CAMINHO_CONFIG_PADRAO
+
+    if not ficheiro.is_file():
+        raise ErroConfiguracao(
+            f"Ficheiro de configuração não encontrado: {ficheiro}\n"
+            "Copie config.example.ini para config.ini e preencha o servidor SQL Server "
+            "e a palavra-passe do login app_operador."
+        )
+
+    cfg = configparser.ConfigParser(interpolation=None)
+    cfg.read(ficheiro, encoding="utf-8")
+
+    if not cfg.has_section("sqlserver"):
+        raise ErroConfiguracao(
+            f"Secção [sqlserver] em falta no ficheiro de configuração: {ficheiro}"
+        )
+    return cfg
+
+
+def _selecionar_driver(driver_configurado: str) -> str:
+    if pyodbc is None:
+        raise ErroBaseDados(
+            "O módulo 'pyodbc' não está instalado. Execute: pip install -r requirements.txt"
+        )
+
+    disponiveis = list(pyodbc.drivers())
+    driver_cfg = driver_configurado.strip()
+
+    if driver_cfg:
+        if not disponiveis or driver_cfg in disponiveis:
+            return driver_cfg
+
+    for candidato in DRIVERS_PREFERIDOS:
+        if candidato in disponiveis:
+            return candidato
+
+    if driver_cfg:
+        return driver_cfg
+
+    raise ErroConfiguracao(
+        "Nenhum driver ODBC para Microsoft SQL Server foi detetado neste sistema. "
+        "Instale o 'ODBC Driver 18 for SQL Server' (ou 17)."
+    )
+
+
+def construir_connection_string(
+    cfg: configparser.ConfigParser,
+    secao_credenciais: str = "operador",
+) -> str:
+    """Constrói a string de ligação ODBC para o perfil Operador sem hardcoding."""
+    sec_sql = cfg["sqlserver"]
+    driver = _selecionar_driver(sec_sql.get("driver", ""))
+    servidor = sec_sql.get("servidor", "").strip()
+    porta = sec_sql.get("porta", "").strip()
+    base_dados = sec_sql.get("base_dados", "RastreabilidadeBD").strip()
+    encrypt = _parse_bool_ini(sec_sql.get("encrypt", "yes"), True)
+    trust_cert = _parse_bool_ini(sec_sql.get("trust_server_certificate", "yes"), True)
+
+    if not servidor:
+        raise ErroConfiguracao("O campo 'servidor' em [sqlserver] é obrigatório.")
+    if not base_dados:
+        raise ErroConfiguracao("O campo 'base_dados' em [sqlserver] é obrigatório.")
+
+    # Evita o erro SERVER=localhost\SQLEXPRESS, quando a porta está vazia
+    destino_servidor = f"{servidor},{porta}" if porta else servidor
+
+    if not cfg.has_section(secao_credenciais):
+        raise ErroConfiguracao(
+            f"Secção [{secao_credenciais}] em falta em config.ini."
+        )
+
+    sec_cred = cfg[secao_credenciais]
+    db_user = (
+        os.environ.get("BOOKLEDGER_DB_USER_OPERADOR", "").strip()
+        or sec_cred.get("db_user", "").strip()
+    )
+    db_password = (
+        os.environ.get("BOOKLEDGER_DB_PWD_OPERADOR", "")
+        or sec_cred.get("db_password", "")
+    )
+
+    if not db_user:
+        raise ErroConfiguracao(
+            f"O campo 'db_user' em [{secao_credenciais}] é obrigatório (ex.: app_operador)."
+        )
+    if not db_password:
+        raise ErroConfiguracao(
+            "Palavra-passe do login SQL em falta. Preencha 'db_password' em "
+            f"[{secao_credenciais}] no config.ini local ou defina a variável de ambiente "
+            "BOOKLEDGER_DB_PWD_OPERADOR."
+        )
+
+    partes = [
+        f"DRIVER={{{driver}}}",
+        f"SERVER={destino_servidor}",
+        f"DATABASE={base_dados}",
+        f"UID={_escapar_valor_odbc(db_user)}",
+        f"PWD={_escapar_valor_odbc(db_password)}",
+        f"Encrypt={'yes' if encrypt else 'no'}",
+        f"TrustServerCertificate={'yes' if trust_cert else 'no'}",
+        "APP=BookLedger-AppA",
+    ]
+    return ";".join(partes) + ";"
+
+
+def extrair_mensagem_sql(exc: Exception) -> str:
+    """Extrai uma mensagem legível em PT-PT a partir de uma exceção pyodbc."""
+    texto_bruto = ""
+    if hasattr(exc, "args") and exc.args:
+        if len(exc.args) >= 2 and isinstance(exc.args[1], str):
+            texto_bruto = exc.args[1]
+        else:
+            texto_bruto = " ".join(str(a) for a in exc.args if a is not None)
+    else:
+        texto_bruto = str(exc)
+
+    # Remove prefixos técnicos do driver ODBC ([42000] [Microsoft][ODBC ...][SQL Server])
+    limpo = re.sub(r"^(?:\[[^\]]*\]\s*)+", "", texto_bruto).strip()
+    # Remove sufixos técnicos como (50000) (SQLExecDirectW)
+    limpo = re.sub(r"\s*\(\d+\)\s*\(SQL\w+\)\s*$", "", limpo).strip()
+    # Caso haja múltiplas mensagens separadas por ; [Microsoft]...
+    limpo = re.split(r";\s*\[", limpo, maxsplit=1)[0].strip()
+
+    if "Login failed for user" in texto_bruto or "(18456)" in texto_bruto:
+        return (
+            "Falha de autenticação no SQL Server para o login configurado. "
+            "Verifique db_user e db_password em config.ini (e se executou sql/10_logins.sql)."
+        )
+    if "Named Pipes Provider" in texto_bruto or "TCP Provider" in texto_bruto or "Login timeout expired" in texto_bruto:
+        return (
+            "Não foi possível contactar o servidor SQL Server. "
+            "Verifique se o serviço SQL Server está ativo e se o campo 'servidor' em config.ini está correto."
+        )
+    if "The SELECT permission was denied" in texto_bruto or "The EXECUTE permission was denied" in texto_bruto:
+        return (
+            "Acesso recusado pela base de dados (privilégios mínimos da role rl_operador)."
+        )
+
+    return limpo or "Erro inesperado na comunicação com o SQL Server."
+
+
+class LigacaoBD:
+    """Encapsula uma ligação pyodbc mantendo o SESSION_CONTEXT assinado na sessão."""
+
+    def __init__(self, conn: Any) -> None:
+        self._conn = conn
+        self._fechada = False
+
+    @property
+    def ativa(self) -> bool:
+        return not self._fechada and self._conn is not None
+
+    def __enter__(self) -> "LigacaoBD":
+        return self
+
+    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+        self.fechar()
+
+    def fechar(self) -> None:
+        """Fecha a ligação de forma idempotente sem propagar erros de rede no fecho."""
+        if self._fechada:
+            return
+        self._fechada = True
+        if self._conn is not None:
+            try:
+                self._conn.close()
+            except Exception:
+                pass
+            finally:
+                self._conn = None
+
+    def _garantir_ativa(self) -> Any:
+        if not self.ativa:
+            raise ErroBaseDados("A ligação à base de dados já foi encerrada.")
+        return self._conn
+
+    @staticmethod
+    def _drenar_conjuntos(cur: Any) -> None:
+        while True:
+            try:
+                if not cur.nextset():
+                    break
+            except Exception:
+                break
+
+    @staticmethod
+    def _linhas_para_dicts(cur: Any) -> list[dict[str, Any]]:
+        if cur.description is None:
+            return []
+        colunas = [col[0] for col in cur.description]
+        return [dict(zip(colunas, row)) for row in cur.fetchall()]
+
+    def consultar(self, sql: str, params: Sequence[Any] = ()) -> list[dict[str, Any]]:
+        """Executa uma consulta SELECT parametrizada e devolve lista de dicionários."""
+        conn = self._garantir_ativa()
+        cur = conn.cursor()
+        try:
+            cur.execute(sql, tuple(params))
+            while cur.description is None and cur.nextset():
+                pass
+            linhas = self._linhas_para_dicts(cur)
+            self._drenar_conjuntos(cur)
+            return linhas
+        except Exception as exc:
+            raise ErroBaseDados(extrair_mensagem_sql(exc), causa=exc) from exc
+        finally:
+            try:
+                cur.close()
+            except Exception:
+                pass
+
+    def consultar_um(self, sql: str, params: Sequence[Any] = ()) -> dict[str, Any] | None:
+        """Executa uma consulta parametrizada e devolve apenas a primeira linha."""
+        linhas = self.consultar(sql, params)
+        return linhas[0] if linhas else None
+
+    def executar_sp_com_resultado(
+        self,
+        sql: str,
+        params: Sequence[Any] = (),
+    ) -> list[dict[str, Any]]:
+        """Invoca um Stored Procedure parametrizado e devolve o seu conjunto de resultados."""
+        return self.consultar(sql, params)
+
+    def executar(self, sql: str, params: Sequence[Any] = ()) -> int:
+        """Executa uma instrução SQL parametrizada (DML ou SP sem resultado tabular)."""
+        conn = self._garantir_ativa()
+        cur = conn.cursor()
+        try:
+            cur.execute(sql, tuple(params))
+            rowcount = cur.rowcount
+            self._drenar_conjuntos(cur)
+            return rowcount
+        except Exception as exc:
+            raise ErroBaseDados(extrair_mensagem_sql(exc), causa=exc) from exc
+        finally:
+            try:
+                cur.close()
+            except Exception:
+                pass
+
+    def executar_lote(self, sql: str, lista_params: Sequence[Sequence[Any]]) -> int:
+        """Executa inserções/atualizações parametrizadas em lote (ex.: dbo.stg_eventos)."""
+        if not lista_params:
+            return 0
+        conn = self._garantir_ativa()
+        cur = conn.cursor()
+        try:
+            try:
+                cur.fast_executemany = True
+            except Exception:
+                pass
+            cur.executemany(sql, [tuple(p) for p in lista_params])
+            rowcount = cur.rowcount
+            self._drenar_conjuntos(cur)
+            return rowcount
+        except Exception as exc:
+            raise ErroBaseDados(extrair_mensagem_sql(exc), causa=exc) from exc
+        finally:
+            try:
+                cur.close()
+            except Exception:
+                pass
+
+
+def abrir_ligacao(
+    caminho_config: Path | str | None = None,
+    secao_credenciais: str = "operador",
+) -> LigacaoBD:
+    """Abre uma ligação SQL Server com autocommit=True (compatível com SPs transacionais)."""
+    if pyodbc is None:
+        raise ErroBaseDados(
+            "O módulo 'pyodbc' não está instalado. Execute: pip install -r requirements.txt"
+        )
+
+    cfg = carregar_config(caminho_config)
+    conn_str = construir_connection_string(cfg, secao_credenciais=secao_credenciais)
+    timeout_str = cfg["sqlserver"].get("timeout", "10").strip()
+    try:
+        timeout = max(1, int(timeout_str))
+    except ValueError:
+        timeout = 10
+
+    try:
+        conn = pyodbc.connect(conn_str, autocommit=True, timeout=timeout)
+    except Exception as exc:
+        raise ErroBaseDados(extrair_mensagem_sql(exc), causa=exc) from exc
+
+    return LigacaoBD(conn)
