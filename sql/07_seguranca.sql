@@ -5,7 +5,7 @@
  *   - Nenhum utilizador de aplicação pode alterar ou apagar blocos/eventos
  *   - Consumidor tem acesso apenas de leitura (+ validação auditada via SP)
  *   - Operador tem isolamento por empresa e permissão para importação CSV (RF05)
- *   - Sem palavras-passe hardcoded em claro no script (criação de logins opcional via SQLCMD)
+ *   - Sem palavras-passe hardcoded em claro (logins criados à parte em 10_logins.sql)
  * ============================================================================ */
 
 USE RastreabilidadeBD;
@@ -227,66 +227,11 @@ GRANT SELECT, INSERT, DELETE ON dbo.stg_vendas        TO rl_admin;
 GO
 
 /* ============================================================================
- * 7. PROVISIONAMENTO OPCIONAL DOS 4 LOGINS / UTILIZADORES DE BD VIA SQLCMD
- *    Nunca guarda palavras-passe em claro no script.
- *    Para provisionar automaticamente, invoque via sqlcmd passando:
- *      -v PWD_ADMIN="..." PWD_OPERADOR="..." PWD_GESTOR="..." PWD_CONSUMIDOR="..."
+ * 7. LOGINS / UTILIZADORES DE BD DAS APLICAÇÕES
+ *    A criação dos 4 logins (app_admin, app_operador, app_gestor_loja,
+ *    app_consumidor) está em 10_logins.sql, executado à parte com as
+ *    palavras-passe passadas por variáveis SQLCMD (nunca guardadas em claro).
  * ============================================================================ */
-
-DECLARE @pwd_admin      NVARCHAR(128) = N'$(PWD_ADMIN)';
-DECLARE @pwd_operador   NVARCHAR(128) = N'$(PWD_OPERADOR)';
-DECLARE @pwd_gestor     NVARCHAR(128) = N'$(PWD_GESTOR)';
-DECLARE @pwd_consumidor NVARCHAR(128) = N'$(PWD_CONSUMIDOR)';
-DECLARE @sql            NVARCHAR(MAX);
-
-IF @pwd_admin NOT IN (N'', N'$(PWD_ADMIN)')
-BEGIN
-    IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = N'app_admin')
-    BEGIN
-        SET @sql = N'CREATE LOGIN [app_admin] WITH PASSWORD = N''' + REPLACE(@pwd_admin, N'''', N'''''') + N''', CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;';
-        EXEC sys.sp_executesql @sql;
-    END
-    IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = N'app_admin')
-        CREATE USER [app_admin] FOR LOGIN [app_admin];
-    ALTER ROLE rl_admin ADD MEMBER [app_admin];
-END
-
-IF @pwd_operador NOT IN (N'', N'$(PWD_OPERADOR)')
-BEGIN
-    IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = N'app_operador')
-    BEGIN
-        SET @sql = N'CREATE LOGIN [app_operador] WITH PASSWORD = N''' + REPLACE(@pwd_operador, N'''', N'''''') + N''', CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;';
-        EXEC sys.sp_executesql @sql;
-    END
-    IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = N'app_operador')
-        CREATE USER [app_operador] FOR LOGIN [app_operador];
-    ALTER ROLE rl_operador ADD MEMBER [app_operador];
-END
-
-IF @pwd_gestor NOT IN (N'', N'$(PWD_GESTOR)')
-BEGIN
-    IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = N'app_gestor_loja')
-    BEGIN
-        SET @sql = N'CREATE LOGIN [app_gestor_loja] WITH PASSWORD = N''' + REPLACE(@pwd_gestor, N'''', N'''''') + N''', CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;';
-        EXEC sys.sp_executesql @sql;
-    END
-    IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = N'app_gestor_loja')
-        CREATE USER [app_gestor_loja] FOR LOGIN [app_gestor_loja];
-    ALTER ROLE rl_gestor_loja ADD MEMBER [app_gestor_loja];
-END
-
-IF @pwd_consumidor NOT IN (N'', N'$(PWD_CONSUMIDOR)')
-BEGIN
-    IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = N'app_consumidor')
-    BEGIN
-        SET @sql = N'CREATE LOGIN [app_consumidor] WITH PASSWORD = N''' + REPLACE(@pwd_consumidor, N'''', N'''''') + N''', CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;';
-        EXEC sys.sp_executesql @sql;
-    END
-    IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = N'app_consumidor')
-        CREATE USER [app_consumidor] FOR LOGIN [app_consumidor];
-    ALTER ROLE rl_consumidor ADD MEMBER [app_consumidor];
-END
-GO
 
 PRINT N'07_seguranca.sql concluído: 4 roles com privilégios mínimos (GRANT/REVOKE/DENY) configuradas.';
 GO

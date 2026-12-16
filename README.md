@@ -58,7 +58,8 @@ Sistema de rastreabilidade de lotes alimentares numa rede de supermercados, desd
     ├── 06_indices.sql                     # 21 Índices idempotentes (RNF05)
     ├── 07_seguranca.sql                   # 4 Roles (rl_admin, rl_operador, rl_gestor_loja, rl_consumidor)
     ├── 08_dados_csv_oficiais.sql          # Povoamento oficial gerado de csv/
-    └── 09_seed_complementar.sql           # 19 utilizadores PBKDF2, metadados docs, alertas, notificações e auditoria
+    ├── 09_seed_complementar.sql           # 19 utilizadores PBKDF2, metadados docs, alertas, notificações e auditoria
+    └── 10_logins.sql                      # 4 logins SQL das aplicações (palavras-passe via variáveis SQLCMD)
 ```
 
 ---
@@ -78,10 +79,10 @@ cd sql
 sqlcmd -S localhost\SQLEXPRESS -E -f 65001 -b -i 00_run_all.sql
 ```
 
-Para provisionar também automaticamente os 4 *logins* SQL (`app_admin`, `app_operador`, `app_gestor_loja`, `app_consumidor`) sem guardar palavras-passe em claro nos scripts:
+Depois, para criar os 4 *logins* SQL das aplicações (`app_admin`, `app_operador`, `app_gestor_loja`, `app_consumidor`) sem guardar palavras-passe em claro nos scripts (as 4 variáveis são obrigatórias; o script pode ser repetido para mudar as palavras-passe):
 
 ```powershell
-sqlcmd -S localhost\SQLEXPRESS -E -f 65001 -b -i 00_run_all.sql `
+sqlcmd -S localhost\SQLEXPRESS -E -f 65001 -b -i 10_logins.sql `
   -v PWD_ADMIN="SubstituirSenhaForte1!" `
      PWD_OPERADOR="SubstituirSenhaForte2!" `
      PWD_GESTOR="SubstituirSenhaForte3!" `

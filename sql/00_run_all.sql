@@ -6,9 +6,9 @@
  * Como executar via linha de comandos (PowerShell / CMD) a partir de TG/sql/:
  *   sqlcmd -S localhost\SQLEXPRESS -E -f 65001 -b -i 00_run_all.sql
  *
- * Para provisionar também os 4 logins SQL (app_admin, app_operador,
- * app_gestor_loja, app_consumidor) sem palavras-passe hardcoded no script:
- *   sqlcmd -S localhost\SQLEXPRESS -E -f 65001 -b -i 00_run_all.sql ^
+ * Depois, para criar os 4 logins SQL das aplicações (app_admin, app_operador,
+ * app_gestor_loja, app_consumidor) sem palavras-passe hardcoded nos scripts:
+ *   sqlcmd -S localhost\SQLEXPRESS -E -f 65001 -b -i 10_logins.sql ^
  *     -v PWD_ADMIN="..." PWD_OPERADOR="..." PWD_GESTOR="..." PWD_CONSUMIDOR="..."
  *
  * No SSMS: ativar Query -> SQLCMD Mode antes de executar (e garantir caminho
