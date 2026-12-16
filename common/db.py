@@ -41,6 +41,9 @@ class ErroConfiguracao(ErroBaseDados):
     """Erro de configuração de ligação ou credenciais em falta."""
 
 
+_RE_IDENTIFICADOR_SQL = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
 def _escapar_valor_odbc(valor: str) -> str:
     """Envolve valores com caracteres especiais ODBC em chavetas, escapando '}'."""
     if any(ch in valor for ch in (";", "{", "}", " ")):
@@ -109,6 +112,33 @@ def _selecionar_driver(driver_configurado: str) -> str:
     )
 
 
+def _obter_modo_autenticacao(cfg: configparser.ConfigParser) -> str:
+    modo = (
+        os.environ.get("BOOKLEDGER_DB_AUTH", "").strip().lower()
+        or cfg["sqlserver"].get("autenticacao", "sql").strip().lower()
+        or "sql"
+    )
+    if modo not in ("sql", "windows"):
+        raise ErroConfiguracao(
+            f"Valor inválido para 'autenticacao' em [sqlserver]: '{modo}'. Use 'sql' ou 'windows'."
+        )
+    return modo
+
+
+def _obter_db_user(cfg: configparser.ConfigParser, secao_credenciais: str = "operador") -> str:
+    if not cfg.has_section(secao_credenciais):
+        raise ErroConfiguracao(f"Secção [{secao_credenciais}] em falta em config.ini.")
+    db_user = (
+        os.environ.get("BOOKLEDGER_DB_USER_OPERADOR", "").strip()
+        or cfg[secao_credenciais].get("db_user", "").strip()
+    )
+    if not db_user:
+        raise ErroConfiguracao(
+            f"O campo 'db_user' em [{secao_credenciais}] é obrigatório (ex.: app_operador)."
+        )
+    return db_user
+
+
 def construir_connection_string(
     cfg: configparser.ConfigParser,
     secao_credenciais: str = "operador",
@@ -121,6 +151,7 @@ def construir_connection_string(
     base_dados = sec_sql.get("base_dados", "RastreabilidadeBD").strip()
     encrypt = _parse_bool_ini(sec_sql.get("encrypt", "yes"), True)
     trust_cert = _parse_bool_ini(sec_sql.get("trust_server_certificate", "yes"), True)
+    modo_auth = _obter_modo_autenticacao(cfg)
 
     if not servidor:
         raise ErroConfiguracao("O campo 'servidor' em [sqlserver] é obrigatório.")
@@ -129,43 +160,38 @@ def construir_connection_string(
 
     # Evita o erro SERVER=localhost\SQLEXPRESS, quando a porta está vazia
     destino_servidor = f"{servidor},{porta}" if porta else servidor
-
-    if not cfg.has_section(secao_credenciais):
-        raise ErroConfiguracao(
-            f"Secção [{secao_credenciais}] em falta em config.ini."
-        )
-
-    sec_cred = cfg[secao_credenciais]
-    db_user = (
-        os.environ.get("BOOKLEDGER_DB_USER_OPERADOR", "").strip()
-        or sec_cred.get("db_user", "").strip()
-    )
-    db_password = (
-        os.environ.get("BOOKLEDGER_DB_PWD_OPERADOR", "")
-        or sec_cred.get("db_password", "")
-    )
-
-    if not db_user:
-        raise ErroConfiguracao(
-            f"O campo 'db_user' em [{secao_credenciais}] é obrigatório (ex.: app_operador)."
-        )
-    if not db_password:
-        raise ErroConfiguracao(
-            "Palavra-passe do login SQL em falta. Preencha 'db_password' em "
-            f"[{secao_credenciais}] no config.ini local ou defina a variável de ambiente "
-            "BOOKLEDGER_DB_PWD_OPERADOR."
-        )
+    db_user = _obter_db_user(cfg, secao_credenciais=secao_credenciais)
 
     partes = [
         f"DRIVER={{{driver}}}",
         f"SERVER={destino_servidor}",
         f"DATABASE={base_dados}",
-        f"UID={_escapar_valor_odbc(db_user)}",
-        f"PWD={_escapar_valor_odbc(db_password)}",
-        f"Encrypt={'yes' if encrypt else 'no'}",
-        f"TrustServerCertificate={'yes' if trust_cert else 'no'}",
-        "APP=BookLedger-AppA",
     ]
+
+    if modo_auth == "windows":
+        partes.append("Trusted_Connection=yes")
+    else:
+        sec_cred = cfg[secao_credenciais]
+        db_password = (
+            os.environ.get("BOOKLEDGER_DB_PWD_OPERADOR", "")
+            or sec_cred.get("db_password", "")
+        )
+        if not db_password:
+            raise ErroConfiguracao(
+                "Palavra-passe do login SQL em falta. Preencha 'db_password' em "
+                f"[{secao_credenciais}] no config.ini local ou defina a variável de ambiente "
+                "BOOKLEDGER_DB_PWD_OPERADOR."
+            )
+        partes.append(f"UID={_escapar_valor_odbc(db_user)}")
+        partes.append(f"PWD={_escapar_valor_odbc(db_password)}")
+
+    partes.extend(
+        [
+            f"Encrypt={'yes' if encrypt else 'no'}",
+            f"TrustServerCertificate={'yes' if trust_cert else 'no'}",
+            "APP=BookLedger-AppA",
+        ]
+    )
     return ";".join(partes) + ";"
 
 
@@ -190,7 +216,9 @@ def extrair_mensagem_sql(exc: Exception) -> str:
     if "Login failed for user" in texto_bruto or "(18456)" in texto_bruto:
         return (
             "Falha de autenticação no SQL Server para o login configurado. "
-            "Verifique db_user e db_password em config.ini (e se executou sql/10_logins.sql)."
+            "Verifique db_user/db_password em config.ini (sql/10_logins.sql) ou, se a instância "
+            "local estiver em modo Windows Authentication Only, ative Mixed Mode no SQL Server "
+            "ou configure 'autenticacao = windows' em [sqlserver]."
         )
     if "Named Pipes Provider" in texto_bruto or "TCP Provider" in texto_bruto or "Login timeout expired" in texto_bruto:
         return (
@@ -340,6 +368,8 @@ def abrir_ligacao(
         )
 
     cfg = carregar_config(caminho_config)
+    modo_auth = _obter_modo_autenticacao(cfg)
+    db_user = _obter_db_user(cfg, secao_credenciais=secao_credenciais)
     conn_str = construir_connection_string(cfg, secao_credenciais=secao_credenciais)
     timeout_str = cfg["sqlserver"].get("timeout", "10").strip()
     try:
@@ -352,4 +382,20 @@ def abrir_ligacao(
     except Exception as exc:
         raise ErroBaseDados(extrair_mensagem_sql(exc), causa=exc) from exc
 
-    return LigacaoBD(conn)
+    bd = LigacaoBD(conn)
+    if modo_auth == "windows":
+        # Reduz os privilégios da ligação Windows local para o utilizador de aplicação (rl_operador)
+        if not _RE_IDENTIFICADOR_SQL.match(db_user):
+            bd.fechar()
+            raise ErroConfiguracao(f"Nome de utilizador SQL inválido em db_user: '{db_user}'.")
+        try:
+            bd.executar(f"EXECUTE AS USER = N'{db_user}';")
+        except Exception as exc:
+            bd.fechar()
+            raise ErroBaseDados(
+                f"Não foi possível aplicar privilégios mínimos via EXECUTE AS USER = '{db_user}'. "
+                "Confirme que executou sql/10_logins.sql nesta base de dados.",
+                causa=exc,
+            ) from exc
+
+    return bd

@@ -58,7 +58,7 @@
 
 ## Marco 2 — Elemento 1 (Âmbito Estrito: `common/`, `app_a_produtores/` e Testes 1 e 5)
 
-**Estado:** Implementado na branch `feat/elemento1-app-a` e validado estaticamente (`py_compile`, auditoria AST de `RNF07`, auditoria de privilégios `rl_operador` e testes unitários em memória; pronto para execução em SQL Server após configurar `config.ini`).
+**Estado:** Implementado na branch `feat/elemento1-app-a` e **validado estaticamente e em execução real** em **SQL Server 2025 Express (17.0.1000.7)** (`Teste 1` e `Teste 5` 2× consecutivas sem erros).
 
 ### Ficheiros Criados (Elemento 1)
 - `TG/requirements.txt` (`pyodbc>=5.0.0`) e `TG/config.example.ini` (alinhado ao login `app_operador` de `sql/10_logins.sql`, sem palavras-passe em claro).
@@ -71,11 +71,15 @@
 - Auditoria AST `RNF07`: `app_a_produtores/ui.py` e `common/ui.py` sem quaisquer imports ou referências a `dados.py`, `common.db`, `common.auth` ou `pyodbc`.
 - Auditoria de privilégios `rl_operador`: todos os 19 objetos `dbo.*` usados em `dados.py` estão concedidos a `rl_operador` em `07_seguranca.sql` (zero `TRUNCATE`, apenas consultas parametrizadas).
 - Testes unitários em memória: `PBKDF2-HMAC-SHA256` alinhado com `loader/gerar_sql_csv.py`, leitura dos CSV oficiais (`355` e `8` linhas), construção de connection string ODBC (instância nomeada e TCP) e pré-visualização CSV de `eventos_com_erros.csv`.
+- **Execução real em SQL Server 2025 Express (`localhost\SQLEXPRESS`, `rl_operador` via `EXECUTE AS USER = 'app_operador'`):**
+  - `sql/00_run_all.sql` + `sql/10_logins.sql`: **OK** (17 tabelas povoadas, 14 cadeias `Valida`, 4 *logins* provisionados).
+  - `tests/teste1_importacao_eventos_com_erros.py`: **OK** (8/8 linhas rejeitadas com os 8 motivos específicos em `dbo.erro_importacao`, 0 eventos/blocos inseridos, `stg_eventos` limpa).
+  - `tests/teste5_correcao.py` (**2 execuções consecutivas**): **OK** (imutabilidade confirmada com recusa de `UPDATE dbo.evento` e `DELETE dbo.bloco`; novos blocos `Correcao` #356 e #357 encadeados por SHA-256 em `MIR-FUN-2026-007` mantendo o evento original #132 intacto; `sp_validar_lote` devolveu `Valida` com 24 e 25 blocos).
 
 ---
 
 ## Próximos Marcos Pendentes
 
-- [ ] **Execução ao vivo do Elemento 1 (SQL Server local):** criar `config.ini`, instalar `pyodbc` e correr `teste1_importacao_eventos_com_erros.py`, `teste5_correcao.py` e `python -m app_a_produtores`.
+- [ ] **Capturas de ecrã da App A (Elemento 1):** abrir `python -m app_a_produtores` para recolha de capturas de ecrã para o Capítulo 6 do relatório.
 - [ ] **Marco 3 — Elemento 2 e Elemento 3 (outros colegas):** `app_b_lojas/` (+ Testes 2 e 6) e `app_c_consumidor_auditoria/` (+ `common/ledger.py` + Testes 3 e 4).
 - [ ] **Marco 4 — Relatório Final e Empacotamento.**
