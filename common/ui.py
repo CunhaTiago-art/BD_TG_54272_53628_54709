@@ -143,14 +143,22 @@ def criar_treeview_com_scroll(
         selectmode=selectmode,
     )
 
-    for col_id, titulo, largura, ancora in colunas:
+    for idx, (col_id, titulo, largura, ancora) in enumerate(colunas):
         tree.heading(
             col_id,
             text=titulo,
             anchor=ancora,  # type: ignore[arg-type]
             command=lambda c=col_id: _ordenar_treeview(tree, c, False),
         )
-        tree.column(col_id, width=largura, minwidth=max(45, largura // 2), anchor=ancora)  # type: ignore[arg-type]
+        # stretch=False nas colunas fixas evita esmagamento e ativa corretamente o scroll horizontal
+        esticar = idx == len(colunas) - 1
+        tree.column(
+            col_id,
+            width=largura,
+            minwidth=largura,
+            stretch=esticar,
+            anchor=ancora,  # type: ignore[arg-type]
+        )
 
     # Tags visuais partilhadas (alertas, estados e pré-visualização CSV)
     tree.tag_configure("alta", background="#FADBD8", foreground="#78281F")

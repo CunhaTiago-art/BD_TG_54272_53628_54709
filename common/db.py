@@ -220,24 +220,54 @@ def extrair_mensagem_sql(exc: Exception) -> str:
             "local estiver em modo Windows Authentication Only, ative Mixed Mode no SQL Server "
             "ou configure 'autenticacao = windows' em [sqlserver]."
         )
-    if "Named Pipes Provider" in texto_bruto or "TCP Provider" in texto_bruto or "Login timeout expired" in texto_bruto:
+    if "SSL Provider" in texto_bruto or "certificado" in texto_bruto.lower():
+        return (
+            "Erro de certificado TLS/SSL ao ligar ao SQL Server. "
+            "Confirme 'trust_server_certificate = yes' em [sqlserver] no config.ini."
+        )
+    if "Data source name not found" in texto_bruto or "[IM002]" in texto_bruto:
+        return (
+            "Driver ODBC para SQL Server não encontrado. "
+            "Verifique o campo 'driver' em config.ini (ex.: ODBC Driver 18 for SQL Server)."
+        )
+    if (
+        "Named Pipes Provider" in texto_bruto
+        or "TCP Provider" in texto_bruto
+        or "Login timeout expired" in texto_bruto
+        or "Error Locating Server" in texto_bruto
+    ):
         return (
             "Não foi possível contactar o servidor SQL Server. "
             "Verifique se o serviço SQL Server está ativo e se o campo 'servidor' em config.ini está correto."
         )
-    if "The SELECT permission was denied" in texto_bruto or "The EXECUTE permission was denied" in texto_bruto:
+    if (
+        "The SELECT permission was denied" in texto_bruto
+        or "The EXECUTE permission was denied" in texto_bruto
+        or "The UPDATE permission was denied" in texto_bruto
+        or "The DELETE permission was denied" in texto_bruto
+        or "The INSERT permission was denied" in texto_bruto
+    ):
         return (
             "Acesso recusado pela base de dados (privilégios mínimos da role rl_operador)."
         )
+    if "Violation of UNIQUE KEY constraint" in texto_bruto or "(2627)" in texto_bruto or "(2601)" in texto_bruto:
+        return "Operação recusada: já existe um registo duplicado com este identificador único."
+    if "conflicted with the CHECK constraint" in texto_bruto:
+        return "Os dados introduzidos violam uma restrição de integridade da base de dados."
+    if "conflicted with the FOREIGN KEY constraint" in texto_bruto:
+        return "Referência inválida: o registo associado não existe na base de dados."
 
+    # Remove códigos técnicos residuais caso alguma mensagem de sistema ainda os inclua
+    limpo = re.sub(r"\s*\(\d+\)\s*$", "", limpo).strip()
     return limpo or "Erro inesperado na comunicação com o SQL Server."
 
 
 class LigacaoBD:
     """Encapsula uma ligação pyodbc mantendo o SESSION_CONTEXT assinado na sessão."""
 
-    def __init__(self, conn: Any) -> None:
+    def __init__(self, conn: Any, impersonado: bool = False) -> None:
         self._conn = conn
+        self._impersonado = impersonado
         self._fechada = False
 
     @property
@@ -256,6 +286,17 @@ class LigacaoBD:
             return
         self._fechada = True
         if self._conn is not None:
+            if self._impersonado:
+                try:
+                    cur = self._conn.cursor()
+                    try:
+                        cur.execute("REVERT;")
+                    finally:
+                        cur.close()
+                except Exception:
+                    pass
+                finally:
+                    self._impersonado = False
             try:
                 self._conn.close()
             except Exception:
@@ -377,12 +418,15 @@ def abrir_ligacao(
     except ValueError:
         timeout = 10
 
+    # Desativa pooling ODBC para garantir isolamento total de SESSION_CONTEXT e EXECUTE AS
+    pyodbc.pooling = False
+
     try:
         conn = pyodbc.connect(conn_str, autocommit=True, timeout=timeout)
     except Exception as exc:
         raise ErroBaseDados(extrair_mensagem_sql(exc), causa=exc) from exc
 
-    bd = LigacaoBD(conn)
+    bd = LigacaoBD(conn, impersonado=False)
     if modo_auth == "windows":
         # Reduz os privilégios da ligação Windows local para o utilizador de aplicação (rl_operador)
         if not _RE_IDENTIFICADOR_SQL.match(db_user):
@@ -390,6 +434,7 @@ def abrir_ligacao(
             raise ErroConfiguracao(f"Nome de utilizador SQL inválido em db_user: '{db_user}'.")
         try:
             bd.executar(f"EXECUTE AS USER = N'{db_user}';")
+            bd._impersonado = True
         except Exception as exc:
             bd.fechar()
             raise ErroBaseDados(

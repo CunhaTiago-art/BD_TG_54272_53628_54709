@@ -249,18 +249,18 @@ class AplicacaoA:
 
         # Tabela de lotes da empresa
         colunas = (
-            ("codigo_lote", "Código Lote", 145, "w"),
-            ("nome_produto", "Produto", 195, "w"),
-            ("codigo_ean", "EAN-13", 110, "center"),
-            ("categoria", "Categoria", 95, "w"),
-            ("data_producao", "Produção", 90, "center"),
-            ("data_validade", "Validade", 90, "center"),
-            ("quantidade_inicial", "Qtd. Inicial", 85, "e"),
-            ("unidade", "Un.", 45, "center"),
-            ("pais_origem", "País", 45, "center"),
-            ("estado", "Estado", 85, "center"),
-            ("total_eventos", "Eventos", 65, "center"),
-            ("total_blocos", "Blocos", 65, "center"),
+            ("codigo_lote", "Código Lote", 155, "w"),
+            ("nome_produto", "Produto", 220, "w"),
+            ("codigo_ean", "EAN-13", 120, "center"),
+            ("categoria", "Categoria", 105, "w"),
+            ("data_producao", "Produção", 100, "center"),
+            ("data_validade", "Validade", 100, "center"),
+            ("quantidade_inicial", "Qtd. Inicial", 95, "e"),
+            ("unidade", "Un.", 55, "center"),
+            ("pais_origem", "País", 55, "center"),
+            ("estado", "Estado", 95, "center"),
+            ("total_eventos", "Eventos", 75, "center"),
+            ("total_blocos", "Blocos", 75, "center"),
         )
         frame_tbl, self._tree_lotes = criar_treeview_com_scroll(
             self._tab_lotes, colunas, altura=12
@@ -314,7 +314,7 @@ class AplicacaoA:
             row=1, column=5, sticky="ew", pady=4
         )
 
-        ttk.Label(frm, text="País Origem (ISO 2)*:").grid(
+        ttk.Label(frm, text="País Origem (ISO 2, ex.: PT)*:").grid(
             row=2, column=0, sticky="w", padx=(0, 6), pady=4
         )
         ttk.Entry(frm, textvariable=self._var_novo_pais, width=10).grid(
@@ -324,7 +324,7 @@ class AplicacaoA:
         ttk.Button(
             frm,
             text="Sugerir Validade",
-            command=self._ao_alterar_produto_lote,
+            command=self._clicar_sugerir_validade,
         ).grid(row=2, column=3, sticky="w", pady=4)
 
         ttk.Button(
@@ -382,6 +382,19 @@ class AplicacaoA:
             self._var_novo_dval.set(sugestao)
         except Exception:
             pass
+
+    @protegido("Sugerir Data de Validade")
+    def _clicar_sugerir_validade(self) -> None:
+        prod = self._produtos_mapa.get(self._var_lote_produto.get())
+        if not prod:
+            messagebox.showwarning("Validação", "Selecione primeiro um produto do catálogo.")
+            return
+        sugestao = self.logica.sugerir_data_validade(
+            int(prod["id_produto"]),
+            self._var_novo_dprod.get(),
+        )
+        self._var_novo_dval.set(sugestao)
+        self._definir_status(f"Data de validade sugerida: {sugestao}.")
 
     @protegido("Criar Lote")
     def _criar_lote(self) -> None:
@@ -470,7 +483,9 @@ class AplicacaoA:
         cb_tipo.grid(row=0, column=1, sticky="ew", padx=(0, 12), pady=4)
         cb_tipo.bind("<<ComboboxSelected>>", lambda _e: self._atualizar_campos_transporte())
 
-        ttk.Label(frm, text="Data/Hora ISO*:").grid(row=0, column=2, sticky="w", padx=(0, 6), pady=4)
+        ttk.Label(frm, text="Data/Hora (YYYY-MM-DDTHH:MM:SS)*:").grid(
+            row=0, column=2, sticky="w", padx=(0, 6), pady=4
+        )
         box_dh = ttk.Frame(frm)
         box_dh.grid(row=0, column=3, sticky="ew", padx=(0, 12), pady=4)
         box_dh.columnconfigure(0, weight=1)
@@ -547,17 +562,17 @@ class AplicacaoA:
         box_hist.rowconfigure(0, weight=1)
 
         colunas_ev = (
-            ("ordem_lote", "Ord.", 45, "center"),
-            ("id_evento", "ID Ev.", 55, "center"),
-            ("tipo_evento", "Tipo", 105, "w"),
-            ("data_hora", "Data / Hora", 135, "center"),
-            ("nome_entidade", "Empresa", 175, "w"),
-            ("localizacao", "Localização", 180, "w"),
-            ("temperatura", "Temp. (°C)", 75, "e"),
-            ("id_bloco", "Bloco", 55, "center"),
-            ("hash_actual", "Hash SHA-256 (prefixo)", 145, "center"),
-            ("id_evento_corrigido", "Corr. Ev.", 65, "center"),
-            ("observacoes", "Observações / Motivo", 190, "w"),
+            ("ordem_lote", "Ord.", 55, "center"),
+            ("id_evento", "ID Ev.", 65, "center"),
+            ("tipo_evento", "Tipo", 115, "w"),
+            ("data_hora", "Data / Hora", 150, "center"),
+            ("nome_entidade", "Empresa", 210, "w"),
+            ("localizacao", "Localização", 220, "w"),
+            ("temperatura", "Temp. (°C)", 85, "e"),
+            ("id_bloco", "Bloco", 65, "center"),
+            ("hash_actual", "Hash SHA-256 (BookLedger)", 460, "w"),
+            ("id_evento_corrigido", "Corr. Ev.", 75, "center"),
+            ("observacoes", "Observações / Motivo", 300, "w"),
         )
         frame_ev, self._tree_eventos = criar_treeview_com_scroll(box_hist, colunas_ev, altura=10)
         frame_ev.grid(row=0, column=0, sticky="nsew")
@@ -594,7 +609,7 @@ class AplicacaoA:
         eventos = self.logica.listar_eventos(id_lote=int(lote["id_lote"]))
         linhas = []
         for ev in eventos:
-            hash_curto = f"{str(ev['hash_actual'])[:16]}..." if ev.get("hash_actual") else "—"
+            hash_completo = str(ev["hash_actual"]).strip() if ev.get("hash_actual") else "—"
             texto_obs = ev.get("motivo_correcao") or ev.get("observacoes")
             tag = "aviso" if ev["tipo_evento"] == "Correcao" else ("erro" if ev["tipo_evento"] == "Recolha" else "")
             linhas.append(
@@ -608,7 +623,7 @@ class AplicacaoA:
                         ev["localizacao"],
                         formatar_valor(ev["temperatura"], casas_decimais=2),
                         formatar_valor(ev["id_bloco"]),
-                        hash_curto,
+                        hash_completo,
                         formatar_valor(ev["id_evento_corrigido"]),
                         formatar_valor(texto_obs),
                     ),
@@ -708,15 +723,15 @@ class AplicacaoA:
         sec_ev.rowconfigure(0, weight=1)
 
         colunas_corr = (
-            ("id_evento", "ID Ev.", 60, "center"),
-            ("ordem_lote", "Ord.", 50, "center"),
-            ("tipo_evento", "Tipo", 105, "w"),
-            ("data_hora", "Data / Hora", 135, "center"),
-            ("localizacao", "Localização", 200, "w"),
-            ("temperatura", "Temp. (°C)", 75, "e"),
-            ("id_bloco", "Bloco", 55, "center"),
-            ("id_evento_corrigido", "Corr. Ev.", 65, "center"),
-            ("observacoes", "Observações / Motivo", 240, "w"),
+            ("id_evento", "ID Ev.", 65, "center"),
+            ("ordem_lote", "Ord.", 55, "center"),
+            ("tipo_evento", "Tipo", 115, "w"),
+            ("data_hora", "Data / Hora", 150, "center"),
+            ("localizacao", "Localização", 220, "w"),
+            ("temperatura", "Temp. (°C)", 85, "e"),
+            ("id_bloco", "Bloco", 65, "center"),
+            ("id_evento_corrigido", "Corr. Ev.", 75, "center"),
+            ("observacoes", "Observações / Motivo", 320, "w"),
         )
         frame_ce, self._tree_corr_eventos = criar_treeview_com_scroll(
             sec_ev, colunas_corr, altura=7
@@ -754,7 +769,9 @@ class AplicacaoA:
         ttk.Entry(pnl_corr, textvariable=self._var_corr_motivo).grid(
             row=1, column=1, sticky="ew", padx=(8, 0), pady=3
         )
-        ttk.Label(pnl_corr, text="Data/Hora ISO*:").grid(row=2, column=0, sticky="w", pady=3)
+        ttk.Label(pnl_corr, text="Data/Hora (YYYY-MM-DDTHH:MM:SS)*:").grid(
+            row=2, column=0, sticky="w", pady=3
+        )
         box_cdh = ttk.Frame(pnl_corr)
         box_cdh.grid(row=2, column=1, sticky="ew", padx=(8, 0), pady=3)
         box_cdh.columnconfigure(0, weight=1)
@@ -813,7 +830,9 @@ class AplicacaoA:
             row=1, column=1, sticky="ew", padx=(8, 0), pady=2
         )
 
-        ttk.Label(pnl_doc, text="Data Emissão / Entidade:").grid(row=2, column=0, sticky="w", pady=2)
+        ttk.Label(pnl_doc, text="Emissão (YYYY-MM-DD) / Entidade:").grid(
+            row=2, column=0, sticky="w", pady=2
+        )
         box_de = ttk.Frame(pnl_doc)
         box_de.grid(row=2, column=1, sticky="ew", padx=(8, 0), pady=2)
         box_de.columnconfigure(1, weight=1)
@@ -844,11 +863,13 @@ class AplicacaoA:
         ).grid(row=5, column=1, sticky="e", pady=(4, 6))
 
         colunas_docs = (
-            ("ordem_lote", "Ev.", 40, "center"),
-            ("tipo_documento", "Tipo", 55, "center"),
-            ("referencia", "Referência", 130, "w"),
-            ("data_emissao", "Emissão", 85, "center"),
-            ("nome_ficheiro", "Ficheiro", 130, "w"),
+            ("ordem_lote", "Ev.", 50, "center"),
+            ("tipo_documento", "Tipo", 65, "center"),
+            ("referencia", "Referência", 165, "w"),
+            ("data_emissao", "Emissão", 100, "center"),
+            ("entidade_emissora", "Entidade Emissora", 180, "w"),
+            ("nome_ficheiro", "Ficheiro", 190, "w"),
+            ("hash_ficheiro", "Hash SHA-256", 460, "w"),
         )
         frame_docs, self._tree_docs = criar_treeview_com_scroll(pnl_doc, colunas_docs, altura=5)
         frame_docs.grid(row=6, column=0, columnspan=2, sticky="nsew")
@@ -905,7 +926,9 @@ class AplicacaoA:
                     d["tipo_documento"],
                     d["referencia"],
                     formatar_valor(d["data_emissao"]),
+                    formatar_valor(d["entidade_emissora"]),
                     formatar_valor(d["nome_ficheiro"]),
+                    formatar_valor(d["hash_ficheiro"]),
                 ),
                 "",
             )
@@ -1073,16 +1096,16 @@ class AplicacaoA:
         box_prev.rowconfigure(0, weight=1)
 
         colunas_prev = (
-            ("linha_csv", "Linha", 50, "center"),
-            ("estado", "Estado Local", 95, "center"),
-            ("codigo_lote", "Lote", 130, "w"),
-            ("ordem", "Ord.", 45, "center"),
-            ("tipo_evento", "Tipo", 105, "w"),
-            ("data_hora", "Data/Hora ISO", 140, "center"),
-            ("gln_entidade", "GLN", 110, "center"),
-            ("localizacao", "Localização", 160, "w"),
-            ("temperatura", "Temp.", 55, "e"),
-            ("diagnostico", "Diagnóstico", 280, "w"),
+            ("linha_csv", "Linha", 55, "center"),
+            ("estado", "Estado Local", 105, "center"),
+            ("codigo_lote", "Código Lote", 155, "w"),
+            ("ordem", "Ord.", 55, "center"),
+            ("tipo_evento", "Tipo", 115, "w"),
+            ("data_hora", "Data/Hora (YYYY-MM-DDTHH:MM:SS)", 190, "center"),
+            ("gln_entidade", "GLN", 120, "center"),
+            ("localizacao", "Localização", 210, "w"),
+            ("temperatura", "Temp.", 70, "e"),
+            ("diagnostico", "Diagnóstico", 420, "w"),
         )
         frame_prev, self._tree_csv_prev = criar_treeview_com_scroll(
             box_prev, colunas_prev, altura=8
@@ -1100,11 +1123,11 @@ class AplicacaoA:
         box_err.rowconfigure(0, weight=1)
 
         colunas_err = (
-            ("id_erro", "ID Erro", 65, "center"),
-            ("linha", "Linha BD", 65, "center"),
-            ("campo", "Campo", 105, "w"),
-            ("valor", "Valor", 150, "w"),
-            ("motivo", "Motivo da Rejeição", 540, "w"),
+            ("id_erro", "ID Erro", 70, "center"),
+            ("linha", "Linha BD", 75, "center"),
+            ("campo", "Campo", 115, "w"),
+            ("valor", "Código / Valor", 165, "w"),
+            ("motivo", "Motivo da Rejeição", 580, "w"),
         )
         frame_err, self._tree_csv_erros = criar_treeview_com_scroll(
             box_err, colunas_err, altura=7
@@ -1121,6 +1144,7 @@ class AplicacaoA:
         )
         self._btn_exportar_rel.pack(side="right")
 
+    @protegido("Selecionar CSV")
     def _escolher_csv(self) -> None:
         pasta_ini = str(PASTA_CSV_PADRAO) if PASTA_CSV_PADRAO.is_dir() else str(Path.cwd())
         caminho = filedialog.askopenfilename(
@@ -1324,18 +1348,18 @@ class AplicacaoA:
 
         # Tabela de alertas da empresa
         colunas_al = (
-            ("id_alerta", "ID", 50, "center"),
-            ("codigo_lote", "Lote", 130, "w"),
-            ("nome_produto", "Produto", 150, "w"),
-            ("tipo_alerta", "Tipo", 115, "w"),
-            ("prioridade", "Prioridade", 75, "center"),
-            ("nivel", "Nível", 50, "center"),
-            ("designacao_nivel", "Gravidade", 80, "center"),
-            ("estado", "Estado", 75, "center"),
-            ("data_hora_geracao", "Gerado em", 130, "center"),
-            ("motivo", "Motivo", 310, "w"),
-            ("resolvido_por", "Resolvido por", 120, "w"),
-            ("nota_resolucao", "Nota", 140, "w"),
+            ("id_alerta", "ID", 55, "center"),
+            ("codigo_lote", "Código Lote", 155, "w"),
+            ("nome_produto", "Produto", 185, "w"),
+            ("tipo_alerta", "Tipo", 135, "w"),
+            ("prioridade", "Prioridade", 85, "center"),
+            ("nivel", "Nível", 55, "center"),
+            ("designacao_nivel", "Gravidade", 90, "center"),
+            ("estado", "Estado", 85, "center"),
+            ("data_hora_geracao", "Gerado em", 150, "center"),
+            ("motivo", "Motivo", 420, "w"),
+            ("resolvido_por", "Resolvido por", 155, "w"),
+            ("nota_resolucao", "Nota", 220, "w"),
         )
         frame_al, self._tree_alertas = criar_treeview_com_scroll(
             self._tab_alertas, colunas_al, altura=10
@@ -1368,14 +1392,14 @@ class AplicacaoA:
         box_not.rowconfigure(0, weight=1)
 
         colunas_not = (
-            ("id_notificacao", "ID", 50, "center"),
-            ("lida", "Lida", 55, "center"),
-            ("data_hora_envio", "Enviada em", 135, "center"),
-            ("codigo_lote", "Lote", 130, "w"),
-            ("tipo_alerta", "Tipo", 115, "w"),
-            ("nivel", "Nível", 50, "center"),
-            ("estado_alerta", "Alerta", 75, "center"),
-            ("motivo", "Motivo", 420, "w"),
+            ("id_notificacao", "ID", 55, "center"),
+            ("lida", "Lida", 60, "center"),
+            ("data_hora_envio", "Enviada em", 150, "center"),
+            ("codigo_lote", "Código Lote", 155, "w"),
+            ("tipo_alerta", "Tipo", 135, "w"),
+            ("nivel", "Nível", 55, "center"),
+            ("estado_alerta", "Alerta", 85, "center"),
+            ("motivo", "Motivo", 480, "w"),
         )
         frame_not, self._tree_notificacoes = criar_treeview_com_scroll(
             box_not, colunas_not, altura=6
@@ -1455,6 +1479,7 @@ class AplicacaoA:
             )
         preencher_treeview(self._tree_notificacoes, linhas_not)
         self._var_badge_notif.set(f"Notificações não lidas: {nao_lidas}")
+        self._var_pref_notif.set(self.logica.obter_preferencia_notificacoes())
 
     @protegido("Verificar Alertas Periódicos")
     def _executar_alertas_periodicos(self) -> None:
@@ -1485,7 +1510,12 @@ class AplicacaoA:
 
     @protegido("Preferências de Notificações")
     def _alterar_preferencia_notificacoes(self) -> None:
-        novo = self.logica.atualizar_preferencia_notificacoes(self._var_pref_notif.get())
+        pretendido = self._var_pref_notif.get()
+        try:
+            novo = self.logica.atualizar_preferencia_notificacoes(pretendido)
+        except Exception:
+            self._var_pref_notif.set(self.logica.obter_preferencia_notificacoes())
+            raise
         self._var_pref_notif.set(novo)
         estado_txt = "ativadas" if novo else "desativadas"
         self._definir_status(f"Notificações de alertas de prioridade Alta {estado_txt}.")

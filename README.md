@@ -10,9 +10,9 @@ Sistema de rastreabilidade de lotes alimentares numa rede de supermercados, desd
 
 - [x] **Fase 0 — Modelação Definitiva (`Diagramas/`):** DER conceptual em 3 versões (`v1` → `v3`) e Esquema Relacional Final em 3FN (**17 tabelas**, **31 FKs** incl. 3 compostas, **9 UKs compostas**).
 - [x] **Fase 1 — Base Limpa (`csv/`):** Alinhamento a 100% com os 8 ficheiros CSV oficiais do Moodle (delimitador `;`, UTF-8, datas ISO `T`).
-- [x] **Fase 2 — Base de Dados SQL Server (`sql/` + `loader/gerar_sql_csv.py`):** Scripts `00` a `09` prontos e validados estaticamente (BookLedger SHA-256 determinístico, segurança com 4 *roles*, triggers de imutabilidade/alertas/notificações, 6 vistas obrigatórias + estatísticas, 21 índices idempotentes, povoamento oficial + 19 contas *seed*).
-- [ ] **Fase 3 — Aplicações Python/Tkinter (`common/`, `loader/`, `app_a_*`, `app_b_*`, `app_c_*`):** Camada partilhada, carregador de dados de referência (`RF01`) e Apps A, B e C com separação rigorosa UI → Lógica → Dados (`RNF07`).
-- [ ] **Fase 4 — Os 6 Testes Obrigatórios (`tests/`):** Testes automatizados e idempotentes sobre os dados oficiais.
+- [x] **Fase 2 — Base de Dados SQL Server (`sql/` + `loader/`):** Scripts `00` a `10` **validados em execução real em SQL Server 2022 e SQL Server 2025 Express** (`00_run_all.sql` sem erros, **14/14 cadeias `Valida`**, 4 *logins* das aplicações provisionados via `10_logins.sql`, 19 contas *seed* com hashes PBKDF2-HMAC-SHA256).
+- [x] **Fase 3A / 4A — Elemento 1 (Concluído e Validado):** Camada comum mínima (`common/`), **Aplicação A** (`app_a_produtores/` — `RF02`, `RF03`, `RF04`, `RF05`, `RF08` com isolamento `RNF07` validado por AST) e **Testes Obrigatórios 1 e 5** (`tests/`) validados em execução real em SQL Server 2025 Express (incluindo idempotência do Teste 5).
+- [ ] **Fase 3B / 4B — Elementos 2 e 3 (Pendente — outros colegas):** Aplicação B (`app_b_lojas/` + Testes 2 e 6) e Aplicação C (`app_c_consumidor_auditoria/` + `common/ledger.py` + Testes 3 e 4).
 - [ ] **Fase 5 — Relatório Final (LaTeX) e Empacotamento Moodle.**
 
 > Para o detalhe técnico completo (assinaturas de todas as UDFs, *stored procedures*, *triggers* e vistas), consulta [CONTEXTO_NOVO.md](CONTEXTO_NOVO.md) e [PROGRESSO.md](PROGRESSO.md).
@@ -46,9 +46,27 @@ Sistema de rastreabilidade de lotes alimentares numa rede de supermercados, desd
 │   ├── gerar_erdplus.py
 │   ├── der.md
 │   └── esquema_relacional.md
+├── requirements.txt                       # Dependência Python do Elemento 1 (pyodbc)
+├── config.example.ini                     # Modelo de configuração SQL Server + Operador (sem senhas)
+├── common/                                # Camada comum reutilizável (RNF03 / RNF07)
+│   ├── __init__.py
+│   ├── db.py                              # Ligação pyodbc parametrizada (modos sql e windows + EXECUTE AS)
+│   ├── auth.py                            # PBKDF2-HMAC-SHA256 + SESSION_CONTEXT assinado
+│   ├── validacao.py                       # Constantes oficiais, validadores GS1/ISO e leitor CSV ';' UTF-8
+│   └── ui.py                              # Utilitários Tkinter/ttk e DialogoLogin (sem acesso à BD)
+├── app_a_produtores/                      # Aplicação A — Produtores e Intermediários (Elemento 1)
+│   ├── __init__.py
+│   ├── __main__.py                        # Arranque: python -m app_a_produtores
+│   ├── dados.py                           # Repositório SQL exclusivo rl_operador (consultas parametrizadas)
+│   ├── logica.py                          # Regras de negócio (RF02–RF05, RF08)
+│   └── ui.py                              # Interface Tkinter (5 separadores; RNF07: nunca importa dados.py)
+├── tests/                                 # Testes obrigatórios do Elemento 1
+│   ├── _comum.py                          # Gestão de sessão Operador (credenciais via config.ini / env)
+│   ├── teste1_importacao_eventos_com_erros.py
+│   └── teste5_correcao.py
 ├── loader/
 │   ├── gerar_sql_csv.py                   # Gera sql/08_dados_csv_oficiais.sql a partir de csv/
-│   └── definir_passwords_seed.py          # Define o hash PBKDF2 local das 19 contas seed (sem passwords em claro)
+│   └── definir_passwords_seed.py          # Redefine o hash PBKDF2 local das 19 contas seed (sem senhas em claro)
 └── sql/                                   # Scripts definitivos T-SQL (SQL Server 2019+)
     ├── 00_run_all.sql                     # Script mestre SQLCMD (executa 01 -> 09)
     ├── 01_criar_bd_e_tabelas.sql          # BD UTF-8 + 17 tabelas domínio + 9 técnicas
@@ -77,32 +95,68 @@ A partir da pasta `sql/`:
 
 ```powershell
 cd sql
-sqlcmd -S localhost\SQLEXPRESS -E -f 65001 -b -i 00_run_all.sql
+sqlcmd -S localhost\SQLEXPRESS -E -C -f 65001 -b -i 00_run_all.sql
 ```
+*(Em `sqlcmd` com ODBC Driver 18 local, `-C` confia no certificado autoassinado da instância.)*
 
 Depois, para criar os 4 *logins* SQL das aplicações (`app_admin`, `app_operador`, `app_gestor_loja`, `app_consumidor`) sem guardar palavras-passe em claro nos scripts (as 4 variáveis são obrigatórias; o script pode ser repetido para mudar as palavras-passe):
 
 ```powershell
-sqlcmd -S localhost\SQLEXPRESS -E -f 65001 -b -i 10_logins.sql `
+sqlcmd -S localhost\SQLEXPRESS -E -C -f 65001 -b -i 10_logins.sql `
   -v PWD_ADMIN="SubstituirSenhaForte1!" `
      PWD_OPERADOR="SubstituirSenhaForte2!" `
      PWD_GESTOR="SubstituirSenhaForte3!" `
      PWD_CONSUMIDOR="SubstituirSenhaForte4!"
 ```
 
-### 2. Definir a Palavra-Passe Local das 19 Contas *Seed* (Apps A, B e C)
-Como o repositório nunca guarda palavras-passe em claro (`RNF03`), cada colega pode definir em 1 comando a palavra-passe de demonstração local (guardada apenas como hash PBKDF2-HMAC-SHA256 único por conta na sua instância SQL Server):
+### 2. Palavra-Passe Local das 19 Contas *Seed* (Apps A, B e C)
+As 19 contas *seed* em `sql/09_seed_complementar.sql` já trazem hashes `PBKDF2-HMAC-SHA256` válidos (200.000 iterações com *salt* único de 16 bytes), sem nenhuma palavra-passe em claro no repositório (`RNF03`). Para definir ou alterar localmente a palavra-passe de demonstração das 19 contas (ou de uma conta específica) na sua instância SQL Server:
 
 ```powershell
 python loader/definir_passwords_seed.py
 ```
-*(Pede a palavra-passe de forma oculta no terminal, ou aceita `BOOKLEDGER_DEMO_PASSWORD` / `--username op.pescasnorte`.)*
+*(Pede a palavra-passe de forma oculta no terminal; aceita também `BOOKLEDGER_DEMO_PASSWORD` ou `--username op.pescasnorte`.)*
 
 ### 3. Regenerar o Script de Povoamento Oficial a partir de `csv/`
 Sempre que os ficheiros em `csv/` sejam revistos:
 
 ```powershell
 python loader/gerar_sql_csv.py
+```
+
+---
+
+## Arranque Rápido — Aplicação A e Testes (Elemento 1)
+
+### 1. Criar ambiente virtual e instalar `pyodbc`
+A partir da pasta `TG/`:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+### 2. Configurar `config.ini` (ignorado pelo `.gitignore`)
+```powershell
+Copy-Item config.example.ini config.ini
+```
+Edite `config.ini` e escolha o modo de autenticação adequado à sua instância SQL Server:
+- **`autenticacao = sql`** *(recomendado em servidor / SQL Server em Mixed Mode)*: liga diretamente com o login SQL `app_operador` e a respetiva `db_password` definida em `sql/10_logins.sql` (ou via variável de ambiente `BOOKLEDGER_DB_PWD_OPERADOR`).
+- **`autenticacao = windows`** *(útil em SQLEXPRESS local instalado em modo Windows Authentication Only)*: liga via `Trusted_Connection=yes` e executa imediatamente `EXECUTE AS USER = N'app_operador'`, reduzindo a sessão para `is_dbo = 0` e aplicando exatamente os privilégios mínimos da *role* `rl_operador`.
+
+Para os testes automáticos, indique em `[testes_operador]` a conta de aplicação (ex.: `op.gardunha`) ou use as variáveis de ambiente `BOOKLEDGER_APP_USER` e `BOOKLEDGER_APP_PASSWORD` (se `password` ficar vazia, os testes pedem-na de forma oculta no terminal).
+
+### 3. Executar a Aplicação A e os Testes Obrigatórios 1 e 5
+```powershell
+# Abrir a Aplicação A (Produtores e Intermediários — Tkinter)
+.\.venv\Scripts\python.exe -m app_a_produtores
+
+# Teste Obrigatório 1 — Importação de csv/eventos_com_erros.csv (8 linhas inválidas)
+.\.venv\Scripts\python.exe tests/teste1_importacao_eventos_com_erros.py
+
+# Teste Obrigatório 5 — Correção por novo bloco Correcao (idempotente)
+.\.venv\Scripts\python.exe tests/teste5_correcao.py
 ```
 
 ---

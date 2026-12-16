@@ -53,7 +53,8 @@ TG/
 │   ├── der.md
 │   └── esquema_relacional.md
 ├── loader/
-│   └── gerar_sql_csv.py                 # Gerador validado de sql/08_dados_csv_oficiais.sql
+│   ├── gerar_sql_csv.py                 # Gerador validado de sql/08_dados_csv_oficiais.sql
+│   └── definir_passwords_seed.py        # Utilitário parametrizado para redefinir hashes PBKDF2 locais das 19 contas seed
 ├── requirements.txt                     # Dependência Python estrita do Elemento 1 (pyodbc)
 ├── config.example.ini                   # Modelo de configuração SQL Server + perfil Operador (sem passwords)
 ├── common/                              # Camada comum mínima da App A (sem ledger.py)
@@ -94,7 +95,7 @@ TG/
 - DER conceptual em 3 versões (`der_v1_nucleo` → `der_v2_bookledger_alertas` → `der_v3_final`) e Esquema Relacional Final em 3FN (`esquema_relacional_final.erdplus`), com **17 tabelas `snake_case`**, **31 FKs** (3 compostas) e **9 UKs compostas**, sem sobreposições.
 
 ### 3.2 Fase 2 — Base de Dados SQL Server Completa (`TG/sql/` + `TG/loader/gerar_sql_csv.py`)
-- **Validação real em SQL Server 2022 vazio concluída:** `00_run_all.sql` executa sem erros (após correção de `trg_lote_historico_e_recolha` em `04_triggers.sql`, eliminando `Msg 8124` por agregação com referência externa), as **14 cadeias** do BookLedger passam `sp_validar_todos` como `Valida` e `10_logins.sql` cria/atualiza os 4 *logins* das aplicações associados às respetivas *roles*.
+- **Validação real em SQL Server 2022 e SQL Server 2025 Express concluída:** `00_run_all.sql` executa sem erros (após correção de `trg_lote_historico_e_recolha` em `04_triggers.sql`, eliminando `Msg 8124` por agregação com referência externa), as **14 cadeias** do BookLedger passam `sp_validar_todos` como `Valida` e `10_logins.sql` cria/atualiza os 4 *logins* das aplicações associados às respetivas *roles*.
 
 #### A. As 17 Tabelas de Domínio (`01_criar_bd_e_tabelas.sql`)
 Todas com PK `INT IDENTITY(1,1)`, colação `Latin1_General_100_CI_AS_SC_UTF8` e restrições `CHECK` com `COLLATE Latin1_General_BIN2`:

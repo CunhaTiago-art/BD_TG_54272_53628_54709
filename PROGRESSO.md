@@ -6,7 +6,7 @@
 
 ## Marco 1 — Base de Dados SQL Server Definitiva (`TG/sql/` + `TG/loader/gerar_sql_csv.py`)
 
-**Estado:** Concluído e validado estaticamente e em execução real num **SQL Server 2022 vazio** (`00_run_all.sql` sem erros, 14 cadeias válidas e 4 *logins* das aplicações provisionados via `10_logins.sql`).
+**Estado:** Concluído e validado estaticamente e em execução real em **SQL Server 2022 vazio e SQL Server 2025 Express (17.0.1000.7)** (`00_run_all.sql` sem erros, 14/14 cadeias válidas e 4 *logins* das aplicações provisionados via `10_logins.sql`).
 
 ### Ficheiros Criados
 
@@ -62,8 +62,9 @@
 
 ### Ficheiros Criados (Elemento 1)
 - `TG/requirements.txt` (`pyodbc>=5.0.0`) e `TG/config.example.ini` (alinhado ao login `app_operador` de `sql/10_logins.sql`, sem palavras-passe em claro).
-- `TG/common/`: `__init__.py`, `db.py`, `auth.py`, `validacao.py`, `ui.py` (sem `ledger.py` nem código das Apps B/C).
-- `TG/app_a_produtores/`: `__init__.py`, `__main__.py`, `dados.py`, `logica.py`, `ui.py` (`RF02`, `RF03`, `RF04`, `RF05` e `RF08` com separação rigorosa `ui.py` → `logica.py` → `dados.py`).
+- `TG/loader/definir_passwords_seed.py`: utilitário parametrizado sem palavras-passe em claro para redefinir localmente os hashes `PBKDF2-HMAC-SHA256` das 19 contas *seed* (mantendo o *salt* único por conta).
+- `TG/common/`: `__init__.py`, `db.py` (modos `autenticacao = sql` e `autenticacao = windows` com `EXECUTE AS USER`, e tradução PT-PT de erros SQL/ODBC), `auth.py`, `validacao.py`, `ui.py` (`stretch=False` com scroll horizontal/vertical nas `Treeview` e `DialogoLogin` visível em Windows).
+- `TG/app_a_produtores/`: `__init__.py`, `__main__.py`, `dados.py`, `logica.py`, `ui.py` (`RF02`, `RF03`, `RF04`, `RF05` e `RF08` com separação rigorosa `ui.py` → `logica.py` → `dados.py`, formatos ISO explícitos e persistência de `notificar_alertas_alta`).
 - `TG/tests/`: `_comum.py`, `teste1_importacao_eventos_com_erros.py` e `teste5_correcao.py`.
 
 ### Validações Efetuadas (Marco 2)
