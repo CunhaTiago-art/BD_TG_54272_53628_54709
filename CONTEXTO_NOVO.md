@@ -28,6 +28,7 @@
 
 ```text
 TG/
+├── README.md                            # Página principal do repositório GitHub
 ├── CONTEXTO.md                          # Especificação original + auditoria histórica
 ├── CONTEXTO_NOVO.md                     # Este ficheiro (estado atual limpo e contrato fechado)
 ├── PROGRESSO.md                         # Registo detalhado de marcos concluídos

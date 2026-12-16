@@ -31,6 +31,7 @@
 - **Gestores de Loja (App B):** `gestor.lis01`, `gestor.coi01`, `gestor.cov01`, `gestor.vis01`, `gestor.ave01`
 - **Consumidores (App C):** `consumidor.ana`, `consumidor.joao`
 
+- `TG/README.md` — Documentação principal do repositório GitHub (arranque rápido SQL Server, arquitetura BookLedger, contagens oficiais, perfis/contas e divisão de trabalho).
 - `TG/CONTEXTO_NOVO.md` — Documento de contexto limpo e auto-contido da pasta `TG/` com todo o trabalho realizado nesta conversa e o contrato fechado de `TG/sql/`.
 - `TG/.gitignore` — Exclusões de `.venv/`, `__pycache__/`, `config.ini`, `.env`, `*.bak` e ficheiros de editor/SO.
 
