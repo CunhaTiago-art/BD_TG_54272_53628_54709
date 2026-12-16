@@ -43,8 +43,20 @@
 
 ---
 
+## Marco 1.5 — Auditoria de Âmbito Estrito do Elemento 1 (`TG/`)
+
+**Estado:** Concluído — pasta `TG/` verificada a 100% limpa antes de iniciar o código da Aplicação A.
+
+### Resultado da Auditoria
+- **Base partilhada intacta:** `TG/csv/` (8 CSV oficiais), `TG/Diagramas/` (7 ficheiros), `TG/sql/` (`00..09`), `TG/loader/gerar_sql_csv.py`, `TG/enunciado.pdf`, `TG/Plano de Divisão de Trabalho - BookLedger.pdf`, `TG/.gitignore`, `TG/README.md`, `TG/CONTEXTO.md`, `TG/CONTEXTO_NOVO.md` e `TG/PROGRESSO.md`.
+- **Ficheiros/pastas fora do Elemento 1 encontrados e apagados:** **0** (nenhum dos ficheiros/pastas dos Elementos 2 ou 3 — `app_b_lojas/`, `app_c_consumidor_auditoria/`, `common/ledger.py`, `loader/load_reference_data.py`, `tests/teste2_*`/`teste3_*`/`teste4_*`/`teste6_*`/`run_all.py` — existia em `TG/`).
+- **Código interno removido de ficheiros Python de aplicação:** **0** (`TG/common/`, `TG/app_a_produtores/`, `TG/tests/`, `TG/requirements.txt` e `TG/config.example.ini` ainda não foram criados).
+- **Validação `py_compile`:** `TG/Diagramas/gerar_erdplus.py` e `TG/loader/gerar_sql_csv.py` compilam sem erros nem *imports* partidos.
+
+---
+
 ## Próximos Marcos Pendentes
 
-- [ ] **Marco 2 — Base Python Partilhada + Elemento 1:** `requirements.txt`, `config.example.ini`, `TG/common/` (`db.py`, `auth.py`, `validacao.py`, `ui.py`), `TG/loader/load_reference_data.py`, `TG/app_a_produtores/` (UI/Lógica/Dados separados — `RNF07`) e `TG/tests/` (`_comum.py`, Teste 1 e Teste 5).
-- [ ] **Marco 3 — Elemento 2 e Elemento 3:** `app_b_lojas/` (+ Testes 2 e 6) e `app_c_consumidor_auditoria/` (+ Testes 3 e 4).
+- [ ] **Marco 2 — Elemento 1 (âmbito estrito):** `TG/requirements.txt` (apenas `pyodbc`), `TG/config.example.ini` (apenas perfil `Operador`), `TG/common/` (`db.py`, `auth.py`, `validacao.py`, `ui.py` — apenas App A, sem `ledger.py`), `TG/app_a_produtores/` (UI/Lógica/Dados separados — `RNF07`, apenas `RF02`/`RF03`/`RF04`/`RF05`/`RF08`) e `TG/tests/` (`_comum.py`, Teste 1 e Teste 5).
+- [ ] **Marco 3 — Elemento 2 e Elemento 3 (outros colegas):** `app_b_lojas/` (+ Testes 2 e 6) e `app_c_consumidor_auditoria/` (+ `common/ledger.py` + Testes 3 e 4).
 - [ ] **Marco 4 — Relatório Final e Empacotamento.**

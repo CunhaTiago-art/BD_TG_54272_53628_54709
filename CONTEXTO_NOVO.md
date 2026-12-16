@@ -156,16 +156,17 @@ Todas com PK `INT IDENTITY(1,1)`, colação `Latin1_General_100_CI_AS_SC_UTF8` e
 
 ---
 
-## 4. Próximas Fases Pendentes (Divisão de Trabalho)
+## 4. Próximas Fases Pendentes (Divisão de Trabalho — Âmbito Estrito)
 
-- [ ] **Elemento 1 — Base Python Partilhada + Aplicação A + Testes 1 e 5:**
-  - `TG/requirements.txt`, `TG/config.example.ini`
-  - `TG/common/`: `db.py`, `auth.py`, `validacao.py`, `ui.py` (+ `ledger.py` para verificação cliente SHA-256)
-  - `TG/loader/load_reference_data.py` (`RF01`)
-  - `TG/app_a_produtores/`: `__init__.py`, `__main__.py`, `dados.py`, `logica.py`, `ui.py` (`RF02`, `RF03`, `RF04`, `RF05`, `RF08` — `ui.py` nunca acede a `dados.py`)
-  - `TG/tests/`: `_comum.py`, `teste1_importacao_eventos_com_erros.py` (8 linhas inválidas de `TG/csv/eventos_com_erros.csv`), `teste5_correcao.py`
-- [ ] **Elemento 2 — Aplicação B (Lojas) + Testes 2 e 6:**
-  - `TG/app_b_lojas/` (`RF03`, `RF06`, `RF08`, `RF11`), `teste2_alerta_quebra_frio.py` (`SAL-NOR-2026-014`), `teste6_venda_lote_recolhido.py` (`ALF-AND-2026-031`)
-- [ ] **Elemento 3 — Aplicação C (Consumidor e Auditoria) + Testes 3 e 4:**
-  - `TG/app_c_consumidor_auditoria/` (`RF09`, `RF10`, `RF11` com gráfico `matplotlib`, `RF12`, ecrã de fraude), `teste3_validacao_cadeia_valida.py` (`BAC-NOR-2026-001`), `teste4_fraude.py`
+- [ ] **Elemento 1 (âmbito estrito deste ramo/trabalho) — Base Comum App A + Aplicação A + Testes 1 e 5:**
+  - `TG/requirements.txt`: **apenas** `pyodbc` (sem `matplotlib`).
+  - `TG/config.example.ini`: **apenas** configuração de ligação SQL Server e perfil `Operador` (App A / Testes 1 e 5).
+  - `TG/common/`: `db.py`, `auth.py`, `validacao.py`, `ui.py` — **apenas** o necessário para a App A (sem `ledger.py`, sem funções/constantes exclusivas de App B ou App C).
+  - **Fora do âmbito do Elemento 1 (não incluir):** `TG/loader/load_reference_data.py`, `TG/app_b_lojas/`, `TG/app_c_consumidor_auditoria/`, `TG/common/ledger.py`, `TG/tests/teste2_*`, `teste3_*`, `teste4_*`, `teste6_*` e `run_all.py` multi-elemento.
+  - `TG/app_a_produtores/`: `__init__.py`, `__main__.py`, `dados.py`, `logica.py`, `ui.py` — estritamente `RF02`, `RF03`, `RF04`, `RF05` e `RF08` isolados à empresa do operador (`ui.py` nunca importa nem chama `dados.py`, `RNF07`).
+  - `TG/tests/`: `_comum.py` (apenas ligação/credenciais do perfil `Operador`), `teste1_importacao_eventos_com_erros.py` (8 linhas inválidas de `TG/csv/eventos_com_erros.csv`) e `teste5_correcao.py`.
+- [ ] **Elemento 2 (a desenvolver pelo colega 2) — Aplicação B (Lojas) + Testes 2 e 6:**
+  - `app_b_lojas/` (`RF03`, `RF06`, `RF08`, `RF11`), `teste2_alerta_quebra_frio.py` (`SAL-NOR-2026-014`), `teste6_venda_lote_recolhido.py` (`ALF-AND-2026-031`).
+- [ ] **Elemento 3 (a desenvolver pelo colega 3) — Aplicação C (Consumidor e Auditoria) + Testes 3 e 4:**
+  - `app_c_consumidor_auditoria/` (`RF09`, `RF10`, `RF11` com `matplotlib`, `RF12`, ecrã de fraude) + `common/ledger.py`, `teste3_validacao_cadeia_valida.py` (`BAC-NOR-2026-001`), `teste4_fraude.py`.
 - [ ] **Relatório Final (LaTeX) e Empacotamento Moodle** (até 3 de janeiro de 2027, 23h59).
