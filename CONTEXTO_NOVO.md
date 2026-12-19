@@ -53,7 +53,26 @@ TG/
 │   ├── der.md
 │   └── esquema_relacional.md
 ├── loader/
-│   └── gerar_sql_csv.py                 # Gerador validado de sql/08_dados_csv_oficiais.sql
+│   ├── gerar_sql_csv.py                 # Gerador validado de sql/08_dados_csv_oficiais.sql
+│   └── definir_passwords_seed.py        # Utilitário parametrizado para redefinir hashes PBKDF2 locais das 19 contas seed
+├── requirements.txt                     # Dependência Python estrita do Elemento 1 (pyodbc)
+├── config.example.ini                   # Modelo de configuração SQL Server + perfil Operador (sem passwords)
+├── common/                              # Camada comum mínima da App A (sem ledger.py)
+│   ├── __init__.py
+│   ├── db.py                            # Ligação pyodbc parametrizada (app_operador)
+│   ├── auth.py                          # PBKDF2-HMAC-SHA256 + SESSION_CONTEXT assinado
+│   ├── validacao.py                     # Constantes oficiais, validadores e leitor CSV ';' UTF-8
+│   └── ui.py                            # Helpers Tkinter/ttk e DialogoLogin (sem acesso a BD)
+├── app_a_produtores/                    # Aplicação A — Produtores e Intermediários (RF02–RF05, RF08)
+│   ├── __init__.py
+│   ├── __main__.py                      # Arranque: python -m app_a_produtores
+│   ├── dados.py                         # Repositório SQL exclusivo rl_operador (consultas parametrizadas)
+│   ├── logica.py                        # Regras de negócio, pré-visualização/importação CSV e alertas
+│   └── ui.py                            # Interface Tkinter (5 abas; RNF07: nunca importa dados.py)
+├── tests/                               # Testes obrigatórios do Elemento 1
+│   ├── _comum.py                        # Sessão de teste Operador (credenciais via config.ini/env)
+│   ├── teste1_importacao_eventos_com_erros.py
+│   └── teste5_correcao.py
 └── sql/                                 # Base de dados completa construída de raiz (Fase 2)
     ├── 00_run_all.sql                   # Script mestre SQLCMD (01 -> 09)
     ├── 01_criar_bd_e_tabelas.sql        # DDL: 17 tabelas domínio + 9 técnicas (stg_*, erro_importacao, segredo_sessao)
@@ -62,9 +81,10 @@ TG/
     ├── 04_triggers.sql                  # 8 Triggers (imutabilidade, bloqueio recolha, alertas Sec. 11, notificações, histórico)
     ├── 05_vistas.sql                    # 25 Vistas (6 obrigatórias + estatísticas Sec. 12 + isolamento por perfil)
     ├── 06_indices.sql                   # 21 Índices idempotentes (RNF05)
-    ├── 07_seguranca.sql                 # 4 Roles (rl_admin, rl_operador, rl_gestor_loja, rl_consumidor)
+    ├── 07_seguranca.sql                 # 4 Roles (rl_admin, rl_operador, rl_gestor_loja, rl_consumidor) — sem logins
     ├── 08_dados_csv_oficiais.sql        # Povoamento gerado de TG/csv/ via stg_* + sp_importar_*
-    └── 09_seed_complementar.sql         # 19 utilizadores PBKDF2, metadados docs, alertas periódicos, notificações e validação global
+    ├── 09_seed_complementar.sql         # 19 utilizadores PBKDF2, metadados docs, alertas periódicos, notificações e validação global
+    └── 10_logins.sql                    # Provisionamento idempotente dos 4 logins SQL das aplicações (-v PWD_*)
 ```
 
 ---
@@ -75,6 +95,7 @@ TG/
 - DER conceptual em 3 versões (`der_v1_nucleo` → `der_v2_bookledger_alertas` → `der_v3_final`) e Esquema Relacional Final em 3FN (`esquema_relacional_final.erdplus`), com **17 tabelas `snake_case`**, **31 FKs** (3 compostas) e **9 UKs compostas**, sem sobreposições.
 
 ### 3.2 Fase 2 — Base de Dados SQL Server Completa (`TG/sql/` + `TG/loader/gerar_sql_csv.py`)
+- **Validação real em SQL Server 2022 e SQL Server 2025 Express concluída:** `00_run_all.sql` executa sem erros (após correção de `trg_lote_historico_e_recolha` em `04_triggers.sql`, eliminando `Msg 8124` por agregação com referência externa), as **14 cadeias** do BookLedger passam `sp_validar_todos` como `Valida` e `10_logins.sql` cria/atualiza os 4 *logins* das aplicações associados às respetivas *roles*.
 
 #### A. As 17 Tabelas de Domínio (`01_criar_bd_e_tabelas.sql`)
 Todas com PK `INT IDENTITY(1,1)`, colação `Latin1_General_100_CI_AS_SC_UTF8` e restrições `CHECK` com `COLLATE Latin1_General_BIN2`:
@@ -149,22 +170,25 @@ Todas com PK `INT IDENTITY(1,1)`, colação `Latin1_General_100_CI_AS_SC_UTF8` e
   - *Operadores (App A):* `op.gardunha`, `op.queijaria`, `op.pescasnorte`, `op.gafanha`, `op.fjordlaks`, `op.nordlys`, `op.transfrio`, `op.logcentro`, `op.mirandes`, `op.hortalizas`
   - *Gestores de Loja (App B):* `gestor.lis01`, `gestor.coi01`, `gestor.cov01`, `gestor.vis01`, `gestor.ave01`
   - *Consumidores (App C):* `consumidor.ana`, `consumidor.joao`
-- **Comando de criação/povoamento no SQL Server (a partir de `TG/sql/`):**
+- **Comandos de criação/povoamento e criação de *logins* no SQL Server (a partir de `TG/sql/`):**
   ```powershell
   sqlcmd -S localhost\SQLEXPRESS -E -f 65001 -b -i 00_run_all.sql
+  sqlcmd -S localhost\SQLEXPRESS -E -f 65001 -b -i 10_logins.sql `
+    -v PWD_ADMIN="..." PWD_OPERADOR="..." PWD_GESTOR="..." PWD_CONSUMIDOR="..."
   ```
+  *(Cria/atualiza de forma idempotente `app_admin` → `rl_admin`, `app_operador` → `rl_operador`, `app_gestor_loja` → `rl_gestor_loja` e `app_consumidor` → `rl_consumidor`, sem palavras-passe em claro nos scripts.)*
 
 ---
 
 ## 4. Próximas Fases Pendentes (Divisão de Trabalho — Âmbito Estrito)
 
-- [ ] **Elemento 1 (âmbito estrito deste ramo/trabalho) — Base Comum App A + Aplicação A + Testes 1 e 5:**
+- [x] **Elemento 1 (âmbito estrito deste ramo `feat/elemento1-app-a`) — Base Comum App A + Aplicação A + Testes 1 e 5:**
   - `TG/requirements.txt`: **apenas** `pyodbc` (sem `matplotlib`).
-  - `TG/config.example.ini`: **apenas** configuração de ligação SQL Server e perfil `Operador` (App A / Testes 1 e 5).
-  - `TG/common/`: `db.py`, `auth.py`, `validacao.py`, `ui.py` — **apenas** o necessário para a App A (sem `ledger.py`, sem funções/constantes exclusivas de App B ou App C).
-  - **Fora do âmbito do Elemento 1 (não incluir):** `TG/loader/load_reference_data.py`, `TG/app_b_lojas/`, `TG/app_c_consumidor_auditoria/`, `TG/common/ledger.py`, `TG/tests/teste2_*`, `teste3_*`, `teste4_*`, `teste6_*` e `run_all.py` multi-elemento.
-  - `TG/app_a_produtores/`: `__init__.py`, `__main__.py`, `dados.py`, `logica.py`, `ui.py` — estritamente `RF02`, `RF03`, `RF04`, `RF05` e `RF08` isolados à empresa do operador (`ui.py` nunca importa nem chama `dados.py`, `RNF07`).
-  - `TG/tests/`: `_comum.py` (apenas ligação/credenciais do perfil `Operador`), `teste1_importacao_eventos_com_erros.py` (8 linhas inválidas de `TG/csv/eventos_com_erros.csv`) e `teste5_correcao.py`.
+  - `TG/config.example.ini`: **apenas** configuração de ligação SQL Server e perfil `Operador` (`app_operador` de `sql/10_logins.sql`, sem palavras-passe em claro).
+  - `TG/common/`: `__init__.py`, `db.py`, `auth.py`, `validacao.py`, `ui.py` — **apenas** o necessário para a App A (sem `ledger.py`, sem funções/constantes exclusivas de App B ou App C).
+  - **Fora do âmbito do Elemento 1 (não incluído):** `TG/loader/load_reference_data.py`, `TG/app_b_lojas/`, `TG/app_c_consumidor_auditoria/`, `TG/common/ledger.py`, `TG/tests/teste2_*`, `teste3_*`, `teste4_*`, `teste6_*` e `run_all.py` multi-elemento.
+  - `TG/app_a_produtores/`: `__init__.py`, `__main__.py`, `dados.py`, `logica.py`, `ui.py` — estritamente `RF02`, `RF03`, `RF04`, `RF05` e `RF08` isolados à empresa do operador (`ui.py` validado por AST sem imports nem chamadas a `dados.py`, `RNF07`).
+  - `TG/tests/`: `_comum.py` (apenas ligação/credenciais do perfil `Operador`), `teste1_importacao_eventos_com_erros.py` (8 linhas inválidas de `TG/csv/eventos_com_erros.csv`) e `teste5_correcao.py`. *(Validado estaticamente com `py_compile`, auditoria AST `RNF07`/`rl_operador`, testes unitários em memória e **em execução real em SQL Server 2025 Express**: `Teste 1` 8/8 rejeições e `Teste 5` 2× consecutivas com `Valida` e imutabilidade confirmada; suporta `autenticacao = sql` e `autenticacao = windows` com `EXECUTE AS USER`.)*
 - [ ] **Elemento 2 (a desenvolver pelo colega 2) — Aplicação B (Lojas) + Testes 2 e 6:**
   - `app_b_lojas/` (`RF03`, `RF06`, `RF08`, `RF11`), `teste2_alerta_quebra_frio.py` (`SAL-NOR-2026-014`), `teste6_venda_lote_recolhido.py` (`ALF-AND-2026-031`).
 - [ ] **Elemento 3 (a desenvolver pelo colega 3) — Aplicação C (Consumidor e Auditoria) + Testes 3 e 4:**

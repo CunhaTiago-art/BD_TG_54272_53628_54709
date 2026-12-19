@@ -11,6 +11,7 @@ env/
 config.ini
 .env
 *.local.ini
+CREDENCIAIS_LOCAIS.md
 
 # Base de dados / backups / logs
 *.bak
