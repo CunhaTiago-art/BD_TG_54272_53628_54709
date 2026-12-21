@@ -41,7 +41,17 @@ class ErroConfiguracao(ErroBaseDados):
     """Erro de configuração de ligação ou credenciais em falta."""
 
 
-_RE_IDENTIFICADOR_SQL = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+# Lista branca de utilizadores de aplicação permitidos em EXECUTE AS USER
+# (sql/07_seguranca.sql, sql/10_logins.sql e sql/10_utilizadores_ubi.sql)
+ROLES_POR_UTILIZADOR_IMPERSONACAO: dict[str, str] = {
+    "app_admin": "rl_admin",
+    "app_operador": "rl_operador",
+    "app_gestor_loja": "rl_gestor_loja",
+    "app_consumidor": "rl_consumidor",
+}
+UTILIZADORES_IMPERSONACAO_VALIDOS: frozenset[str] = frozenset(
+    ROLES_POR_UTILIZADOR_IMPERSONACAO.keys()
+)
 
 
 def _escapar_valor_odbc(valor: str) -> str:
@@ -125,18 +135,73 @@ def _obter_modo_autenticacao(cfg: configparser.ConfigParser) -> str:
     return modo
 
 
-def _obter_db_user(cfg: configparser.ConfigParser, secao_credenciais: str = "operador") -> str:
+def _obter_db_user(
+    cfg: configparser.ConfigParser,
+    secao_credenciais: str = "operador",
+    *,
+    obrigatorio: bool = True,
+) -> str:
     if not cfg.has_section(secao_credenciais):
         raise ErroConfiguracao(f"Secção [{secao_credenciais}] em falta em config.ini.")
+    env_key = f"BOOKLEDGER_DB_USER_{secao_credenciais.upper()}"
     db_user = (
-        os.environ.get("BOOKLEDGER_DB_USER_OPERADOR", "").strip()
+        os.environ.get(env_key, "").strip()
         or cfg[secao_credenciais].get("db_user", "").strip()
     )
-    if not db_user:
+    if obrigatorio and not db_user:
         raise ErroConfiguracao(
             f"O campo 'db_user' em [{secao_credenciais}] é obrigatório (ex.: app_operador)."
         )
     return db_user
+
+
+def _obter_impersonate_user(
+    cfg: configparser.ConfigParser,
+    secao_credenciais: str = "operador",
+) -> str:
+    if not cfg.has_section(secao_credenciais):
+        raise ErroConfiguracao(f"Secção [{secao_credenciais}] em falta em config.ini.")
+    env_key = f"BOOKLEDGER_DB_IMPERSONATE_{secao_credenciais.upper()}"
+    return (
+        os.environ.get(env_key, "").strip()
+        or cfg[secao_credenciais].get("impersonate_user", "").strip()
+    )
+
+
+def _resolver_utilizador_impersonacao(
+    cfg: configparser.ConfigParser,
+    modo_auth: str,
+    secao_credenciais: str = "operador",
+) -> str | None:
+    """Resolve e valida contra lista branca o utilizador SQL alvo de EXECUTE AS USER."""
+    permitidos_txt = ", ".join(sorted(UTILIZADORES_IMPERSONACAO_VALIDOS))
+    impersonate_user = _obter_impersonate_user(cfg, secao_credenciais=secao_credenciais)
+
+    if impersonate_user:
+        if impersonate_user not in UTILIZADORES_IMPERSONACAO_VALIDOS:
+            raise ErroConfiguracao(
+                f"Valor inválido em 'impersonate_user' ([{secao_credenciais}]): '{impersonate_user}'. "
+                f"Utilizadores permitidos: {permitidos_txt}."
+            )
+        return impersonate_user
+
+    if modo_auth == "windows":
+        # Compatibilidade com config.ini local em autenticacao = windows (impersonate_user vazio)
+        db_user = _obter_db_user(cfg, secao_credenciais=secao_credenciais, obrigatorio=False)
+        if not db_user:
+            raise ErroConfiguracao(
+                f"Em autenticacao = windows, preencha 'impersonate_user' ou 'db_user' em "
+                f"[{secao_credenciais}] (ex.: app_operador)."
+            )
+        if db_user not in UTILIZADORES_IMPERSONACAO_VALIDOS:
+            raise ErroConfiguracao(
+                f"Utilizador SQL inválido para impersonação em [{secao_credenciais}]: '{db_user}'. "
+                f"Utilizadores permitidos: {permitidos_txt}."
+            )
+        return db_user
+
+    # autenticacao = sql com impersonate_user vazio -> login SQL direto (ex.: app_operador)
+    return None
 
 
 def construir_connection_string(
@@ -157,10 +222,11 @@ def construir_connection_string(
         raise ErroConfiguracao("O campo 'servidor' em [sqlserver] é obrigatório.")
     if not base_dados:
         raise ErroConfiguracao("O campo 'base_dados' em [sqlserver] é obrigatório.")
+    if not cfg.has_section(secao_credenciais):
+        raise ErroConfiguracao(f"Secção [{secao_credenciais}] em falta em config.ini.")
 
     # Evita o erro SERVER=localhost\SQLEXPRESS, quando a porta está vazia
     destino_servidor = f"{servidor},{porta}" if porta else servidor
-    db_user = _obter_db_user(cfg, secao_credenciais=secao_credenciais)
 
     partes = [
         f"DRIVER={{{driver}}}",
@@ -171,16 +237,18 @@ def construir_connection_string(
     if modo_auth == "windows":
         partes.append("Trusted_Connection=yes")
     else:
+        db_user = _obter_db_user(cfg, secao_credenciais=secao_credenciais, obrigatorio=True)
         sec_cred = cfg[secao_credenciais]
+        env_pwd_key = f"BOOKLEDGER_DB_PWD_{secao_credenciais.upper()}"
         db_password = (
-            os.environ.get("BOOKLEDGER_DB_PWD_OPERADOR", "")
+            os.environ.get(env_pwd_key, "")
             or sec_cred.get("db_password", "")
         )
         if not db_password:
             raise ErroConfiguracao(
                 "Palavra-passe do login SQL em falta. Preencha 'db_password' em "
                 f"[{secao_credenciais}] no config.ini local ou defina a variável de ambiente "
-                "BOOKLEDGER_DB_PWD_OPERADOR."
+                f"{env_pwd_key}."
             )
         partes.append(f"UID={_escapar_valor_odbc(db_user)}")
         partes.append(f"PWD={_escapar_valor_odbc(db_password)}")
@@ -265,14 +333,24 @@ def extrair_mensagem_sql(exc: Exception) -> str:
 class LigacaoBD:
     """Encapsula uma ligação pyodbc mantendo o SESSION_CONTEXT assinado na sessão."""
 
-    def __init__(self, conn: Any, impersonado: bool = False) -> None:
+    def __init__(
+        self,
+        conn: Any,
+        impersonado: bool = False,
+        utilizador_impersonado: str | None = None,
+    ) -> None:
         self._conn = conn
         self._impersonado = impersonado
+        self._utilizador_impersonado = utilizador_impersonado
         self._fechada = False
 
     @property
     def ativa(self) -> bool:
         return not self._fechada and self._conn is not None
+
+    @property
+    def utilizador_impersonado(self) -> str | None:
+        return self._utilizador_impersonado if self._impersonado else None
 
     def __enter__(self) -> "LigacaoBD":
         return self
@@ -410,7 +488,11 @@ def abrir_ligacao(
 
     cfg = carregar_config(caminho_config)
     modo_auth = _obter_modo_autenticacao(cfg)
-    db_user = _obter_db_user(cfg, secao_credenciais=secao_credenciais)
+    alvo_impersonacao = _resolver_utilizador_impersonacao(
+        cfg,
+        modo_auth,
+        secao_credenciais=secao_credenciais,
+    )
     conn_str = construir_connection_string(cfg, secao_credenciais=secao_credenciais)
     timeout_str = cfg["sqlserver"].get("timeout", "10").strip()
     try:
@@ -427,20 +509,38 @@ def abrir_ligacao(
         raise ErroBaseDados(extrair_mensagem_sql(exc), causa=exc) from exc
 
     bd = LigacaoBD(conn, impersonado=False)
-    if modo_auth == "windows":
-        # Reduz os privilégios da ligação Windows local para o utilizador de aplicação (rl_operador)
-        if not _RE_IDENTIFICADOR_SQL.match(db_user):
+    if alvo_impersonacao is not None:
+        # Defesa em profundidade: identificador validado contra lista branca fixa
+        if alvo_impersonacao not in ROLES_POR_UTILIZADOR_IMPERSONACAO:
             bd.fechar()
-            raise ErroConfiguracao(f"Nome de utilizador SQL inválido em db_user: '{db_user}'.")
+            raise ErroConfiguracao(
+                f"Utilizador SQL não permitido para impersonação: '{alvo_impersonacao}'."
+            )
+        role_esperada = ROLES_POR_UTILIZADOR_IMPERSONACAO[alvo_impersonacao]
         try:
-            bd.executar(f"EXECUTE AS USER = N'{db_user}';")
+            bd.executar(f"EXECUTE AS USER = N'{alvo_impersonacao}';")
             bd._impersonado = True
+            bd._utilizador_impersonado = alvo_impersonacao
+            verif = bd.consultar_um(
+                "SELECT ISNULL(IS_ROLEMEMBER('db_owner'), 0) AS is_dbo, "
+                "ISNULL(IS_ROLEMEMBER(?), 0) AS na_role",
+                (role_esperada,),
+            )
         except Exception as exc:
             bd.fechar()
             raise ErroBaseDados(
-                f"Não foi possível aplicar privilégios mínimos via EXECUTE AS USER = '{db_user}'. "
-                "Confirme que executou sql/10_logins.sql nesta base de dados.",
+                f"Não foi possível aplicar privilégios mínimos via EXECUTE AS USER = '{alvo_impersonacao}'. "
+                "Confirme que executou sql/10_logins.sql (instância local) ou "
+                "sql/10_utilizadores_ubi.sql (servidor UBI) nesta base de dados.",
                 causa=exc,
             ) from exc
+
+        if not verif or int(verif["is_dbo"]) != 0 or int(verif["na_role"]) != 1:
+            bd.fechar()
+            raise ErroBaseDados(
+                f"A impersonação EXECUTE AS USER = '{alvo_impersonacao}' não garantiu "
+                f"privilégios mínimos (esperado is_dbo = 0 e {role_esperada} = 1). "
+                "Confirme a associação à role em sql/10_logins.sql ou sql/10_utilizadores_ubi.sql."
+            )
 
     return bd

@@ -59,7 +59,7 @@ TG/
 ├── config.example.ini                   # Modelo de configuração SQL Server + perfil Operador (sem passwords)
 ├── common/                              # Camada comum mínima da App A (sem ledger.py)
 │   ├── __init__.py
-│   ├── db.py                            # Ligação pyodbc parametrizada (app_operador)
+│   ├── db.py                            # Ligação pyodbc parametrizada (sql/windows + impersonate_user)
 │   ├── auth.py                          # PBKDF2-HMAC-SHA256 + SESSION_CONTEXT assinado
 │   ├── validacao.py                     # Constantes oficiais, validadores e leitor CSV ';' UTF-8
 │   └── ui.py                            # Helpers Tkinter/ttk e DialogoLogin (sem acesso a BD)
@@ -84,7 +84,8 @@ TG/
     ├── 07_seguranca.sql                 # 4 Roles (rl_admin, rl_operador, rl_gestor_loja, rl_consumidor) — sem logins
     ├── 08_dados_csv_oficiais.sql        # Povoamento gerado de TG/csv/ via stg_* + sp_importar_*
     ├── 09_seed_complementar.sql         # 19 utilizadores PBKDF2, metadados docs, alertas periódicos, notificações e validação global
-    └── 10_logins.sql                    # Provisionamento idempotente dos 4 logins SQL das aplicações (-v PWD_*)
+    ├── 10_logins.sql                    # Provisionamento idempotente dos 4 logins SQL das aplicações (-v PWD_*)
+    └── 10_utilizadores_ubi.sql          # 4 utilizadores WITHOUT LOGIN + roles para servidor UBI (BD_PL1_01)
 ```
 
 ---
@@ -124,7 +125,7 @@ Todas com PK `INT IDENTITY(1,1)`, colação `Latin1_General_100_CI_AS_SC_UTF8` e
 - `dbo.fn_sessao_valida()` · `dbo.fn_sessao_utilizador()` · `dbo.fn_sessao_perfil()` · `dbo.fn_sessao_empresa()` · `dbo.fn_sessao_loja()`
 - `dbo.fn_calcular_hash(@id_lote, @id_evento, @tipo_evento, @id_empresa, @localizacao, @data_hora, @temperatura, @hash_anterior, @valor_aleatorio)` → `CHAR(64)`
   - *Payload exato (para replicar em Python `common/ledger.py`):*
-    `f"{id_lote}|{id_evento}|{tipo_evento}|{id_empresa}|{localizacao}|{YYYY-MM-DDTHH:MM:SS}|{temp_str}|{hash_anterior.upper()}|{valor_aleatorio}"` em UTF-8 (`temp_str` = `'NULL'`, `'0.00'` se `0`, ou `f"{t:.2f}"`).
+    `f"{id_lote}|{id_evento}|{tipo_evento}|{id_empresa}|{localizacao}|{YYYY-MM-DDTHH:MM:SS}|{temp_str}|{hash_anterior.upper()}|{valor_aleatorio}"` em UTF-8 (`temp_str` = `'NULL'`, `'0.00'` se `0`, ou `f"{t:.2f}"`). Aplica explicitamente `COLLATE Latin1_General_100_CI_AS_SC_UTF8` antes de `HASHBYTES('SHA2_256', ...)` para garantir paridade UTF-8 com Python também em BDs com colação não UTF-8 (como `BD_PL1_01` na UBI em `Latin1_General_CI_AI`, que exige resselagem dos blocos caso já tenha sido povoada antes desta atualização).
 - `dbo.fn_detalhe_cadeia(@id_lote)` (TVF sobre `evento LEFT JOIN bloco`)
 - `dbo.fn_validar_lote(@id_lote)` → `(id_lote, resultado, num_eventos, num_blocos, id_bloco_falha, id_evento_falha, detalhe)` com estados `Valida`, `SemBlocos`, `EventoNaoSelado`, `EncadeamentoQuebrado`, `CadeiaComprometida`
 - `dbo.fn_classificar_alerta(@tipo_alerta, @valor_metrica, @duracao_minutos)` → `(prioridade, nivel, designacao)`
@@ -188,7 +189,7 @@ Todas com PK `INT IDENTITY(1,1)`, colação `Latin1_General_100_CI_AS_SC_UTF8` e
   - `TG/common/`: `__init__.py`, `db.py`, `auth.py`, `validacao.py`, `ui.py` — **apenas** o necessário para a App A (sem `ledger.py`, sem funções/constantes exclusivas de App B ou App C).
   - **Fora do âmbito do Elemento 1 (não incluído):** `TG/loader/load_reference_data.py`, `TG/app_b_lojas/`, `TG/app_c_consumidor_auditoria/`, `TG/common/ledger.py`, `TG/tests/teste2_*`, `teste3_*`, `teste4_*`, `teste6_*` e `run_all.py` multi-elemento.
   - `TG/app_a_produtores/`: `__init__.py`, `__main__.py`, `dados.py`, `logica.py`, `ui.py` — estritamente `RF02`, `RF03`, `RF04`, `RF05` e `RF08` isolados à empresa do operador (`ui.py` validado por AST sem imports nem chamadas a `dados.py`, `RNF07`).
-  - `TG/tests/`: `_comum.py` (apenas ligação/credenciais do perfil `Operador`), `teste1_importacao_eventos_com_erros.py` (8 linhas inválidas de `TG/csv/eventos_com_erros.csv`) e `teste5_correcao.py`. *(Validado estaticamente com `py_compile`, auditoria AST `RNF07`/`rl_operador`, testes unitários em memória e **em execução real em SQL Server 2025 Express**: `Teste 1` 8/8 rejeições e `Teste 5` 2× consecutivas com `Valida` e imutabilidade confirmada; suporta `autenticacao = sql` e `autenticacao = windows` com `EXECUTE AS USER`.)*
+  - `TG/tests/`: `_comum.py` (apenas ligação/credenciais do perfil `Operador`), `teste1_importacao_eventos_com_erros.py` (8 linhas inválidas de `TG/csv/eventos_com_erros.csv`) e `teste5_correcao.py`. *(Validado estaticamente com `py_compile`, auditoria AST `RNF07`/`rl_operador`, testes unitários em memória e **em execução real em SQL Server 2025 Express**: `Teste 1` 8/8 rejeições e `Teste 5` com `Valida` e imutabilidade confirmada; suporta `autenticacao = sql` direto, `autenticacao = windows` e servidor UBI `BD_PL1_01` via `sql/10_utilizadores_ubi.sql` + `impersonate_user = app_operador` em `autenticacao = sql`, mantendo `is_dbo = 0` e `rl_operador = 1`.)*
 - [ ] **Elemento 2 (a desenvolver pelo colega 2) — Aplicação B (Lojas) + Testes 2 e 6:**
   - `app_b_lojas/` (`RF03`, `RF06`, `RF08`, `RF11`), `teste2_alerta_quebra_frio.py` (`SAL-NOR-2026-014`), `teste6_venda_lote_recolhido.py` (`ALF-AND-2026-031`).
 - [ ] **Elemento 3 (a desenvolver pelo colega 3) — Aplicação C (Consumidor e Auditoria) + Testes 3 e 4:**

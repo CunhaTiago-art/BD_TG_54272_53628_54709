@@ -50,7 +50,7 @@ Sistema de rastreabilidade de lotes alimentares numa rede de supermercados, desd
 ├── config.example.ini                     # Modelo de configuração SQL Server + Operador (sem senhas)
 ├── common/                                # Camada comum reutilizável (RNF03 / RNF07)
 │   ├── __init__.py
-│   ├── db.py                              # Ligação pyodbc parametrizada (modos sql e windows + EXECUTE AS)
+│   ├── db.py                              # Ligação pyodbc parametrizada (sql/windows + EXECUTE AS USER opcional)
 │   ├── auth.py                            # PBKDF2-HMAC-SHA256 + SESSION_CONTEXT assinado
 │   ├── validacao.py                       # Constantes oficiais, validadores GS1/ISO e leitor CSV ';' UTF-8
 │   └── ui.py                              # Utilitários Tkinter/ttk e DialogoLogin (sem acesso à BD)
@@ -78,7 +78,8 @@ Sistema de rastreabilidade de lotes alimentares numa rede de supermercados, desd
     ├── 07_seguranca.sql                   # 4 Roles (rl_admin, rl_operador, rl_gestor_loja, rl_consumidor)
     ├── 08_dados_csv_oficiais.sql          # Povoamento oficial gerado de csv/
     ├── 09_seed_complementar.sql           # 19 utilizadores PBKDF2, metadados docs, alertas, notificações e auditoria
-    └── 10_logins.sql                      # 4 logins SQL das aplicações (palavras-passe via variáveis SQLCMD)
+    ├── 10_logins.sql                      # 4 logins SQL das aplicações para instância local (senhas via SQLCMD)
+    └── 10_utilizadores_ubi.sql            # 4 utilizadores WITHOUT LOGIN + roles para servidor UBI (BD_PL1_01)
 ```
 
 ---
@@ -142,8 +143,31 @@ pip install -r requirements.txt
 Copy-Item config.example.ini config.ini
 ```
 Edite `config.ini` e escolha o modo de autenticação adequado à sua instância SQL Server:
-- **`autenticacao = sql`** *(recomendado em servidor / SQL Server em Mixed Mode)*: liga diretamente com o login SQL `app_operador` e a respetiva `db_password` definida em `sql/10_logins.sql` (ou via variável de ambiente `BOOKLEDGER_DB_PWD_OPERADOR`).
-- **`autenticacao = windows`** *(útil em SQLEXPRESS local instalado em modo Windows Authentication Only)*: liga via `Trusted_Connection=yes` e executa imediatamente `EXECUTE AS USER = N'app_operador'`, reduzindo a sessão para `is_dbo = 0` e aplicando exatamente os privilégios mínimos da *role* `rl_operador`.
+- **`autenticacao = sql` (instância local em Mixed Mode)**: liga diretamente com `db_user = app_operador`, a respetiva `db_password` definida em `sql/10_logins.sql` (ou `BOOKLEDGER_DB_PWD_OPERADOR`) e `impersonate_user` vazio.
+- **`autenticacao = windows` (SQLEXPRESS local Windows-only)**: liga via `Trusted_Connection=yes` e executa imediatamente `EXECUTE AS USER = N'app_operador'`, reduzindo a sessão para `is_dbo = 0` e aplicando os privilégios mínimos da *role* `rl_operador`.
+- **`autenticacao = sql` com `impersonate_user` (Servidor da UBI — `BD_PL1_01`)**:
+  1. Execute primeiro `sql/10_utilizadores_ubi.sql` na base de dados `BD_PL1_01` (cria de forma idempotente os 4 utilizadores `WITHOUT LOGIN` e associa-os às *roles* `rl_*`, sem alterar `sql/10_logins.sql`).
+  2. No seu `config.ini` local (nunca enviar para o Git), configure o servidor da UBI e o login `db_owner` atribuído ao grupo, definindo `impersonate_user = app_operador` (validado contra a lista branca `app_admin`, `app_operador`, `app_gestor_loja`, `app_consumidor`) para que a ligação passe imediatamente a `is_dbo = 0` e `rl_operador = 1`:
+
+```ini
+[sqlserver]
+driver = ODBC Driver 18 for SQL Server
+servidor = <servidor_ubi>
+porta = <porta_tcp_ou_vazio>
+base_dados = BD_PL1_01
+autenticacao = sql
+encrypt = yes
+trust_server_certificate = yes
+timeout = 10
+
+[operador]
+db_user = User_BD_PL1_01
+# Preencha apenas no config.ini local OU use a variável de ambiente BOOKLEDGER_DB_PWD_OPERADOR
+db_password =
+impersonate_user = app_operador
+```
+
+  3. Para atualizar localmente os hashes PBKDF2-HMAC-SHA256 das 19 contas *seed* em `BD_PL1_01`, basta executar `python loader/definir_passwords_seed.py` (reutiliza automaticamente o login `db_owner` configurado sem impersonação, ou aceita `--db-user User_BD_PL1_01` explicitamente).
 
 Para os testes automáticos, indique em `[testes_operador]` a conta de aplicação (ex.: `op.gardunha`) ou use as variáveis de ambiente `BOOKLEDGER_APP_USER` e `BOOKLEDGER_APP_PASSWORD` (se `password` ficar vazia, os testes pedem-na de forma oculta no terminal).
 

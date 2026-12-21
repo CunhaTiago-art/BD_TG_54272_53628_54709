@@ -214,7 +214,7 @@ BEGIN
         + UPPER(ISNULL(@hash_anterior, '')) + '|'
         + ISNULL(CAST(@valor_aleatorio AS VARCHAR(30)), '');
 
-    RETURN CONVERT(CHAR(64), HASHBYTES('SHA2_256', @payload), 2);
+    RETURN CONVERT(CHAR(64), HASHBYTES('SHA2_256', @payload COLLATE Latin1_General_100_CI_AS_SC_UTF8), 2);
 END;
 GO
 
