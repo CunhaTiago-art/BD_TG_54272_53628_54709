@@ -980,7 +980,8 @@ BEGIN
             RAISERROR(N'Não é permitido receber em loja um lote recolhido do mercado.', 16, 1);
 
         DECLARE @ja_recebido DECIMAL(12,3);
-        SELECT @ja_recebido = ISNULL(SUM(r.quantidade), 0)
+        -- ISNULL dentro do SUM: evita o aviso 8153, que esconderia a mensagem do RAISERROR no pyodbc
+        SELECT @ja_recebido = ISNULL(SUM(ISNULL(r.quantidade, 0)), 0)
         FROM dbo.rececao_loja AS r
         JOIN dbo.evento AS e ON e.id_evento = r.id_evento
         WHERE e.id_lote = @id_lote;
@@ -1161,7 +1162,7 @@ BEGIN
         SELECT
             @num_rec_loja    = COUNT(*),
             @num_rec_sem_qtd = SUM(CASE WHEN r.quantidade IS NULL THEN 1 ELSE 0 END),
-            @qtd_rec_loja    = ISNULL(SUM(r.quantidade), 0)
+            @qtd_rec_loja    = ISNULL(SUM(ISNULL(r.quantidade, 0)), 0)  -- evita o aviso 8153 (ver sp_registar_rececao)
         FROM dbo.rececao_loja AS r
         JOIN dbo.evento AS e ON e.id_evento = r.id_evento
         WHERE e.id_lote = @id_lote

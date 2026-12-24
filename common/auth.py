@@ -31,6 +31,9 @@ class SessaoUtilizador:
     gln_empresa: str | None
     tipo_empresa: str | None
     notificar_alertas_alta: bool
+    # Preenchidos apenas no perfil GestorLoja (Aplicação B)
+    id_loja: int | None = None
+    codigo_loja: str | None = None
 
 
 def calcular_hash_password(
@@ -76,7 +79,7 @@ def autenticar(
 
     if not params:
         raise ErroAutenticacao(
-            "Credenciais inválidas, conta inativa ou perfil incompatível com a Aplicação A."
+            "Credenciais inválidas, conta inativa ou perfil incompatível com esta aplicação."
         )
 
     perfil_bd = str(params["perfil"]).strip()
@@ -119,6 +122,10 @@ def autenticar(
             str(linha["tipo_empresa"]).strip() if linha.get("tipo_empresa") is not None else None
         ),
         notificar_alertas_alta=bool(linha.get("notificar_alertas_alta")),
+        id_loja=int(linha["id_loja"]) if linha.get("id_loja") is not None else None,
+        codigo_loja=(
+            str(linha["codigo_loja"]).strip() if linha.get("codigo_loja") is not None else None
+        ),
     )
 
 
