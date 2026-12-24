@@ -4,6 +4,17 @@ Regras de entrega, integridade e confirmação, conforme a secção 17 do [enunc
 
 **Prazo:** domingo, 3 de janeiro de 2027, até às 23h59, no Moodle (data ainda por confirmar). **Defesa:** de 4 a 8 de janeiro.
 
+## Estado (24 dez 2026)
+
+- [x] Verificador de regras e gerador de entrega concluídos. As 4 regras passam.
+- [x] `bd.sql` testado em SQL Server 2022 (contentor Docker, sem modo SQLCMD):
+  - corre sem erros e é repetível;
+  - contagens certas: 14 produtos, 28 empresas, 24 certificações, 5 lojas, 14 lotes, 355 eventos/blocos, 82 vendas;
+  - 14/14 cadeias `Valida`;
+  - acentos e `→` gravados corretamente.
+- [x] App B integrada na `main`.
+- [ ] **Falta (depende do grupo):** a App C na `main`, o relatório em PDF, os nomes e as ferramentas de IA de cada elemento (cap. 11 e folha de confirmação) e o ensaio final a 2–3 jan.
+
 ## Ficheiros a submeter
 
 Os números de aluno vão sempre **por ordem crescente**: `a53628-a54272-a54709`. O nome do repositório (`54272_53628_54709`) não segue essa ordem, por isso não serve de modelo.
