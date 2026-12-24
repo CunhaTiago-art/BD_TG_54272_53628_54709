@@ -196,7 +196,7 @@ def preencher_treeview(
 
 
 class DialogoLogin(tk.Toplevel):
-    """Janela modal de autenticação de perfil Operador para a Aplicação A."""
+    """Janela modal de autenticação (textos por omissão: Aplicação A)."""
 
     def __init__(
         self,
@@ -204,12 +204,16 @@ class DialogoLogin(tk.Toplevel):
         titulo: str,
         func_autenticar: Callable[[str, str], Any],
         username_inicial: str = "",
+        cabecalho: str = "BookLedger — Aplicação A",
+        subtitulo: str = "Autenticação de Operador / Fornecedor",
     ) -> None:
         super().__init__(pai)
         self.title(titulo)
         self.resizable(False, False)
         self.configure(background=COR_FUNDO)
         self._func_autenticar = func_autenticar
+        self._cabecalho = cabecalho
+        self._subtitulo = subtitulo
         self.resultado: Any = None
 
         self._var_user = tk.StringVar(value=username_inicial)
@@ -236,14 +240,14 @@ class DialogoLogin(tk.Toplevel):
         cab.pack(fill="x")
         tk.Label(
             cab,
-            text="BookLedger — Aplicação A",
+            text=self._cabecalho,
             bg=COR_PRIMARIA,
             fg="white",
             font=("Segoe UI", 12, "bold"),
         ).pack(anchor="w")
         tk.Label(
             cab,
-            text="Autenticação de Operador / Fornecedor",
+            text=self._subtitulo,
             bg=COR_PRIMARIA,
             fg="#D6EAF8",
             font=("Segoe UI", 9),

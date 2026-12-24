@@ -12,7 +12,8 @@ Sistema de rastreabilidade de lotes alimentares numa rede de supermercados, desd
 - [x] **Fase 1 — Base Limpa (`csv/`):** Alinhamento a 100% com os 8 ficheiros CSV oficiais do Moodle (delimitador `;`, UTF-8, datas ISO `T`).
 - [x] **Fase 2 — Base de Dados SQL Server (`sql/` + `loader/`):** Scripts `00` a `10` **validados em execução real em SQL Server 2022 e SQL Server 2025 Express** (`00_run_all.sql` sem erros, **14/14 cadeias `Valida`**, 4 *logins* das aplicações provisionados via `10_logins.sql`, 19 contas *seed* com hashes PBKDF2-HMAC-SHA256).
 - [x] **Fase 3A / 4A — Elemento 1 (Concluído e Validado):** Camada comum mínima (`common/`), **Aplicação A** (`app_a_produtores/` — `RF02`, `RF03`, `RF04`, `RF05`, `RF08` com isolamento `RNF07` validado por AST) e **Testes Obrigatórios 1 e 5** (`tests/`) validados em execução real em SQL Server 2025 Express (incluindo idempotência do Teste 5).
-- [ ] **Fase 3B / 4B — Elementos 2 e 3 (Pendente — outros colegas):** Aplicação B (`app_b_lojas/` + Testes 2 e 6) e Aplicação C (`app_c_consumidor_auditoria/` + `common/ledger.py` + Testes 3 e 4).
+- [x] **Fase 3B / 4B — Elemento 2:** **Aplicação B** (`app_b_lojas/` — `RF03`, `RF06`, `RF08`, `RF11`) e **Testes Obrigatórios 2 e 6**, executados em SQL Server 2022. Falta repetir no servidor da UBI.
+- [ ] **Fase 3B / 4B — Elemento 3 (Pendente):** Aplicação C (`app_c_consumidor_auditoria/` + `common/ledger.py` + Testes 3 e 4).
 - [ ] **Fase 5 — Relatório Final (LaTeX) e Empacotamento Moodle.**
 
 > Para o detalhe técnico completo (assinaturas de todas as UDFs, *stored procedures*, *triggers* e vistas), consulta [CONTEXTO_NOVO.md](CONTEXTO_NOVO.md) e [PROGRESSO.md](PROGRESSO.md).
@@ -60,10 +61,18 @@ Sistema de rastreabilidade de lotes alimentares numa rede de supermercados, desd
 │   ├── dados.py                           # Repositório SQL exclusivo rl_operador (consultas parametrizadas)
 │   ├── logica.py                          # Regras de negócio (RF02–RF05, RF08)
 │   └── ui.py                              # Interface Tkinter (5 separadores; RNF07: nunca importa dados.py)
-├── tests/                                 # Testes obrigatórios do Elemento 1
+├── app_b_lojas/                           # Aplicação B — Lojas (Elemento 2)
+│   ├── __main__.py                        # Arranque: python -m app_b_lojas
+│   ├── dados.py                           # Único módulo com SQL (role rl_gestor_loja)
+│   ├── logica.py                          # Validações, avisos e regras da loja
+│   └── ui.py                              # Interface Tkinter (5 separadores)
+├── tests/                                 # Testes obrigatórios dos Elementos 1 e 2
 │   ├── _comum.py                          # Gestão de sessão Operador (credenciais via config.ini / env)
 │   ├── teste1_importacao_eventos_com_erros.py
-│   └── teste5_correcao.py
+│   ├── teste5_correcao.py
+│   ├── _comum_lojas.py                    # Gestão de sessão Gestor de Loja (Testes 2 e 6)
+│   ├── teste2_alerta_quebra_frio.py
+│   └── teste6_venda_lote_recolhido.py
 ├── loader/
 │   ├── gerar_sql_csv.py                   # Gera sql/08_dados_csv_oficiais.sql a partir de csv/
 │   └── definir_passwords_seed.py          # Redefine o hash PBKDF2 local das 19 contas seed (sem senhas em claro)
@@ -182,6 +191,25 @@ Para os testes automáticos, indique em `[testes_operador]` a conta de aplicaç�
 # Teste Obrigatório 5 — Correção por novo bloco Correcao (idempotente)
 .\.venv\Scripts\python.exe tests/teste5_correcao.py
 ```
+
+---
+
+## Arranque Rápido — Aplicação B e Testes (Elemento 2)
+
+Com o ambiente virtual e o `config.ini` da secção anterior, preencha também `[gestor_loja]` e `[testes_gestor_loja]` (ver `config.example.ini`). No servidor da UBI, use `db_user = User_BD_PL1_01` e `impersonate_user = app_gestor_loja`.
+
+```powershell
+# Abrir a Aplicação B (Lojas) com uma conta gestor.*, por exemplo gestor.lis01
+python -m app_b_lojas
+
+# Teste Obrigatório 2 — alerta de prioridade alta (SAL-NOR-2026-014) e tratamento
+python tests/teste2_alerta_quebra_frio.py
+
+# Teste Obrigatório 6 — venda do lote recolhido ALF-AND-2026-031 recusada
+python tests/teste6_venda_lote_recolhido.py
+```
+
+O Teste 2 resolve o alerta existente, por isso só passa uma vez por cada povoamento da BD. Numa BD local pode repetir-se com `--gerar`, que provoca uma nova quebra de frio (acrescenta dois eventos selados, que não podem ser apagados).
 
 ---
 

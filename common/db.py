@@ -54,6 +54,13 @@ UTILIZADORES_IMPERSONACAO_VALIDOS: frozenset[str] = frozenset(
 )
 
 
+# Nome com que cada aplicação se identifica no SQL Server (por secção do config.ini)
+NOMES_APLICACAO: dict[str, str] = {
+    "operador": "BookLedger-AppA",
+    "gestor_loja": "BookLedger-AppB",
+}
+
+
 def _escapar_valor_odbc(valor: str) -> str:
     """Envolve valores com caracteres especiais ODBC em chavetas, escapando '}'."""
     if any(ch in valor for ch in (";", "{", "}", " ")):
@@ -257,7 +264,7 @@ def construir_connection_string(
         [
             f"Encrypt={'yes' if encrypt else 'no'}",
             f"TrustServerCertificate={'yes' if trust_cert else 'no'}",
-            "APP=BookLedger-AppA",
+            f"APP={NOMES_APLICACAO.get(secao_credenciais, 'BookLedger')}",
         ]
     )
     return ";".join(partes) + ";"
@@ -316,7 +323,7 @@ def extrair_mensagem_sql(exc: Exception) -> str:
         or "The INSERT permission was denied" in texto_bruto
     ):
         return (
-            "Acesso recusado pela base de dados (privilégios mínimos da role rl_operador)."
+            "Acesso recusado pela base de dados (privilégios mínimos do perfil desta aplicação)."
         )
     if "Violation of UNIQUE KEY constraint" in texto_bruto or "(2627)" in texto_bruto or "(2601)" in texto_bruto:
         return "Operação recusada: já existe um registo duplicado com este identificador único."

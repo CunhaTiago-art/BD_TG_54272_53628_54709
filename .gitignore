@@ -25,3 +25,6 @@ CREDENCIAIS_LOCAIS.md
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Ficheiros de entrega gerados (entrega/gerar_entrega.py)
+dist/
