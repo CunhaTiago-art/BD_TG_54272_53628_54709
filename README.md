@@ -118,6 +118,8 @@ A raiz tem apenas o código e a configuração. A documentação está em `docs/
     └── historico/                     #   CONTEXTO.md, PROGRESSO.md e App-B-so-alteracoes.zip (já aplicado)
 ```
 
+Cada elemento pode ter também uma pasta **`Moodle/`** local com o material dado pelo professor (enunciado, CSV, exemplo de aplicação e capturas de acesso ao servidor). Essa pasta é **ignorada pelo Git**, porque inclui credenciais e um executável. A aplicação usa sempre os CSV de `csv/`, que são iguais aos do Moodle.
+
 ---
 
 ## Pré-requisitos

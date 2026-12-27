@@ -28,3 +28,6 @@ desktop.ini
 
 # Ficheiros de entrega gerados (entrega/gerar_entrega.py)
 dist/
+
+# Material dado pelo professor no Moodle (fica só no PC: inclui capturas com credenciais e um .exe)
+Moodle/
