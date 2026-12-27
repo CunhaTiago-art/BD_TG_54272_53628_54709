@@ -13,7 +13,7 @@ Sistema de rastreabilidade de lotes alimentares numa rede de supermercados, desd
 - [x] **Fase 2 — Base de Dados SQL Server (`sql/` + `loader/`):** Scripts `00` a `10` **validados em execução real em SQL Server 2022 e SQL Server 2025 Express** (`00_run_all.sql` sem erros, **14/14 cadeias `Valida`**, 4 *logins* das aplicações provisionados via `10_logins.sql`, 19 contas *seed* com hashes PBKDF2-HMAC-SHA256).
 - [x] **Fase 3A / 4A — Elemento 1 (Concluído e Validado):** Camada comum mínima (`common/`), **Aplicação A** (`app_a_produtores/` — `RF02`, `RF03`, `RF04`, `RF05`, `RF08` com isolamento `RNF07` validado por AST) e **Testes Obrigatórios 1 e 5** (`tests/`) validados em execução real em SQL Server 2025 Express (incluindo idempotência do Teste 5).
 - [x] **Fase 3B / 4B — Elemento 2:** **Aplicação B** (`app_b_lojas/` — `RF03`, `RF06`, `RF08`, `RF11`) e **Testes Obrigatórios 2 e 6**, executados em SQL Server 2022. Falta repetir no servidor da UBI.
-- [ ] **Fase 3B / 4B — Elemento 3 (Pendente):** Aplicação C (`app_c_consumidor_auditoria/` + `common/ledger.py` + Testes 3 e 4).
+- [x] **Fase 3B / 4B — Elemento 3:** **Aplicação C** (`app_c_consumidor_auditoria/` — `RF09`, `RF10`, `RF11` com `matplotlib`, `RF12` e ecrã de demonstração de fraude, com verificação do BookLedger em Python em `ledger.py`) e **Testes Obrigatórios 3 e 4**, executados em SQL Server 2022 (os 6 testes passam sobre a mesma BD). Falta repetir no servidor da UBI.
 - [ ] **Fase 5 — Relatório Final (LaTeX) e Empacotamento Moodle.**
 
 > Para o detalhe técnico completo (assinaturas de todas as UDFs, *stored procedures*, *triggers* e vistas), consulta [CONTEXTO_NOVO.md](CONTEXTO_NOVO.md) e [PROGRESSO.md](PROGRESSO.md).
@@ -66,13 +66,23 @@ Sistema de rastreabilidade de lotes alimentares numa rede de supermercados, desd
 │   ├── dados.py                           # Único módulo com SQL (role rl_gestor_loja)
 │   ├── logica.py                          # Validações, avisos e regras da loja
 │   └── ui.py                              # Interface Tkinter (5 separadores)
-├── tests/                                 # Testes obrigatórios dos Elementos 1 e 2
+├── app_c_consumidor_auditoria/            # Aplicação C — Consumidor e Auditoria (Elemento 3)
+│   ├── __main__.py                        # Arranque: python -m app_c_consumidor_auditoria
+│   ├── dados.py                           # Único módulo com SQL (rl_consumidor, rl_admin e ligação [fraude])
+│   ├── ledger.py                          # Verificação do BookLedger em Python (SHA-256 recalculado no cliente)
+│   ├── logica.py                          # Login por perfil, validações, utilizadores e demonstração de fraude
+│   └── ui.py                              # Interface Tkinter (1 separador Consumidor; 6 Administrador)
+├── tests/                                 # Testes obrigatórios dos Elementos 1, 2 e 3
 │   ├── _comum.py                          # Gestão de sessão Operador (credenciais via config.ini / env)
 │   ├── teste1_importacao_eventos_com_erros.py
 │   ├── teste5_correcao.py
 │   ├── _comum_lojas.py                    # Gestão de sessão Gestor de Loja (Testes 2 e 6)
 │   ├── teste2_alerta_quebra_frio.py
-│   └── teste6_venda_lote_recolhido.py
+│   ├── teste6_venda_lote_recolhido.py
+│   ├── _comum_app_c.py                    # Sessões Consumidor e Administrador (Testes 3 e 4)
+│   ├── teste3_validacao_cadeia_valida.py
+│   ├── teste4_fraude.py
+│   └── unitarios_app_c.py                 # Testes unitários da App C (sem base de dados)
 ├── loader/
 │   ├── gerar_sql_csv.py                   # Gera sql/08_dados_csv_oficiais.sql a partir de csv/
 │   └── definir_passwords_seed.py          # Redefine o hash PBKDF2 local das 19 contas seed (sem senhas em claro)
@@ -210,6 +220,31 @@ python tests/teste6_venda_lote_recolhido.py
 ```
 
 O Teste 2 resolve o alerta existente, por isso só passa uma vez por cada povoamento da BD. Numa BD local pode repetir-se com `--gerar`, que provoca uma nova quebra de frio (acrescenta dois eventos selados, que não podem ser apagados).
+
+---
+
+## Arranque Rápido — Aplicação C e Testes (Elemento 3)
+
+Preencha também `[consumidor]`, `[admin]`, `[fraude]`, `[testes_consumidor]` e `[testes_admin]` (ver `config.example.ini`) e instale o `matplotlib` (`pip install -r requirements.txt`). No servidor da UBI, use `db_user = User_BD_PL1_01` com `impersonate_user = app_consumidor` / `app_admin`; em `[fraude]`, o mesmo login **sem** `impersonate_user`.
+
+```powershell
+# Abrir a Aplicação C: entra como Consumidor (ex.: consumidor.ana) ou Administrador (ex.: admin)
+python -m app_c_consumidor_auditoria
+
+# Teste Obrigatório 3 — validação da cadeia válida do lote BAC-NOR-2026-001
+python tests/teste3_validacao_cadeia_valida.py
+
+# Teste Obrigatório 4 — fraude por alteração direta de um evento, detetada como cadeia comprometida
+python tests/teste4_fraude.py
+
+# Testes unitários da App C (não precisam de base de dados)
+python tests/unitarios_app_c.py
+```
+
+- **Login:** a mesma janela serve os dois perfis. A conta entra com a ligação da sua role (`rl_consumidor` ou `rl_admin`), por isso cada perfil mantém os privilégios mínimos.
+- **Verificação da cadeia:** a validação é feita no SQL Server (`sp_validar_lote`, registada na auditoria) e repetida em Python (`ledger.py`), que recalcula o SHA-256 de cada bloco sem usar o hash calculado pelo servidor.
+- **Demonstração de fraude:** nem o perfil Administrador pode alterar eventos (`DENY` e trigger `trg_evento_imutavel`). O ecrã usa a ligação `[fraude]` (dono da BD) para desativar o trigger, alterar um evento e reativá-lo, mostrando que a validação deteta a alteração. O ecrã mostra o servidor, a base e o login da ligação `[fraude]` antes de alterar. O valor original é gravado em `~/.bookledger/fraude_pendente.json` **antes** da alteração; o botão **Repor** devolve-o e resolve os alertas gerados. Se a aplicação fechar a meio (mesmo de forma abrupta), propõe a reposição na próxima vez que for aberta. A alteração corre numa transação: se falhar, o trigger volta a ficar ativo.
+- Os Testes 3 e 4 podem ser repetidos: o Teste 4 repõe sempre os valores originais, mesmo quando falha.
 
 ---
 
