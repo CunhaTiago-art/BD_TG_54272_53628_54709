@@ -4,16 +4,20 @@ Regras de entrega, integridade e confirmação, conforme a secção 17 do [enunc
 
 **Prazo:** domingo, 3 de janeiro de 2027, até às 23h59, no Moodle (data ainda por confirmar). **Defesa:** de 4 a 8 de janeiro.
 
-## Estado (24 dez 2026)
+## Estado (27 dez 2026)
 
-- [x] Verificador de regras e gerador de entrega concluídos. As 4 regras passam.
-- [x] `bd.sql` testado em SQL Server 2022 (contentor Docker, sem modo SQLCMD):
-  - corre sem erros e é repetível;
-  - contagens certas: 14 produtos, 28 empresas, 24 certificações, 5 lojas, 14 lotes, 355 eventos/blocos, 82 vendas;
+- [x] Verificador de regras e gerador de entrega concluídos: as 4 regras passam.
+- [x] As três aplicações (A, B e C) estão no `app.zip`, que tem 56 ficheiros, só código-fonte, sem `config.ini`, executáveis, `__pycache__`, PDF nem `Moodle/`.
+- [x] `bd.sql` gerado a partir da versão atual e testado em SQL Server 2022, sem modo SQLCMD:
+  - corre sem erros;
   - 14/14 cadeias `Valida`;
-  - acentos e `→` gravados corretamente.
-- [x] App B integrada na `main`.
-- [ ] **Falta (depende do grupo):** a App C na `main`, o relatório em PDF, os nomes e as ferramentas de IA de cada elemento (cap. 11 e folha de confirmação) e o ensaio final a 2–3 jan.
+  - **os 6 testes obrigatórios passam sobre a base criada por ele**.
+- [ ] **Falta (depende do grupo):**
+  - o relatório em PDF (`rel.pdf`);
+  - os nomes de cada número de aluno;
+  - as ferramentas de IA usadas por cada elemento (cap. 11 e folha de confirmação);
+  - o teste no servidor da UBI;
+  - o ensaio final de 2 a 3 de janeiro (lista abaixo).
 
 ## Ficheiros a submeter
 
