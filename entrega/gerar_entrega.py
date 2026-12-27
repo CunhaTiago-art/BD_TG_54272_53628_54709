@@ -51,6 +51,8 @@ def gerar_bd_sql(destino: Path) -> None:
     """
     pasta_sql = RAIZ / "sql"
     mestre = (pasta_sql / "00_run_all.sql").read_text(encoding="utf-8")
+    # O comentário inicial descreve o uso com SQLCMD; é substituído pelo cabeçalho abaixo
+    mestre = re.sub(r"^\s*/\*.*?\*/", "", mestre, count=1, flags=re.DOTALL)
     partes = [
         f"/* {destino.name}\n"
         " * Script único gerado por entrega/gerar_entrega.py a partir de sql/00_run_all.sql.\n"
@@ -65,7 +67,7 @@ def gerar_bd_sql(destino: Path) -> None:
             partes.append(f"\n/* ===== {nome} ===== */\n{corpo}\nGO\n")
         elif re.match(r"^\s*:", linha):
             continue  # restantes diretivas SQLCMD (:on error exit)
-        elif "/* ===" not in linha:
+        else:
             partes.append(linha + "\n")
     texto = "".join(partes)
     if re.search(r"^\s*:(r|setvar|on)\b|\$\(", texto, re.MULTILINE):

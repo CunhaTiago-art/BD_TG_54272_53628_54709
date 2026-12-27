@@ -4,6 +4,21 @@ Regras de entrega, integridade e confirmação, conforme a secção 17 do [enunc
 
 **Prazo:** domingo, 3 de janeiro de 2027, até às 23h59, no Moodle (data ainda por confirmar). **Defesa:** de 4 a 8 de janeiro.
 
+## Estado (27 dez 2026)
+
+- [x] Verificador de regras e gerador de entrega concluídos: as 4 regras passam.
+- [x] As três aplicações (A, B e C) estão no `app.zip`, que tem 56 ficheiros, só código-fonte, sem `config.ini`, executáveis, `__pycache__`, PDF nem `Moodle/`.
+- [x] `bd.sql` gerado a partir da versão atual e testado em SQL Server 2022, sem modo SQLCMD:
+  - corre sem erros;
+  - 14/14 cadeias `Valida`;
+  - **os 6 testes obrigatórios passam sobre a base criada por ele**.
+- [ ] **Falta (depende do grupo):**
+  - o relatório em PDF (`rel.pdf`);
+  - os nomes de cada número de aluno;
+  - as ferramentas de IA usadas por cada elemento (cap. 11 e folha de confirmação);
+  - o teste no servidor da UBI;
+  - o ensaio final de 2 a 3 de janeiro (lista abaixo).
+
 ## Ficheiros a submeter
 
 Os números de aluno vão sempre **por ordem crescente**: `a53628-a54272-a54709`. O nome do repositório (`54272_53628_54709`) não segue essa ordem, por isso não serve de modelo.
