@@ -11,6 +11,10 @@ como cadeia comprometida.
      e é gerado um alerta crítico (nível 4).
   4. Repõe sempre o valor original (mesmo se o teste falhar), volta a validar e resolve os
      alertas gerados, deixando as 14 cadeias válidas. Pode ser repetido.
+  5. Confirma que, se a alteração falhar a meio, o trigger de imutabilidade volta a ficar
+     ativo e nada é alterado.
+  6. Simula a aplicação a fechar a meio da demonstração (um processo que adultera um evento
+     e termina sem repor): uma nova sessão encontra o valor original guardado e repõe-o.
 
 Executar a partir da raiz do repositório:
     python tests/teste4_fraude.py
@@ -18,13 +22,28 @@ Executar a partir da raiz do repositório:
 
 from __future__ import annotations
 
+import os
+import subprocess
 import sys
+import tempfile
 from decimal import Decimal
+from pathlib import Path
 
 from _comum_app_c import imprimir_cabecalho, imprimir_ok, procurar_lote, sessao_admin
+from app_c_consumidor_auditoria.dados import DadosFraude, abrir_ligacao_fraude
 from app_c_consumidor_auditoria.ledger import CADEIA_COMPROMETIDA, VALIDA
 from app_c_consumidor_auditoria.logica import LogicaAdmin
 from common.db import ErroBaseDados
+
+# Processo filho do passo 6: adultera um evento e termina sem repor (como um fecho abrupto)
+_FILHO = '''
+import os, sys
+from _comum_app_c import sessao_admin
+with sessao_admin() as (_bd, admin):
+    admin.fraude.adulterar(int(sys.argv[1]), int(sys.argv[2]), "temperatura", sys.argv[3])
+    sys.stdout.flush()
+    os._exit(0)  # termina já: sem repor, sem fechar ligações
+'''
 
 CODIGO_LOTE = "BAC-NOR-2026-001"
 
@@ -97,6 +116,10 @@ def _simular(admin: LogicaAdmin, id_lote: int, evento: dict, campo: str, novo: s
 
 def executar() -> int:
     imprimir_cabecalho("TESTE 4 — Deteção de Fraude por Alteração Direta (Aplicação C / RNF02)")
+    # Ficheiro de alterações pendentes só deste teste (não mexe no da aplicação do utilizador)
+    os.environ["BOOKLEDGER_FRAUDE_PENDENTE"] = str(
+        Path(tempfile.mkdtemp(prefix="teste4_")) / "fraude_pendente.json"
+    )
 
     with sessao_admin() as (bd, admin):
         total = _todas_validas(admin)
@@ -128,9 +151,53 @@ def executar() -> int:
         _simular(admin, id_lote, transporte, "temperatura", str(temperatura_falsa))
         _simular(admin, id_lote, captura, "localizacao", "Mar do Norte (origem falsificada)")
 
-        # 4. Tudo reposto
+        # 5. Erro a meio da alteração: a transação é anulada e o trigger volta a ficar ativo
+        fraude = DadosFraude(abrir_ligacao_fraude())
+        try:
+            _tem_de_ser_recusada(
+                "Alteração com erro a meio (temperatura 999 °C viola a restrição CHECK)",
+                lambda: fraude.alterar_evento(int(transporte["id_evento"]), "temperatura", Decimal("999")),
+            )
+            assert fraude.trigger_imutabilidade_ativo(), "O trigger ficou desativado depois do erro."
+            atual = fraude.ler_evento(int(transporte["id_evento"]))
+            assert atual is not None and atual["temperatura"] == transporte["temperatura"]
+            imprimir_ok("Depois do erro, o trigger continua ativo e o evento ficou inalterado.")
+        finally:
+            fraude.fechar()
+
+    # 6. A aplicação fecha a meio da demonstração: o valor original não se perde
+    ficheiro = Path(os.environ["BOOKLEDGER_FRAUDE_PENDENTE"])
+    filho = subprocess.run(
+        [sys.executable, "-c", _FILHO, str(id_lote), str(transporte["id_evento"]), "-5.00"],
+        env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)},
+        capture_output=True, text=True, timeout=120,
+    )
+    assert filho.returncode == 0, f"O processo filho falhou: {filho.stderr}"
+    assert ficheiro.is_file(), "O valor original não ficou guardado em ficheiro."
+    imprimir_ok(f"Processo terminado a meio da demonstração; alteração guardada em {ficheiro.name}.")
+
+    with sessao_admin() as (_bd, admin):
+        fraude = admin.fraude
+        assert fraude.recuperada and fraude.pendente is not None, "A alteração não foi recuperada."
+        assert fraude.pendente["original"] == transporte["temperatura"]
+        cadeia = admin.verificar_integridade(id_lote)
+        assert cadeia["servidor"]["resultado"] == CADEIA_COMPROMETIDA, "A fraude não ficou na BD."
+        imprimir_ok(
+            f"Nova sessão: alteração recuperada (original {fraude.pendente['original']}) e "
+            "cadeia comprometida, como esperado."
+        )
+        rep = fraude.repor()
+        assert rep["validacao"]["servidor"]["resultado"] == VALIDA and rep["trigger_ativo"]
+        assert not ficheiro.exists(), "O ficheiro da alteração pendente não foi apagado."
+        imprimir_ok(f"Valor reposto pela nova sessão; alertas resolvidos: {rep['alertas_resolvidos']}.")
+
+        # Situação final: tudo reposto, trigger ativo e todas as cadeias válidas
+        assert fraude.trigger_imutabilidade_ativo(), "O trigger trg_evento_imutavel está desativado."
         _todas_validas(admin)
-        imprimir_ok(f"Situação final: as {total} cadeias voltaram a estar válidas.")
+        assert not admin.alertas_integridade_ativos(id_lote)
+        imprimir_ok(
+            f"Situação final: trigger trg_evento_imutavel ativo e as {total} cadeias válidas."
+        )
 
     print("\nTESTE 4 CONCLUÍDO COM SUCESSO.")
     return 0

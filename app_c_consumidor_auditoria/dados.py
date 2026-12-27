@@ -432,6 +432,16 @@ class DadosFraude:
         )
         return bool(linha) and (int(linha["is_dbo"]) == 1 or int(linha["is_sysadmin"]) == 1)
 
+    def info_ligacao(self) -> dict[str, Any]:
+        """Servidor, base de dados e login desta ligação (mostrados antes de alterar)."""
+        linha = self._bd.consultar_um(
+            "SELECT CAST(@@SERVERNAME AS NVARCHAR(128)) AS servidor, "
+            "CAST(DB_NAME() AS NVARCHAR(128)) AS base_dados, "
+            "CAST(SUSER_SNAME() AS NVARCHAR(128)) AS login"
+        )
+        assert linha is not None
+        return linha
+
     def trigger_imutabilidade_ativo(self) -> bool:
         """Confirma que o trigger que protege dbo.evento voltou a ficar ativo."""
         linha = self._bd.consultar_um(

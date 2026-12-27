@@ -11,8 +11,10 @@ Executar a partir da raiz do repositório:
 from __future__ import annotations
 
 import hashlib
+import os
 import secrets
 import sys
+import tempfile
 import unittest
 from datetime import datetime
 from decimal import Decimal
@@ -23,7 +25,7 @@ if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
 from app_c_consumidor_auditoria import ledger  # noqa: E402
-from app_c_consumidor_auditoria.logica import LogicaAdmin  # noqa: E402
+from app_c_consumidor_auditoria.logica import DemonstracaoFraude, LogicaAdmin  # noqa: E402
 from common.auth import SessaoUtilizador, calcular_hash_password  # noqa: E402
 from common.validacao import ErroValidacao  # noqa: E402
 
@@ -141,6 +143,12 @@ class DadosFalsos:
         ]
 
 
+# Ficheiro de alterações pendentes só destes testes (nunca o da pasta do utilizador)
+os.environ["BOOKLEDGER_FRAUDE_PENDENTE"] = str(
+    Path(tempfile.mkdtemp(prefix="unitarios_app_c_")) / "fraude_pendente.json"
+)
+
+
 def _admin() -> tuple[LogicaAdmin, DadosFalsos]:
     sessao = SessaoUtilizador(1, "admin", "Admin", "Administrador", None, None, None, None, True)
     dados = DadosFalsos()
@@ -212,6 +220,54 @@ class TestesLogicaAdmin(unittest.TestCase):
                 logica.fraude.validar_novo_valor(campo, valor)
         with self.assertRaisesRegex(ErroValidacao, "Não há nenhuma"):
             logica.fraude.repor()
+
+
+class TestesFraudePendente(unittest.TestCase):
+    """O valor original sobrevive a um fecho a meio da demonstração."""
+
+    def tearDown(self) -> None:
+        Path(os.environ["BOOKLEDGER_FRAUDE_PENDENTE"]).unlink(missing_ok=True)
+
+    def test_grava_e_recupera_valores(self) -> None:
+        logica, _ = _admin()
+        self.assertFalse(logica.fraude.recuperada)
+        for original, novo in ((Decimal("2.60"), Decimal("-0.90")), ("Mar de Barents", "Mar do Norte"), (None, Decimal("5"))):
+            with self.subTest(original=original):
+                pendente = {
+                    "id_lote": 10, "id_evento": 26, "ordem_lote": 5, "campo": "temperatura",
+                    "original": original, "novo": novo, "inicio": DATA,
+                    "servidor": "srv", "base_dados": "RastreabilidadeBD",
+                }
+                logica.fraude._gravar_pendente(pendente)
+                recuperada = DemonstracaoFraude(logica, lambda: None)  # type: ignore[arg-type]
+                self.assertTrue(recuperada.recuperada)
+                self.assertEqual(recuperada.pendente, pendente)
+                self.assertIs(type(recuperada.pendente["original"]), type(original))
+
+    def test_ficheiro_danificado_nao_impede_abrir(self) -> None:
+        Path(os.environ["BOOKLEDGER_FRAUDE_PENDENTE"]).write_text("{ isto não é JSON", encoding="utf-8")
+        logica, _ = _admin()  # a aplicação abre na mesma
+        self.assertIsNone(logica.fraude.pendente)
+        self.assertIn("não pode ser lido", logica.fraude.erro_pendente or "")
+        with self.assertRaisesRegex(ErroValidacao, "não pode ser lido"):
+            logica.fraude.adulterar(10, 26, "temperatura", "1")
+
+
+class TestesEstatisticas(unittest.TestCase):
+    def test_novos_lotes_por_fornecedor_e_por_pais(self) -> None:
+        linhas = [
+            {"nome_fornecedor": "Frutas", "pais_origem": "PT", "total_novos_lotes": 2},
+            {"nome_fornecedor": "Pescas", "pais_origem": "NO", "total_novos_lotes": 1},
+            {"nome_fornecedor": "Pescas", "pais_origem": "PT", "total_novos_lotes": 1},
+        ]
+        self.assertEqual(
+            LogicaAdmin._agrupar_novos(linhas, "nome_fornecedor", "pais_origem"),
+            [{"nome": "Frutas", "lotes": 2, "outros": "PT"}, {"nome": "Pescas", "lotes": 2, "outros": "NO, PT"}],
+        )
+        self.assertEqual(
+            LogicaAdmin._agrupar_novos(linhas, "pais_origem", "nome_fornecedor"),
+            [{"nome": "PT", "lotes": 3, "outros": "Frutas, Pescas"}, {"nome": "NO", "lotes": 1, "outros": "Pescas"}],
+        )
 
 
 if __name__ == "__main__":

@@ -36,6 +36,9 @@ def _credenciais(secao: str, prefixo_env: str, utilizador_padrao: str, perfil: s
     password = os.environ.get(f"{prefixo_env}_PASSWORD", "") or str(sec.get("password", ""))
     if not password:
         password = getpass.getpass(f"Palavra-passe da conta '{username}' ({perfil}): ")
+        # Só no ambiente deste processo: os processos filhos do Teste 4 não voltam a perguntar
+        os.environ[f"{prefixo_env}_USER"] = username
+        os.environ[f"{prefixo_env}_PASSWORD"] = password
     return username, password
 
 

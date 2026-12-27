@@ -7,6 +7,8 @@ são sempre decididas na base de dados.
 
 from __future__ import annotations
 
+import json
+import os
 import re
 import secrets
 from collections import OrderedDict
@@ -257,14 +259,35 @@ class LogicaAdmin(LogicaConsumidor):
     # RF11 — Estatísticas globais (secção 12)
     # ------------------------------------------------------------------
     def obter_estatisticas(self) -> dict[str, Any]:
+        novos = self._dados.novos_lotes_ultimo_mes()
         return {
             "globais": self._dados.estatisticas_globais(),
-            "novos_lotes": self._dados.novos_lotes_ultimo_mes(),
+            "novos_lotes": novos,
+            "novos_por_fornecedor": self._agrupar_novos(novos, "nome_fornecedor", "pais_origem"),
+            "novos_por_pais": self._agrupar_novos(novos, "pais_origem", "nome_fornecedor"),
             "transporte": self._dados.lotes_em_transporte(),
             "fornecedores": self._dados.classificacao_fornecedores(),
             "ultimos_lotes": self._dados.ultimos_cinco_lotes(),
             "quebras_frio": self.serie_quebras_frio(),
         }
+
+    @staticmethod
+    def _agrupar_novos(linhas: list[dict[str, Any]], chave: str, outra: str) -> list[dict[str, Any]]:
+        """Novos lotes do último mês somados por fornecedor ou por país (secção 12).
+
+        A vista agrupa por (fornecedor, país); aqui obtêm-se as duas desagregações pedidas.
+        """
+        grupos: dict[str, dict[str, Any]] = {}
+        for linha in linhas:
+            grupo = grupos.setdefault(
+                str(linha[chave]), {"nome": str(linha[chave]), "lotes": 0, "outros": set()}
+            )
+            grupo["lotes"] += int(linha["total_novos_lotes"])
+            grupo["outros"].add(str(linha[outra]))
+        return [
+            {"nome": g["nome"], "lotes": g["lotes"], "outros": ", ".join(sorted(g["outros"]))}
+            for g in sorted(grupos.values(), key=lambda g: (-g["lotes"], g["nome"]))
+        ]
 
     def serie_quebras_frio(self) -> list[dict[str, Any]]:
         """Quebras da cadeia de frio por mês (AAAA-MM), para o gráfico matplotlib."""
@@ -406,11 +429,33 @@ class LogicaAdmin(LogicaConsumidor):
         return resolvidos
 
 
+def _caminho_pendente() -> Path:
+    """Ficheiro onde fica a alteração por repor (fora do repositório, na pasta do utilizador)."""
+    caminho = os.environ.get("BOOKLEDGER_FRAUDE_PENDENTE", "").strip()
+    return Path(caminho) if caminho else Path.home() / ".bookledger" / "fraude_pendente.json"
+
+
+def _valor_para_json(valor: Any) -> dict[str, Any]:
+    if valor is None:
+        return {"tipo": "nulo", "valor": None}
+    if isinstance(valor, Decimal):
+        return {"tipo": "decimal", "valor": str(valor)}
+    return {"tipo": "texto", "valor": str(valor)}
+
+
+def _valor_de_json(dado: dict[str, Any]) -> Any:
+    if dado["tipo"] == "nulo":
+        return None
+    return Decimal(dado["valor"]) if dado["tipo"] == "decimal" else dado["valor"]
+
+
 class DemonstracaoFraude:
     """Ecrã de demonstração de fraude: altera um evento diretamente na BD e mostra a deteção.
 
     A alteração usa uma ligação privilegiada à parte (secção [fraude]), porque as roles das
-    aplicações não podem alterar eventos nem blocos. Guarda o valor original para o repor.
+    aplicações não podem alterar eventos nem blocos. O valor original é gravado num ficheiro
+    ANTES da alteração: assim pode ser reposto mesmo que a aplicação feche a meio (por
+    exemplo, por um erro ou por falta de energia), na próxima vez que for aberta.
     """
 
     # As datas DATETIME2(0) arredondam ao segundo: 1 s de margem evita perder um alerta
@@ -420,8 +465,22 @@ class DemonstracaoFraude:
         self._admin = admin
         self._abrir = abrir
         self._dados: DadosFraude | None = None
-        self.pendente: dict[str, Any] | None = None
+        self._info: dict[str, Any] | None = None
+        self.ficheiro_pendente = _caminho_pendente()
+        # Se o ficheiro existir mas estiver danificado, a aplicação abre na mesma, avisa e
+        # recusa novas alterações até o ficheiro ser verificado
+        self.erro_pendente: str | None = None
+        try:
+            self.pendente: dict[str, Any] | None = self._ler_pendente()
+        except ErroValidacao as exc:
+            self.pendente = None
+            self.erro_pendente = str(exc)
+        # True quando a alteração por repor vem de uma sessão anterior que fechou a meio
+        self.recuperada = self.pendente is not None
 
+    # ------------------------------------------------------------------
+    # Ligação privilegiada
+    # ------------------------------------------------------------------
     def _ligacao(self) -> DadosFraude:
         if self._dados is None:
             dados = DadosFraude(self._abrir())
@@ -431,9 +490,56 @@ class DemonstracaoFraude:
                     "A ligação [fraude] não tem privilégios de dono da base de dados "
                     "(db_owner ou sysadmin), por isso não consegue simular a fraude."
                 )
+            self._info = dados.info_ligacao()
             self._dados = dados
         return self._dados
 
+    def info_ligacao(self) -> dict[str, Any]:
+        """Servidor, base de dados e login da ligação [fraude] (abre-a se for preciso)."""
+        self._ligacao()
+        assert self._info is not None
+        return dict(self._info)
+
+    # ------------------------------------------------------------------
+    # Alteração por repor, guardada em ficheiro
+    # ------------------------------------------------------------------
+    def _ler_pendente(self) -> dict[str, Any] | None:
+        if not self.ficheiro_pendente.is_file():
+            return None
+        try:
+            dados = json.loads(self.ficheiro_pendente.read_text(encoding="utf-8"))
+            return {
+                **dados,
+                "original": _valor_de_json(dados["original"]),
+                "novo": _valor_de_json(dados["novo"]),
+                "inicio": datetime.fromisoformat(dados["inicio"]),
+            }
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            raise ErroValidacao(
+                f"O ficheiro {self.ficheiro_pendente} existe mas não pode ser lido ({exc}). "
+                "Verifique-o antes de usar a demonstração de fraude."
+            ) from exc
+
+    def _gravar_pendente(self, pendente: dict[str, Any]) -> None:
+        texto = json.dumps(
+            {
+                **pendente,
+                "original": _valor_para_json(pendente["original"]),
+                "novo": _valor_para_json(pendente["novo"]),
+                "inicio": pendente["inicio"].isoformat(),
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        self.ficheiro_pendente.parent.mkdir(parents=True, exist_ok=True)
+        temporario = self.ficheiro_pendente.with_suffix(".tmp")
+        temporario.write_text(texto, encoding="utf-8")
+        temporario.replace(self.ficheiro_pendente)  # escrita atómica
+
+    def _apagar_pendente(self) -> None:
+        self.ficheiro_pendente.unlink(missing_ok=True)
+
+    # ------------------------------------------------------------------
     def eventos_do_lote(self, id_lote: int) -> list[dict[str, Any]]:
         return self._admin.obter_cronologia(id_lote)
 
@@ -451,6 +557,11 @@ class DemonstracaoFraude:
         """Altera o evento diretamente na BD e valida a cadeia (servidor e Python)."""
         if self.pendente is not None:
             raise ErroValidacao("Já existe uma alteração por repor. Reponha-a antes de fazer outra.")
+        if self.ficheiro_pendente.is_file():
+            raise ErroValidacao(
+                self.erro_pendente
+                or f"Existe uma alteração por repor em {self.ficheiro_pendente}. Reabra a aplicação."
+            )
         novo = self.validar_novo_valor(campo, novo_texto)
         dados = self._ligacao()
         evento = dados.ler_evento(int(id_evento))
@@ -461,23 +572,34 @@ class DemonstracaoFraude:
             raise ErroValidacao("O novo valor é igual ao atual: não haveria alteração a detetar.")
 
         antes = self._admin.verificar_integridade(int(id_lote))
-        # Hora do servidor (e não do cliente): é com ela que os alertas ficam datados
-        inicio = self._admin.hora_servidor() - self._MARGEM_ARREDONDAMENTO
-        dados.alterar_evento(int(id_evento), campo, novo)
-        self.pendente = {
+        info = self.info_ligacao()
+        pendente = {
             "id_lote": int(id_lote),
             "id_evento": int(id_evento),
             "ordem_lote": int(evento["ordem_lote"]),
             "campo": campo,
             "original": original,
             "novo": novo,
-            "inicio": inicio,
+            # Hora do servidor (e não do cliente): é com ela que os alertas ficam datados
+            "inicio": self._admin.hora_servidor() - self._MARGEM_ARREDONDAMENTO,
+            "servidor": info["servidor"],
+            "base_dados": info["base_dados"],
         }
+        # 1.º grava o valor original; só depois altera a base de dados
+        self._gravar_pendente(pendente)
+        try:
+            dados.alterar_evento(int(id_evento), campo, novo)
+        except Exception:
+            self._apagar_pendente()  # a transação foi anulada: não há nada a repor
+            raise
+        self.pendente = pendente
+        self.recuperada = False
         depois = self._admin.verificar_integridade(int(id_lote))
         return {
             "antes": antes,
             "depois": depois,
-            "alteracao": dict(self.pendente),
+            "alteracao": dict(pendente),
+            "ligacao": info,
             "trigger_ativo": dados.trigger_imutabilidade_ativo(),
         }
 
@@ -486,9 +608,17 @@ class DemonstracaoFraude:
         if self.pendente is None:
             raise ErroValidacao("Não há nenhuma alteração por repor.")
         pend = self.pendente
+        info = self.info_ligacao()
+        if (info["servidor"], info["base_dados"]) != (pend["servidor"], pend["base_dados"]):
+            raise ErroValidacao(
+                f"A alteração por repor foi feita em {pend['servidor']} / {pend['base_dados']}, "
+                f"mas a ligação [fraude] está em {info['servidor']} / {info['base_dados']}."
+            )
         dados = self._ligacao()
         dados.alterar_evento(pend["id_evento"], pend["campo"], pend["original"])
         self.pendente = None
+        self.recuperada = False
+        self._apagar_pendente()
         validacao = self._admin.verificar_integridade(pend["id_lote"])
         resolvidos: list[int] = []
         if validacao["servidor"]["resultado"] == ledger.VALIDA:
@@ -501,8 +631,12 @@ class DemonstracaoFraude:
             "alteracao": pend,
             "validacao": validacao,
             "alertas_resolvidos": resolvidos,
+            "ligacao": info,
             "trigger_ativo": dados.trigger_imutabilidade_ativo(),
         }
+
+    def trigger_imutabilidade_ativo(self) -> bool:
+        return self._ligacao().trigger_imutabilidade_ativo()
 
     def fechar(self) -> None:
         if self._dados is not None:

@@ -471,6 +471,7 @@ class AplicacaoC:
         self.rastreabilidade.pesquisar()
         if self.logica.administrador:
             self._atualizar_tudo()
+            self._avisar_fraude_pendente()
 
     @protegido("Atualização de Dados")
     def _atualizar_tudo(self) -> None:
@@ -487,7 +488,9 @@ class AplicacaoC:
             if messagebox.askyesno(
                 "Demonstração de Fraude",
                 "Há um evento adulterado que ainda não foi reposto.\n"
-                "Repor o valor original antes de sair?",
+                "Repor o valor original antes de sair?\n\n"
+                "Se responder Não, a alteração fica guardada e a aplicação volta a "
+                "propor a reposição na próxima vez que for aberta.",
                 icon="warning",
             ):
                 self._repor_fraude()
@@ -686,11 +689,18 @@ class AplicacaoC:
         corpo.pack(fill="both", expand=True, pady=(8, 0))
         tabelas = ttk.Notebook(corpo)
         corpo.add(tabelas, weight=3)
-        self._tab_novos = self._sub_tabela(
-            tabelas, "Novos lotes (mês)",
+        self._tab_novos_fornecedor = self._sub_tabela(
+            tabelas, "Novos por fornecedor",
             (
-                ("fornecedor", "Fornecedor", 220, "w"), ("pais", "País", 50, "center"),
-                ("lotes", "Novos lotes", 95, "e"), ("qtd", "Quantidade", 95, "e"),
+                ("fornecedor", "Fornecedor (último mês)", 260, "w"),
+                ("lotes", "Novos lotes", 95, "e"), ("paises", "País(es)", 120, "w"),
+            ),
+        )
+        self._tab_novos_pais = self._sub_tabela(
+            tabelas, "Novos por país",
+            (
+                ("pais", "País (último mês)", 140, "w"), ("lotes", "Novos lotes", 95, "e"),
+                ("fornecedores", "Fornecedores", 420, "w"),
             ),
         )
         self._tab_transporte = self._sub_tabela(
@@ -745,14 +755,11 @@ class AplicacaoC:
         est = self.admin.obter_estatisticas()
         for coluna, var in self._indicadores.items():
             var.set(formatar_valor(est["globais"][coluna]))
-        preencher_treeview(
-            self._tab_novos,
-            [
-                ((n["nome_fornecedor"], n["pais_origem"], n["total_novos_lotes"],
-                  formatar_valor(n["quantidade_total"])), "")
-                for n in est["novos_lotes"]
-            ],
-        )
+        for tabela, chave in (
+            (self._tab_novos_fornecedor, "novos_por_fornecedor"),
+            (self._tab_novos_pais, "novos_por_pais"),
+        ):
+            preencher_treeview(tabela, [((g["nome"], g["lotes"], g["outros"]), "") for g in est[chave]])
         preencher_treeview(
             self._tab_transporte,
             [
@@ -812,7 +819,7 @@ class AplicacaoC:
             for lado in ("top", "right"):
                 eixo.spines[lado].set_visible(False)
         self._figura.tight_layout()
-        self._canvas_grafico.draw_idle()
+        self._canvas_grafico.draw()  # desenho imediato: nada fica agendado se a janela fechar
 
     # ------------------------------------------------------------------
     # 5. Utilizadores (RF12)
@@ -1031,6 +1038,16 @@ class AplicacaoC:
             ttk.Label(form, text=rotulo).grid(row=n, column=0, sticky="w", pady=4, padx=(0, 10))
             widget.grid(row=n, column=1, sticky="ew", pady=4)
 
+        ligacao = ttk.Frame(aba)
+        ligacao.pack(fill="x", pady=(8, 0))
+        ttk.Button(ligacao, text="Verificar ligação [fraude]", command=self._verificar_ligacao_fraude).pack(
+            side="left"
+        )
+        self._var_fr_ligacao = tk.StringVar(value="Ligação [fraude]: ainda não verificada.")
+        ttk.Label(ligacao, textvariable=self._var_fr_ligacao, font=("Segoe UI", 9, "bold")).pack(
+            side="left", padx=12
+        )
+
         botoes = ttk.Frame(aba)
         botoes.pack(fill="x", pady=8)
         self._btn_adulterar = ttk.Button(
@@ -1103,6 +1120,46 @@ class AplicacaoC:
         evento = self._eventos_fraude.get(self._var_fr_evento.get())
         self._var_fr_atual.set(formatar_valor(evento[self._campo_fraude()]) if evento else "—")
 
+    def _verificar_ligacao_fraude(self) -> dict[str, Any] | None:
+        """Mostra a que servidor, base de dados e login a ligação [fraude] está ligada."""
+        try:
+            info = self.admin.fraude.info_ligacao()
+        except Exception as exc:
+            self._var_fr_ligacao.set("Ligação [fraude]: indisponível.")
+            messagebox.showwarning("Ligação [fraude]", str(exc))
+            return None
+        self._var_fr_ligacao.set(
+            f"Ligação [fraude]: servidor {info['servidor']} · base {info['base_dados']} · "
+            f"login {info['login']}"
+        )
+        return info
+
+    def _avisar_fraude_pendente(self) -> None:
+        """No arranque, propõe repor uma alteração que ficou por repor numa sessão anterior."""
+        fraude = self.admin.fraude
+        if fraude.erro_pendente:
+            messagebox.showwarning("Demonstração de Fraude", fraude.erro_pendente)
+            return
+        if not fraude.recuperada or fraude.pendente is None:
+            return
+        pend = fraude.pendente
+        self._definir_pendente(True)
+        self._registo_fraude(
+            f"Encontrada uma alteração por repor de uma sessão anterior: evento #{pend['ordem_lote']} "
+            f"(id {pend['id_evento']}), {pend['campo']} = {formatar_valor(pend['novo'])} "
+            f"(original {formatar_valor(pend['original'])}), em {pend['servidor']} / {pend['base_dados']}.",
+            "erro",
+        )
+        self.abas.select(5)
+        if messagebox.askyesno(
+            "Demonstração de Fraude",
+            "A aplicação foi fechada a meio de uma demonstração de fraude e há um evento "
+            f"adulterado (evento #{pend['ordem_lote']}, campo {pend['campo']}).\n\n"
+            "Repor agora o valor original?",
+            icon="warning",
+        ):
+            self._repor_fraude()
+
     def _registo_trigger(self, ativo: bool) -> None:
         if ativo:
             self._registo_fraude("  Trigger trg_evento_imutavel ativo de novo: a tabela continua protegida.", "ok")
@@ -1125,10 +1182,15 @@ class AplicacaoC:
             raise ErroValidacao("Selecione o lote e o evento a adulterar.")
         campo = self._campo_fraude()
         self.admin.fraude.validar_novo_valor(campo, self._var_fr_novo.get())
+        info = self._verificar_ligacao_fraude()
+        if info is None:
+            return
         if not messagebox.askyesno(
             "Demonstração de Fraude",
             f"Alterar diretamente na base de dados o campo '{ROTULOS_CAMPOS_FRAUDE[campo]}' do evento "
-            f"#{evento['ordem_lote']} ({evento['tipo_evento']})?\n\nO valor original fica guardado "
+            f"#{evento['ordem_lote']} ({evento['tipo_evento']})?\n\n"
+            f"Servidor: {info['servidor']}\nBase de dados: {info['base_dados']}\n"
+            f"Login: {info['login']}\n\nO valor original fica guardado (também em ficheiro) "
             "para ser reposto no fim da demonstração.",
             icon="warning",
         ):
@@ -1138,6 +1200,10 @@ class AplicacaoC:
         self._registo_fraude(
             f"[{datetime.now():%H:%M:%S}] Fraude no lote {res['antes']['servidor']['codigo_lote']}, "
             f"evento #{alt['ordem_lote']} (id {alt['id_evento']})", "titulo",
+        )
+        self._registo_fraude(
+            f"  Ligação [fraude]: servidor {alt['servidor']}, base {alt['base_dados']}. "
+            f"Valor original guardado em {self.admin.fraude.ficheiro_pendente}."
         )
         self._escrever_validacao("Antes da alteração:", res["antes"])
         self._registo_fraude(
@@ -1160,6 +1226,11 @@ class AplicacaoC:
     def _repor_fraude(self) -> None:
         res = self.admin.fraude.repor()
         alt = res["alteracao"]
+        info = res["ligacao"]
+        self._var_fr_ligacao.set(
+            f"Ligação [fraude]: servidor {info['servidor']} · base {info['base_dados']} · "
+            f"login {info['login']}"
+        )
         self._registo_fraude(
             f"[{datetime.now():%H:%M:%S}] Reposição do evento #{alt['ordem_lote']} "
             f"(id {alt['id_evento']}): {alt['campo']} = {formatar_valor(alt['original'])}", "titulo",
@@ -1173,6 +1244,7 @@ class AplicacaoC:
             )
         self._registo_fraude("")
         self._definir_pendente(False)
+        self._recarregar_lotes_fraude()  # vazia se a alteração vinha de uma sessão anterior
         self._carregar_eventos_fraude()
         self._recarregar_estado_cadeias()
         self._recarregar_auditoria()
