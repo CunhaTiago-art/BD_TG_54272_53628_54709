@@ -23,7 +23,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 
-# Esquema relacional final (Diagramas/esquema_relacional.md, secção 1)
+# Esquema relacional final (docs/diagramas/esquema_relacional.md, secção 1)
 TABELAS_DOMINIO: tuple[str, ...] = (
     "categoria", "produto", "empresa", "loja", "certificacao", "utilizador",
     "lote", "historico_estado_lote", "evento", "documento", "evento_documento",
