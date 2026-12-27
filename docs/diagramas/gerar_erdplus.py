@@ -4,7 +4,7 @@ Gera a evolução completa do DER Conceptual (diagramType: 1) e o Esquema Relaci
 (diagramType: 2) em formato nativo ERDPlus (.erdplus), 100% alinhados com o modelo unificado
 em snake_case adaptado aos 8 ficheiros CSV oficiais de csv/.
 
-Ficheiros gerados em Diagramas/:
+Ficheiros gerados em docs/diagramas/:
   1. der_v1_nucleo.erdplus                (diagramType: 1 — 7 entidades, 9 relacionamentos)
   2. der_v2_bookledger_alertas.erdplus    (diagramType: 1 — 13 entidades, 25 relacionamentos)
   3. der_v3_final.erdplus                 (diagramType: 1 — 16 entidades, 30 relacionamentos)
@@ -21,7 +21,7 @@ Formato nativo verificado no motor React Flow atual do erdplus.com:
       * Arestas Relational (source=tabela pai, target=tabela filha, targetHandle=foreign-key-handle-<gid>).
 
 Execução:
-    python Diagramas/gerar_erdplus.py
+    python docs/diagramas/gerar_erdplus.py
 """
 from __future__ import annotations
 

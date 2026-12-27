@@ -2,7 +2,7 @@
 
 > **Finalidade:** Documento de contexto único, limpo e auto-contido da pasta `TG/`, refletindo **exclusivamente** o trabalho definitivo reconstruído de raiz sobre os 8 ficheiros CSV oficiais do Moodle (sem legado nem dados fictícios). Pode ser usado diretamente em novas conversas com assistentes de IA ou partilhado entre os 3 elementos do grupo no GitHub.
 >
-> **Regra de manutenção:** sempre que for concluído um novo módulo, atualizar este documento e o [PROGRESSO.md](PROGRESSO.md).
+> **Regra de manutenção:** sempre que for concluído um novo módulo, atualizar este documento e o [PROGRESSO.md](historico/PROGRESSO.md).
 
 ---
 
@@ -10,7 +10,7 @@
 
 - **Instituição / UC:** UBI — FE — DI · Licenciatura em Engenharia Informática · Bases de Dados (2026/2027)
 - **Docentes:** João Muranho (TP1) · Rui Cardoso (TP2–TP6)
-- **Enunciado:** Versão 2 (2026-11-21) — `TG/enunciado.pdf` · Plano de divisão: `TG/Plano de Divisão de Trabalho - BookLedger.pdf`
+- **Enunciado:** Versão 2 (2026-11-21) — [`docs/enunciado.pdf`](enunciado.pdf) · Plano de divisão: [`docs/Plano de Divisão de Trabalho - BookLedger.pdf`](<Plano de Divisão de Trabalho - BookLedger.pdf>)
 - **Stack obrigatória:** Microsoft SQL Server 2019+ (T-SQL, colação UTF-8 `Latin1_General_100_CI_AS_SC_UTF8`), Python 3 (`Tkinter`, `pyodbc` sempre parametrizado, `matplotlib`), ERDPlus e relatório em LaTeX.
 - **Língua:** Português Europeu (PT-PT) na interface, mensagens e documentação.
 - **Regras obrigatórias:**
@@ -24,75 +24,37 @@
 
 ---
 
-## 2. Estrutura Atual da Pasta Limpa `TG/`
+## 2. Estrutura Atual do Repositório
+
+A estrutura completa e comentada está no [README.md](../README.md#estrutura-do-repositório). Em resumo:
 
 ```text
-TG/
-├── README.md                            # Página principal do repositório GitHub
-├── CONTEXTO.md                          # Especificação original + auditoria histórica
-├── CONTEXTO_NOVO.md                     # Este ficheiro (estado atual limpo e contrato fechado)
-├── PROGRESSO.md                         # Registo detalhado de marcos concluídos
-├── .gitignore                           # Exclusões de ambiente Python, config.ini e temporários
-├── enunciado.pdf                        # Enunciado oficial v2 (2026-11-21)
-├── Plano de Divisão de Trabalho - BookLedger.pdf
-├── csv/                                 # 8 CSV oficiais do Moodle (delimitador ';', UTF-8)
-│   ├── produtos.csv                     # 14 produtos, 7 categorias, unidade emb/kg/un
-│   ├── fornecedores.csv                 # 28 empresas (23 fornecedores/interm. + 5 lojas)
-│   ├── certificacoes.csv                # 24 certificações (sem data_emissao, sem lista fechada)
-│   ├── lojas.csv                        # 5 lojas (LIS01, COI01, COV01, VIS01, AVE01)
-│   ├── lotes.csv                        # 14 lotes (incl. BAC-NOR-2026-001, SAL-NOR-2026-014, ALF-AND-2026-031)
-│   ├── eventos.csv                      # 355 eventos (incl. 44 receções em loja, 82 vendas, 1 correção, 4 recolhas)
-│   ├── vendas.csv                       # 82 vendas (correspondência 1-a-1 com eventos Venda)
-│   └── eventos_com_erros.csv            # 8 linhas — TODAS inválidas (Teste 1)
-├── Diagramas/                           # Modelação final concluída (Fase 0)
-│   ├── der_v1_nucleo.erdplus
-│   ├── der_v2_bookledger_alertas.erdplus
-│   ├── der_v3_final.erdplus
-│   ├── esquema_relacional_final.erdplus # 17 tabelas, 31 FKs (3 compostas), 9 UKs compostas
-│   ├── gerar_erdplus.py
-│   ├── der.md
-│   └── esquema_relacional.md
-├── loader/
-│   ├── gerar_sql_csv.py                 # Gerador validado de sql/08_dados_csv_oficiais.sql
-│   └── definir_passwords_seed.py        # Utilitário parametrizado para redefinir hashes PBKDF2 locais das 19 contas seed
-├── requirements.txt                     # Dependência Python estrita do Elemento 1 (pyodbc)
-├── config.example.ini                   # Modelo de configuração SQL Server + perfil Operador (sem passwords)
-├── common/                              # Camada comum mínima da App A (sem ledger.py)
-│   ├── __init__.py
-│   ├── db.py                            # Ligação pyodbc parametrizada (sql/windows + impersonate_user)
-│   ├── auth.py                          # PBKDF2-HMAC-SHA256 + SESSION_CONTEXT assinado
-│   ├── validacao.py                     # Constantes oficiais, validadores e leitor CSV ';' UTF-8
-│   └── ui.py                            # Helpers Tkinter/ttk e DialogoLogin (sem acesso a BD)
-├── app_a_produtores/                    # Aplicação A — Produtores e Intermediários (RF02–RF05, RF08)
-│   ├── __init__.py
-│   ├── __main__.py                      # Arranque: python -m app_a_produtores
-│   ├── dados.py                         # Repositório SQL exclusivo rl_operador (consultas parametrizadas)
-│   ├── logica.py                        # Regras de negócio, pré-visualização/importação CSV e alertas
-│   └── ui.py                            # Interface Tkinter (5 abas; RNF07: nunca importa dados.py)
-├── tests/                               # Testes obrigatórios do Elemento 1
-│   ├── _comum.py                        # Sessão de teste Operador (credenciais via config.ini/env)
-│   ├── teste1_importacao_eventos_com_erros.py
-│   └── teste5_correcao.py
-└── sql/                                 # Base de dados completa construída de raiz (Fase 2)
-    ├── 00_run_all.sql                   # Script mestre SQLCMD (01 -> 09)
-    ├── 01_criar_bd_e_tabelas.sql        # DDL: 17 tabelas domínio + 9 técnicas (stg_*, erro_importacao, segredo_sessao)
-    ├── 02_funcoes.sql                   # 11 UDFs (GS1, NIPC, sessão HMAC, BookLedger SHA-256, validação, alertas)
-    ├── 03_procedures.sql                # 23 Stored Procedures (auth, lotes, eventos, docs N:M, lojas, alertas, CSV)
-    ├── 04_triggers.sql                  # 8 Triggers (imutabilidade, bloqueio recolha, alertas Sec. 11, notificações, histórico)
-    ├── 05_vistas.sql                    # 25 Vistas (6 obrigatórias + estatísticas Sec. 12 + isolamento por perfil)
-    ├── 06_indices.sql                   # 21 Índices idempotentes (RNF05)
-    ├── 07_seguranca.sql                 # 4 Roles (rl_admin, rl_operador, rl_gestor_loja, rl_consumidor) — sem logins
-    ├── 08_dados_csv_oficiais.sql        # Povoamento gerado de TG/csv/ via stg_* + sp_importar_*
-    ├── 09_seed_complementar.sql         # 19 utilizadores PBKDF2, metadados docs, alertas periódicos, notificações e validação global
-    ├── 10_logins.sql                    # Provisionamento idempotente dos 4 logins SQL das aplicações (-v PWD_*)
-    └── 10_utilizadores_ubi.sql          # 4 utilizadores WITHOUT LOGIN + roles para servidor UBI (BD_PL1_01)
+.
+├── README.md, config.example.ini, requirements.txt, .gitignore
+├── app_a_produtores/             # Aplicação A — Produtores e Intermediários (Elemento 1)
+├── app_b_lojas/                  # Aplicação B — Lojas (Elemento 2)
+├── app_c_consumidor_auditoria/   # Aplicação C — Consumidor e Auditoria (Elemento 3)
+├── common/                       # Camada comum: ligação, autenticação, validação, interface
+├── csv/                          # 8 CSV oficiais do Moodle
+├── sql/                          # Scripts 00 a 10 da base de dados
+├── loader/                       # Gerador do povoamento e definição das palavras-passe seed
+├── tests/                        # 6 testes obrigatórios + testes unitários da App C
+├── entrega/                      # Ponto 5: verificação de regras e geração dos 3 ficheiros
+└── docs/
+    ├── enunciado.pdf · Plano de Divisão de Trabalho - BookLedger.pdf
+    ├── CONTEXTO_NOVO.md          # Este ficheiro
+    ├── diagramas/                # DER (v1 → v3), esquema relacional final e gerar_erdplus.py
+    ├── referencias/              # Exemplos de relatórios (de outros trabalhos)
+    └── historico/                # CONTEXTO.md, PROGRESSO.md e App-B-so-alteracoes.zip (já aplicado)
 ```
+
+> Os documentos em `docs/historico/` referem caminhos antigos (`TG/`, `Res/`, `Diagramas/`): `TG/` era a raiz deste repositório e `Diagramas/` passou a `docs/diagramas/`.
 
 ---
 
 ## 3. O Que Já Foi Feito (Fases Concluídas)
 
-### 3.1 Fase 0 — Modelação Definitiva (`TG/Diagramas/`)
+### 3.1 Fase 0 — Modelação Definitiva (`docs/diagramas/`)
 - DER conceptual em 3 versões (`der_v1_nucleo` → `der_v2_bookledger_alertas` → `der_v3_final`) e Esquema Relacional Final em 3FN (`esquema_relacional_final.erdplus`), com **17 tabelas `snake_case`**, **31 FKs** (3 compostas) e **9 UKs compostas**, sem sobreposições.
 
 ### 3.2 Fase 2 — Base de Dados SQL Server Completa (`TG/sql/` + `TG/loader/gerar_sql_csv.py`)

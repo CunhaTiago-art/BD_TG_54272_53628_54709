@@ -1,6 +1,6 @@
 # Entrega — Ponto 5 do Plano de Divisão
 
-Regras de entrega, integridade e confirmação, conforme a secção 17 do [enunciado](../enunciado.pdf) e o ponto 5 do [Plano de Divisão de Trabalho](../Plano%20de%20Divisão%20de%20Trabalho%20-%20BookLedger.pdf).
+Regras de entrega, integridade e confirmação, conforme a secção 17 do [enunciado](../docs/enunciado.pdf) e o ponto 5 do [Plano de Divisão de Trabalho](../docs/Plano%20de%20Divisão%20de%20Trabalho%20-%20BookLedger.pdf).
 
 **Prazo:** domingo, 3 de janeiro de 2027, até às 23h59, no Moodle (data ainda por confirmar). **Defesa:** de 4 a 8 de janeiro.
 
@@ -30,7 +30,7 @@ python entrega/verificar_regras.py
 
 | Regra | Origem | Verificação |
 |---|---|---|
-| R1 — nomes exatos das 17 tabelas | Plano, ponto 5; `CONTEXTO.md` | `CREATE TABLE` em `sql/01_criar_bd_e_tabelas.sql` comparados com o esquema relacional final |
+| R1 — nomes exatos das 17 tabelas | Plano, ponto 5; `docs/diagramas/esquema_relacional.md` | `CREATE TABLE` em `sql/01_criar_bd_e_tabelas.sql` comparados com o esquema relacional final |
 | R2 — só consultas parametrizadas em `pyodbc` | Plano, ponto 5; RNF03 | AST: SQL construído com f-string, `+`, `%` ou `.format` é recusado. Única exceção justificada: `EXECUTE AS USER`, validado por lista branca, em `common/db.py` |
 | R3 — nenhuma palavra-passe em claro | Plano, ponto 5; enunciado, secção 20 | `config.ini`, `.env` e `CREDENCIAIS_LOCAIS.md` não estão no git; não há valores literais de `password`/`PWD` |
 | R4 — separação UI / lógica / dados | RNF07 | Nenhum `app_*/ui.py` importa `dados` nem `pyodbc` |
