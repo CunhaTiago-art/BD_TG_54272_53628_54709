@@ -243,7 +243,7 @@ python tests/unitarios_app_c.py
 
 - **Login:** a mesma janela serve os dois perfis. A conta entra com a ligação da sua role (`rl_consumidor` ou `rl_admin`), por isso cada perfil mantém os privilégios mínimos.
 - **Verificação da cadeia:** a validação é feita no SQL Server (`sp_validar_lote`, registada na auditoria) e repetida em Python (`ledger.py`), que recalcula o SHA-256 de cada bloco sem usar o hash calculado pelo servidor.
-- **Demonstração de fraude:** nem o perfil Administrador pode alterar eventos (`DENY` e trigger `trg_evento_imutavel`). O ecrã usa a ligação `[fraude]` (dono da BD) para desativar o trigger, alterar um evento e reativá-lo, mostrando que a validação deteta a alteração. O botão **Repor** devolve o valor original e resolve os alertas gerados; se a janela for fechada a meio, a aplicação pede para repor.
+- **Demonstração de fraude:** nem o perfil Administrador pode alterar eventos (`DENY` e trigger `trg_evento_imutavel`). O ecrã usa a ligação `[fraude]` (dono da BD) para desativar o trigger, alterar um evento e reativá-lo, mostrando que a validação deteta a alteração. O ecrã mostra o servidor, a base e o login da ligação `[fraude]` antes de alterar. O valor original é gravado em `~/.bookledger/fraude_pendente.json` **antes** da alteração; o botão **Repor** devolve-o e resolve os alertas gerados. Se a aplicação fechar a meio (mesmo de forma abrupta), propõe a reposição na próxima vez que for aberta. A alteração corre numa transação: se falhar, o trigger volta a ficar ativo.
 - Os Testes 3 e 4 podem ser repetidos: o Teste 4 repõe sempre os valores originais, mesmo quando falha.
 
 ---
