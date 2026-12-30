@@ -1,0 +1,2964 @@
+{
+  "diagramType": 2,
+  "data": {
+    "nodes": [
+      {
+        "id": "t-1",
+        "type": "Table",
+        "position": {
+          "x": 60,
+          "y": 60
+        },
+        "data": {
+          "label": "categoria",
+          "isConnectable": true,
+          "columns": [
+            {
+              "id": "c-1-1",
+              "name": "id_categoria",
+              "type": "INT",
+              "position": 0,
+              "isPrimaryKey": true,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-1-2",
+              "name": "nome",
+              "type": "VARCHAR(n)",
+              "position": 1,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": true,
+              "size": "40"
+            }
+          ],
+          "numberOfGroups": 0,
+          "uniqueGroups": [],
+          "isSelected": false
+        },
+        "measured": {
+          "width": 260,
+          "height": 110
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "t-2",
+        "type": "Table",
+        "position": {
+          "x": 500,
+          "y": 60
+        },
+        "data": {
+          "label": "produto",
+          "isConnectable": true,
+          "columns": [
+            {
+              "id": "c-2-1",
+              "name": "id_produto",
+              "type": "INT",
+              "position": 0,
+              "isPrimaryKey": true,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-2-2",
+              "name": "codigo_ean",
+              "type": "CHAR(n)",
+              "position": 1,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": true,
+              "size": "13"
+            },
+            {
+              "id": "c-2-3",
+              "name": "nome",
+              "type": "VARCHAR(n)",
+              "position": 2,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "120"
+            },
+            {
+              "id": "c-2-4",
+              "name": "descricao",
+              "type": "VARCHAR(n)",
+              "position": 3,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "300"
+            },
+            {
+              "id": "c-2-5",
+              "name": "unidade",
+              "type": "VARCHAR(n)",
+              "position": 4,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "10"
+            },
+            {
+              "id": "c-2-6",
+              "name": "validade_dias",
+              "type": "Custom",
+              "position": 5,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "SMALLINT"
+            },
+            {
+              "id": "c-2-7",
+              "name": "conservacao",
+              "type": "VARCHAR(n)",
+              "position": 6,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "200"
+            },
+            {
+              "id": "c-2-8",
+              "name": "temp_min",
+              "type": "NUMERIC(p s)",
+              "position": 7,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "5,2"
+            },
+            {
+              "id": "c-2-9",
+              "name": "temp_max",
+              "type": "NUMERIC(p s)",
+              "position": 8,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "5,2"
+            },
+            {
+              "id": "c-2-10",
+              "name": "perecivel",
+              "type": "Custom",
+              "position": 9,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "BIT"
+            },
+            {
+              "id": "fk-col-2-1",
+              "name": "fk_produto_categoria",
+              "type": "None",
+              "position": 10,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-2-1-1",
+                "sourceTableId": "t-1",
+                "columns": [
+                  {
+                    "id": "fk-2-1-1",
+                    "name": "id_categoria",
+                    "type": "INT"
+                  }
+                ]
+              }
+            }
+          ],
+          "numberOfGroups": 0,
+          "uniqueGroups": [],
+          "isSelected": false
+        },
+        "measured": {
+          "width": 260,
+          "height": 362
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "t-3",
+        "type": "Table",
+        "position": {
+          "x": 940,
+          "y": 60
+        },
+        "data": {
+          "label": "empresa",
+          "isConnectable": true,
+          "columns": [
+            {
+              "id": "c-3-1",
+              "name": "id_empresa",
+              "type": "INT",
+              "position": 0,
+              "isPrimaryKey": true,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-3-2",
+              "name": "gln",
+              "type": "CHAR(n)",
+              "position": 1,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": true,
+              "size": "13"
+            },
+            {
+              "id": "c-3-3",
+              "name": "nome",
+              "type": "VARCHAR(n)",
+              "position": 2,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "120"
+            },
+            {
+              "id": "c-3-4",
+              "name": "id_fiscal",
+              "type": "VARCHAR(n)",
+              "position": 3,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "25",
+              "groupNumbers": [
+                1
+              ]
+            },
+            {
+              "id": "c-3-5",
+              "name": "tipo_empresa",
+              "type": "VARCHAR(n)",
+              "position": 4,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "20"
+            },
+            {
+              "id": "c-3-6",
+              "name": "pais",
+              "type": "CHAR(n)",
+              "position": 5,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "2",
+              "groupNumbers": [
+                1
+              ]
+            },
+            {
+              "id": "c-3-7",
+              "name": "morada",
+              "type": "VARCHAR(n)",
+              "position": 6,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "200"
+            },
+            {
+              "id": "c-3-8",
+              "name": "cidade",
+              "type": "VARCHAR(n)",
+              "position": 7,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "80"
+            }
+          ],
+          "numberOfGroups": 1,
+          "uniqueGroups": [
+            {
+              "groupNumber": 1,
+              "name": "uq_empresa_pais_fiscal",
+              "columns": [
+                "pais",
+                "id_fiscal"
+              ]
+            }
+          ],
+          "isSelected": false
+        },
+        "measured": {
+          "width": 260,
+          "height": 278
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "t-4",
+        "type": "Table",
+        "position": {
+          "x": 1380,
+          "y": 60
+        },
+        "data": {
+          "label": "loja",
+          "isConnectable": true,
+          "columns": [
+            {
+              "id": "c-4-1",
+              "name": "id_loja",
+              "type": "INT",
+              "position": 0,
+              "isPrimaryKey": true,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-4-2",
+              "name": "codigo_loja",
+              "type": "VARCHAR(n)",
+              "position": 1,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": true,
+              "size": "10"
+            },
+            {
+              "id": "c-4-3",
+              "name": "responsavel",
+              "type": "VARCHAR(n)",
+              "position": 2,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "100"
+            },
+            {
+              "id": "fk-col-4-1",
+              "name": "fk_loja_empresa",
+              "type": "None",
+              "position": 3,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": true,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-4-3-1",
+                "sourceTableId": "t-3",
+                "columns": [
+                  {
+                    "id": "fk-4-1-1",
+                    "name": "id_empresa",
+                    "type": "INT"
+                  }
+                ]
+              }
+            }
+          ],
+          "numberOfGroups": 0,
+          "uniqueGroups": [],
+          "isSelected": false
+        },
+        "measured": {
+          "width": 260,
+          "height": 166
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "t-5",
+        "type": "Table",
+        "position": {
+          "x": 1820,
+          "y": 60
+        },
+        "data": {
+          "label": "certificacao",
+          "isConnectable": true,
+          "columns": [
+            {
+              "id": "c-5-1",
+              "name": "id_certificacao",
+              "type": "INT",
+              "position": 0,
+              "isPrimaryKey": true,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-5-2",
+              "name": "nome_certificacao",
+              "type": "VARCHAR(n)",
+              "position": 1,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "50"
+            },
+            {
+              "id": "c-5-3",
+              "name": "organismo",
+              "type": "VARCHAR(n)",
+              "position": 2,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "100",
+              "groupNumbers": [
+                1
+              ]
+            },
+            {
+              "id": "c-5-4",
+              "name": "numero",
+              "type": "VARCHAR(n)",
+              "position": 3,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "50",
+              "groupNumbers": [
+                1
+              ]
+            },
+            {
+              "id": "c-5-5",
+              "name": "data_emissao",
+              "type": "DATE",
+              "position": 4,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false
+            },
+            {
+              "id": "c-5-6",
+              "name": "data_validade",
+              "type": "DATE",
+              "position": 5,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "fk-col-5-1",
+              "name": "fk_certificacao_empresa",
+              "type": "None",
+              "position": 6,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-5-3-1",
+                "sourceTableId": "t-3",
+                "columns": [
+                  {
+                    "id": "fk-5-1-1",
+                    "name": "id_empresa",
+                    "type": "INT"
+                  }
+                ]
+              }
+            }
+          ],
+          "numberOfGroups": 1,
+          "uniqueGroups": [
+            {
+              "groupNumber": 1,
+              "name": "uq_certificacao_org_num",
+              "columns": [
+                "organismo",
+                "numero"
+              ]
+            }
+          ],
+          "isSelected": false
+        },
+        "measured": {
+          "width": 260,
+          "height": 250
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "t-6",
+        "type": "Table",
+        "position": {
+          "x": 60,
+          "y": 552
+        },
+        "data": {
+          "label": "utilizador",
+          "isConnectable": true,
+          "columns": [
+            {
+              "id": "c-6-1",
+              "name": "id_utilizador",
+              "type": "INT",
+              "position": 0,
+              "isPrimaryKey": true,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-6-2",
+              "name": "username",
+              "type": "VARCHAR(n)",
+              "position": 1,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": true,
+              "size": "40"
+            },
+            {
+              "id": "c-6-3",
+              "name": "nome",
+              "type": "VARCHAR(n)",
+              "position": 2,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "100"
+            },
+            {
+              "id": "c-6-4",
+              "name": "password_hash",
+              "type": "CHAR(n)",
+              "position": 3,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "64"
+            },
+            {
+              "id": "c-6-5",
+              "name": "password_salt",
+              "type": "CHAR(n)",
+              "position": 4,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "32"
+            },
+            {
+              "id": "c-6-6",
+              "name": "iteracoes",
+              "type": "INT",
+              "position": 5,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-6-7",
+              "name": "perfil",
+              "type": "VARCHAR(n)",
+              "position": 6,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "20"
+            },
+            {
+              "id": "c-6-8",
+              "name": "ativo",
+              "type": "Custom",
+              "position": 7,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "BIT"
+            },
+            {
+              "id": "c-6-9",
+              "name": "notificar_alertas_alta",
+              "type": "Custom",
+              "position": 8,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "BIT"
+            },
+            {
+              "id": "c-6-10",
+              "name": "data_criacao",
+              "type": "Custom",
+              "position": 9,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "DATETIME2(0)"
+            },
+            {
+              "id": "c-6-11",
+              "name": "ultimo_acesso",
+              "type": "Custom",
+              "position": 10,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "DATETIME2(0)"
+            },
+            {
+              "id": "fk-col-6-1",
+              "name": "fk_utilizador_empresa",
+              "type": "None",
+              "position": 11,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": true,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-6-3-1",
+                "sourceTableId": "t-3",
+                "columns": [
+                  {
+                    "id": "fk-6-1-1",
+                    "name": "id_empresa",
+                    "type": "INT"
+                  }
+                ]
+              }
+            }
+          ],
+          "numberOfGroups": 0,
+          "uniqueGroups": [],
+          "isSelected": false
+        },
+        "measured": {
+          "width": 260,
+          "height": 390
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "t-7",
+        "type": "Table",
+        "position": {
+          "x": 500,
+          "y": 552
+        },
+        "data": {
+          "label": "lote",
+          "isConnectable": true,
+          "columns": [
+            {
+              "id": "c-7-1",
+              "name": "id_lote",
+              "type": "INT",
+              "position": 0,
+              "isPrimaryKey": true,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-7-2",
+              "name": "codigo_lote",
+              "type": "VARCHAR(n)",
+              "position": 1,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": true,
+              "size": "30"
+            },
+            {
+              "id": "c-7-3",
+              "name": "data_producao",
+              "type": "DATE",
+              "position": 2,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-7-4",
+              "name": "data_validade",
+              "type": "DATE",
+              "position": 3,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-7-5",
+              "name": "quantidade_inicial",
+              "type": "NUMERIC(p s)",
+              "position": 4,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "12,3"
+            },
+            {
+              "id": "c-7-6",
+              "name": "pais_origem",
+              "type": "CHAR(n)",
+              "position": 5,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "2"
+            },
+            {
+              "id": "c-7-7",
+              "name": "estado",
+              "type": "VARCHAR(n)",
+              "position": 6,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "15"
+            },
+            {
+              "id": "c-7-8",
+              "name": "data_registo",
+              "type": "Custom",
+              "position": 7,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "DATETIME2(0)"
+            },
+            {
+              "id": "fk-col-7-1",
+              "name": "fk_lote_produto",
+              "type": "None",
+              "position": 8,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-7-2-1",
+                "sourceTableId": "t-2",
+                "columns": [
+                  {
+                    "id": "fk-7-1-1",
+                    "name": "id_produto",
+                    "type": "INT"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "fk-col-7-2",
+              "name": "fk_lote_empresa_produtor",
+              "type": "None",
+              "position": 9,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-7-3-2",
+                "sourceTableId": "t-3",
+                "columns": [
+                  {
+                    "id": "fk-7-2-1",
+                    "name": "id_empresa_produtor",
+                    "type": "INT"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "fk-col-7-3",
+              "name": "fk_lote_utilizador_registo",
+              "type": "None",
+              "position": 10,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": true,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-7-6-3",
+                "sourceTableId": "t-6",
+                "columns": [
+                  {
+                    "id": "fk-7-3-1",
+                    "name": "id_utilizador_registo",
+                    "type": "INT"
+                  }
+                ]
+              }
+            }
+          ],
+          "numberOfGroups": 0,
+          "uniqueGroups": [],
+          "isSelected": false
+        },
+        "measured": {
+          "width": 260,
+          "height": 362
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "t-8",
+        "type": "Table",
+        "position": {
+          "x": 940,
+          "y": 552
+        },
+        "data": {
+          "label": "historico_estado_lote",
+          "isConnectable": true,
+          "columns": [
+            {
+              "id": "c-8-1",
+              "name": "id_historico",
+              "type": "INT",
+              "position": 0,
+              "isPrimaryKey": true,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-8-2",
+              "name": "estado_anterior",
+              "type": "VARCHAR(n)",
+              "position": 1,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "15"
+            },
+            {
+              "id": "c-8-3",
+              "name": "estado_novo",
+              "type": "VARCHAR(n)",
+              "position": 2,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "15"
+            },
+            {
+              "id": "c-8-4",
+              "name": "data_hora",
+              "type": "Custom",
+              "position": 3,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "DATETIME2(0)"
+            },
+            {
+              "id": "c-8-5",
+              "name": "motivo",
+              "type": "VARCHAR(n)",
+              "position": 4,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "200"
+            },
+            {
+              "id": "fk-col-8-1",
+              "name": "fk_hist_estado_lote",
+              "type": "None",
+              "position": 5,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-8-7-1",
+                "sourceTableId": "t-7",
+                "columns": [
+                  {
+                    "id": "fk-8-1-1",
+                    "name": "id_lote",
+                    "type": "INT"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "fk-col-8-2",
+              "name": "fk_hist_estado_utilizador",
+              "type": "None",
+              "position": 6,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": true,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-8-6-2",
+                "sourceTableId": "t-6",
+                "columns": [
+                  {
+                    "id": "fk-8-2-1",
+                    "name": "id_utilizador",
+                    "type": "INT"
+                  }
+                ]
+              }
+            }
+          ],
+          "numberOfGroups": 0,
+          "uniqueGroups": [],
+          "isSelected": false
+        },
+        "measured": {
+          "width": 260,
+          "height": 250
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "t-9",
+        "type": "Table",
+        "position": {
+          "x": 1380,
+          "y": 552
+        },
+        "data": {
+          "label": "auditoria_validacao",
+          "isConnectable": true,
+          "columns": [
+            {
+              "id": "c-9-1",
+              "name": "id_validacao",
+              "type": "INT",
+              "position": 0,
+              "isPrimaryKey": true,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-9-2",
+              "name": "login_bd",
+              "type": "VARCHAR(n)",
+              "position": 1,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "128"
+            },
+            {
+              "id": "c-9-3",
+              "name": "data_hora",
+              "type": "Custom",
+              "position": 2,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "DATETIME2(3)"
+            },
+            {
+              "id": "c-9-4",
+              "name": "ambito",
+              "type": "VARCHAR(n)",
+              "position": 3,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "10"
+            },
+            {
+              "id": "c-9-5",
+              "name": "resultado",
+              "type": "VARCHAR(n)",
+              "position": 4,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "25"
+            },
+            {
+              "id": "c-9-6",
+              "name": "num_blocos",
+              "type": "INT",
+              "position": 5,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-9-7",
+              "name": "id_bloco_falha",
+              "type": "INT",
+              "position": 6,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false
+            },
+            {
+              "id": "c-9-8",
+              "name": "detalhe",
+              "type": "VARCHAR(n)",
+              "position": 7,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "400"
+            },
+            {
+              "id": "fk-col-9-1",
+              "name": "fk_auditoria_utilizador",
+              "type": "None",
+              "position": 8,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-9-6-1",
+                "sourceTableId": "t-6",
+                "columns": [
+                  {
+                    "id": "fk-9-1-1",
+                    "name": "id_utilizador",
+                    "type": "INT"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "fk-col-9-2",
+              "name": "fk_auditoria_lote",
+              "type": "None",
+              "position": 9,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-9-7-2",
+                "sourceTableId": "t-7",
+                "columns": [
+                  {
+                    "id": "fk-9-2-1",
+                    "name": "id_lote",
+                    "type": "INT"
+                  }
+                ]
+              }
+            }
+          ],
+          "numberOfGroups": 0,
+          "uniqueGroups": [],
+          "isSelected": false
+        },
+        "measured": {
+          "width": 260,
+          "height": 334
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "t-10",
+        "type": "Table",
+        "position": {
+          "x": 60,
+          "y": 1072
+        },
+        "data": {
+          "label": "evento",
+          "isConnectable": true,
+          "columns": [
+            {
+              "id": "c-10-1",
+              "name": "id_evento",
+              "type": "INT",
+              "position": 0,
+              "isPrimaryKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "groupNumbers": [
+                2,
+                3
+              ]
+            },
+            {
+              "id": "c-10-2",
+              "name": "ordem_lote",
+              "type": "INT",
+              "position": 1,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "groupNumbers": [
+                1
+              ]
+            },
+            {
+              "id": "c-10-3",
+              "name": "tipo_evento",
+              "type": "VARCHAR(n)",
+              "position": 2,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "20",
+              "groupNumbers": [
+                3
+              ]
+            },
+            {
+              "id": "c-10-4",
+              "name": "data_hora",
+              "type": "Custom",
+              "position": 3,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "DATETIME2(0)"
+            },
+            {
+              "id": "c-10-5",
+              "name": "localizacao",
+              "type": "VARCHAR(n)",
+              "position": 4,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "200"
+            },
+            {
+              "id": "c-10-6",
+              "name": "latitude",
+              "type": "NUMERIC(p s)",
+              "position": 5,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "9,6"
+            },
+            {
+              "id": "c-10-7",
+              "name": "longitude",
+              "type": "NUMERIC(p s)",
+              "position": 6,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "9,6"
+            },
+            {
+              "id": "c-10-8",
+              "name": "temperatura",
+              "type": "NUMERIC(p s)",
+              "position": 7,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "6,2"
+            },
+            {
+              "id": "c-10-9",
+              "name": "origem",
+              "type": "VARCHAR(n)",
+              "position": 8,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "150"
+            },
+            {
+              "id": "c-10-10",
+              "name": "destino",
+              "type": "VARCHAR(n)",
+              "position": 9,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "150"
+            },
+            {
+              "id": "c-10-11",
+              "name": "motivo_correcao",
+              "type": "VARCHAR(n)",
+              "position": 10,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "300"
+            },
+            {
+              "id": "c-10-12",
+              "name": "observacoes",
+              "type": "VARCHAR(n)",
+              "position": 11,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "300"
+            },
+            {
+              "id": "c-10-13",
+              "name": "data_registo",
+              "type": "Custom",
+              "position": 12,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "DATETIME2(3)"
+            },
+            {
+              "id": "fk-col-10-1",
+              "name": "fk_evento_lote",
+              "type": "None",
+              "position": 13,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-10-7-1",
+                "sourceTableId": "t-7",
+                "columns": [
+                  {
+                    "id": "fk-10-1-1",
+                    "name": "id_lote",
+                    "type": "INT"
+                  }
+                ]
+              },
+              "groupNumbers": [
+                1,
+                2
+              ]
+            },
+            {
+              "id": "fk-col-10-2",
+              "name": "fk_evento_empresa",
+              "type": "None",
+              "position": 14,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-10-3-2",
+                "sourceTableId": "t-3",
+                "columns": [
+                  {
+                    "id": "fk-10-2-1",
+                    "name": "id_empresa",
+                    "type": "INT"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "fk-col-10-3",
+              "name": "fk_evento_utilizador",
+              "type": "None",
+              "position": 15,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-10-6-3",
+                "sourceTableId": "t-6",
+                "columns": [
+                  {
+                    "id": "fk-10-3-1",
+                    "name": "id_utilizador",
+                    "type": "INT"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "fk-col-10-4",
+              "name": "fk_evento_corrigido",
+              "type": "None",
+              "position": 16,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": true,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-10-10-4",
+                "sourceTableId": "t-10",
+                "columns": [
+                  {
+                    "id": "fk-10-4-1",
+                    "name": "id_evento_corrigido",
+                    "type": "INT"
+                  }
+                ]
+              }
+            }
+          ],
+          "numberOfGroups": 3,
+          "uniqueGroups": [
+            {
+              "groupNumber": 1,
+              "name": "uq_evento_lote_ordem",
+              "columns": [
+                "id_lote",
+                "ordem_lote"
+              ]
+            },
+            {
+              "groupNumber": 2,
+              "name": "uq_evento_id_lote",
+              "columns": [
+                "id_evento",
+                "id_lote"
+              ]
+            },
+            {
+              "groupNumber": 3,
+              "name": "uq_evento_id_tipo",
+              "columns": [
+                "id_evento",
+                "tipo_evento"
+              ]
+            }
+          ],
+          "isSelected": false
+        },
+        "measured": {
+          "width": 260,
+          "height": 530
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "t-11",
+        "type": "Table",
+        "position": {
+          "x": 500,
+          "y": 1072
+        },
+        "data": {
+          "label": "bloco",
+          "isConnectable": true,
+          "columns": [
+            {
+              "id": "c-11-1",
+              "name": "id_bloco",
+              "type": "INT",
+              "position": 0,
+              "isPrimaryKey": true,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-11-2",
+              "name": "hash_anterior",
+              "type": "CHAR(n)",
+              "position": 1,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "64",
+              "groupNumbers": [
+                1
+              ]
+            },
+            {
+              "id": "c-11-3",
+              "name": "hash_actual",
+              "type": "CHAR(n)",
+              "position": 2,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": true,
+              "size": "64"
+            },
+            {
+              "id": "c-11-4",
+              "name": "valor_aleatorio",
+              "type": "Custom",
+              "position": 3,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "BIGINT"
+            },
+            {
+              "id": "c-11-5",
+              "name": "data_hora_registo",
+              "type": "Custom",
+              "position": 4,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "DATETIME2(3)"
+            },
+            {
+              "id": "fk-col-11-1",
+              "name": "fk_bloco_evento_lote",
+              "type": "None",
+              "position": 5,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": true,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-11-10-1",
+                "sourceTableId": "t-10",
+                "columns": [
+                  {
+                    "id": "fk-11-1-1",
+                    "name": "id_evento",
+                    "type": "INT"
+                  },
+                  {
+                    "id": "fk-11-1-2",
+                    "name": "id_lote",
+                    "type": "INT"
+                  }
+                ]
+              },
+              "groupNumbers": [
+                1
+              ]
+            }
+          ],
+          "numberOfGroups": 1,
+          "uniqueGroups": [
+            {
+              "groupNumber": 1,
+              "name": "uq_bloco_lote_hash_ant",
+              "columns": [
+                "id_lote",
+                "hash_anterior"
+              ]
+            }
+          ],
+          "isSelected": false
+        },
+        "measured": {
+          "width": 260,
+          "height": 250
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "t-12",
+        "type": "Table",
+        "position": {
+          "x": 940,
+          "y": 1072
+        },
+        "data": {
+          "label": "evento_documento",
+          "isConnectable": true,
+          "columns": [
+            {
+              "id": "c-12-1",
+              "name": "id_evento_documento",
+              "type": "INT",
+              "position": 0,
+              "isPrimaryKey": true,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-12-2",
+              "name": "data_associacao",
+              "type": "Custom",
+              "position": 1,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "DATETIME2(0)"
+            },
+            {
+              "id": "fk-col-12-1",
+              "name": "fk_evdoc_evento",
+              "type": "None",
+              "position": 2,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-12-10-1",
+                "sourceTableId": "t-10",
+                "columns": [
+                  {
+                    "id": "fk-12-1-1",
+                    "name": "id_evento",
+                    "type": "INT"
+                  }
+                ]
+              },
+              "groupNumbers": [
+                1
+              ]
+            },
+            {
+              "id": "fk-col-12-2",
+              "name": "fk_evdoc_documento",
+              "type": "None",
+              "position": 3,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-12-13-2",
+                "sourceTableId": "t-13",
+                "columns": [
+                  {
+                    "id": "fk-12-2-1",
+                    "name": "id_documento",
+                    "type": "INT"
+                  }
+                ]
+              },
+              "groupNumbers": [
+                1
+              ]
+            }
+          ],
+          "numberOfGroups": 1,
+          "uniqueGroups": [
+            {
+              "groupNumber": 1,
+              "name": "uq_evento_documento",
+              "columns": [
+                "id_evento",
+                "id_documento"
+              ]
+            }
+          ],
+          "isSelected": false
+        },
+        "measured": {
+          "width": 260,
+          "height": 166
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "t-13",
+        "type": "Table",
+        "position": {
+          "x": 1380,
+          "y": 1072
+        },
+        "data": {
+          "label": "documento",
+          "isConnectable": true,
+          "columns": [
+            {
+              "id": "c-13-1",
+              "name": "id_documento",
+              "type": "INT",
+              "position": 0,
+              "isPrimaryKey": true,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-13-2",
+              "name": "tipo_documento",
+              "type": "VARCHAR(n)",
+              "position": 1,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "30",
+              "groupNumbers": [
+                1
+              ]
+            },
+            {
+              "id": "c-13-3",
+              "name": "referencia",
+              "type": "VARCHAR(n)",
+              "position": 2,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "80",
+              "groupNumbers": [
+                1
+              ]
+            },
+            {
+              "id": "c-13-4",
+              "name": "data_emissao",
+              "type": "DATE",
+              "position": 3,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false
+            },
+            {
+              "id": "c-13-5",
+              "name": "entidade_emissora",
+              "type": "VARCHAR(n)",
+              "position": 4,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "120"
+            },
+            {
+              "id": "c-13-6",
+              "name": "hash_ficheiro",
+              "type": "CHAR(n)",
+              "position": 5,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "64"
+            },
+            {
+              "id": "c-13-7",
+              "name": "nome_ficheiro",
+              "type": "VARCHAR(n)",
+              "position": 6,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "200"
+            },
+            {
+              "id": "c-13-8",
+              "name": "data_registo",
+              "type": "Custom",
+              "position": 7,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "DATETIME2(0)"
+            },
+            {
+              "id": "fk-col-13-1",
+              "name": "fk_documento_utilizador",
+              "type": "None",
+              "position": 8,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": true,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-13-6-1",
+                "sourceTableId": "t-6",
+                "columns": [
+                  {
+                    "id": "fk-13-1-1",
+                    "name": "id_utilizador",
+                    "type": "INT"
+                  }
+                ]
+              }
+            }
+          ],
+          "numberOfGroups": 1,
+          "uniqueGroups": [
+            {
+              "groupNumber": 1,
+              "name": "uq_documento_tipo_ref",
+              "columns": [
+                "tipo_documento",
+                "referencia"
+              ]
+            }
+          ],
+          "isSelected": false
+        },
+        "measured": {
+          "width": 260,
+          "height": 306
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "t-14",
+        "type": "Table",
+        "position": {
+          "x": 60,
+          "y": 1732
+        },
+        "data": {
+          "label": "rececao_loja",
+          "isConnectable": true,
+          "columns": [
+            {
+              "id": "c-14-1",
+              "name": "id_rececao",
+              "type": "INT",
+              "position": 0,
+              "isPrimaryKey": true,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-14-2",
+              "name": "quantidade",
+              "type": "NUMERIC(p s)",
+              "position": 1,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "12,3"
+            },
+            {
+              "id": "fk-col-14-1",
+              "name": "fk_rececao_evento_tipo",
+              "type": "None",
+              "position": 2,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": true,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-14-10-1",
+                "sourceTableId": "t-10",
+                "columns": [
+                  {
+                    "id": "fk-14-1-1",
+                    "name": "id_evento",
+                    "type": "INT"
+                  },
+                  {
+                    "id": "fk-14-1-2",
+                    "name": "tipo_evento",
+                    "type": "VARCHAR(n)",
+                    "size": "20"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "fk-col-14-2",
+              "name": "fk_rececao_loja",
+              "type": "None",
+              "position": 3,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-14-4-2",
+                "sourceTableId": "t-4",
+                "columns": [
+                  {
+                    "id": "fk-14-2-1",
+                    "name": "id_loja",
+                    "type": "INT"
+                  }
+                ]
+              }
+            }
+          ],
+          "numberOfGroups": 0,
+          "uniqueGroups": [],
+          "isSelected": false
+        },
+        "measured": {
+          "width": 260,
+          "height": 194
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "t-15",
+        "type": "Table",
+        "position": {
+          "x": 500,
+          "y": 1732
+        },
+        "data": {
+          "label": "venda",
+          "isConnectable": true,
+          "columns": [
+            {
+              "id": "c-15-1",
+              "name": "id_venda",
+              "type": "INT",
+              "position": 0,
+              "isPrimaryKey": true,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-15-2",
+              "name": "quantidade",
+              "type": "NUMERIC(p s)",
+              "position": 1,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "12,3"
+            },
+            {
+              "id": "c-15-3",
+              "name": "preco_unitario",
+              "type": "NUMERIC(p s)",
+              "position": 2,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "10,2"
+            },
+            {
+              "id": "fk-col-15-1",
+              "name": "fk_venda_evento_tipo",
+              "type": "None",
+              "position": 3,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": true,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-15-10-1",
+                "sourceTableId": "t-10",
+                "columns": [
+                  {
+                    "id": "fk-15-1-1",
+                    "name": "id_evento",
+                    "type": "INT"
+                  },
+                  {
+                    "id": "fk-15-1-2",
+                    "name": "tipo_evento",
+                    "type": "VARCHAR(n)",
+                    "size": "20"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "fk-col-15-2",
+              "name": "fk_venda_loja",
+              "type": "None",
+              "position": 4,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-15-4-2",
+                "sourceTableId": "t-4",
+                "columns": [
+                  {
+                    "id": "fk-15-2-1",
+                    "name": "id_loja",
+                    "type": "INT"
+                  }
+                ]
+              }
+            }
+          ],
+          "numberOfGroups": 0,
+          "uniqueGroups": [],
+          "isSelected": false
+        },
+        "measured": {
+          "width": 260,
+          "height": 222
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "t-16",
+        "type": "Table",
+        "position": {
+          "x": 940,
+          "y": 1732
+        },
+        "data": {
+          "label": "alerta",
+          "isConnectable": true,
+          "columns": [
+            {
+              "id": "c-16-1",
+              "name": "id_alerta",
+              "type": "INT",
+              "position": 0,
+              "isPrimaryKey": true,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-16-2",
+              "name": "tipo_alerta",
+              "type": "VARCHAR(n)",
+              "position": 1,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "30"
+            },
+            {
+              "id": "c-16-3",
+              "name": "prioridade",
+              "type": "VARCHAR(n)",
+              "position": 2,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "10"
+            },
+            {
+              "id": "c-16-4",
+              "name": "nivel",
+              "type": "Custom",
+              "position": 3,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "TINYINT"
+            },
+            {
+              "id": "c-16-5",
+              "name": "motivo",
+              "type": "VARCHAR(n)",
+              "position": 4,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "400"
+            },
+            {
+              "id": "c-16-6",
+              "name": "data_hora_geracao",
+              "type": "Custom",
+              "position": 5,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "DATETIME2(0)"
+            },
+            {
+              "id": "c-16-7",
+              "name": "estado",
+              "type": "VARCHAR(n)",
+              "position": 6,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "15"
+            },
+            {
+              "id": "c-16-8",
+              "name": "data_hora_resolucao",
+              "type": "Custom",
+              "position": 7,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "DATETIME2(0)"
+            },
+            {
+              "id": "c-16-9",
+              "name": "nota_resolucao",
+              "type": "VARCHAR(n)",
+              "position": 8,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "300"
+            },
+            {
+              "id": "fk-col-16-1",
+              "name": "fk_alerta_lote",
+              "type": "None",
+              "position": 9,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-16-7-1",
+                "sourceTableId": "t-7",
+                "columns": [
+                  {
+                    "id": "fk-16-1-1",
+                    "name": "id_lote",
+                    "type": "INT"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "fk-col-16-2",
+              "name": "fk_alerta_evento",
+              "type": "None",
+              "position": 10,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": true,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-16-10-2",
+                "sourceTableId": "t-10",
+                "columns": [
+                  {
+                    "id": "fk-16-2-1",
+                    "name": "id_evento",
+                    "type": "INT"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "fk-col-16-3",
+              "name": "fk_alerta_empresa",
+              "type": "None",
+              "position": 11,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": true,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-16-3-3",
+                "sourceTableId": "t-3",
+                "columns": [
+                  {
+                    "id": "fk-16-3-1",
+                    "name": "id_empresa",
+                    "type": "INT"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "fk-col-16-4",
+              "name": "fk_alerta_loja",
+              "type": "None",
+              "position": 12,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": true,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-16-4-4",
+                "sourceTableId": "t-4",
+                "columns": [
+                  {
+                    "id": "fk-16-4-1",
+                    "name": "id_loja",
+                    "type": "INT"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "fk-col-16-5",
+              "name": "fk_alerta_utilizador_res",
+              "type": "None",
+              "position": 13,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": true,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-16-6-5",
+                "sourceTableId": "t-6",
+                "columns": [
+                  {
+                    "id": "fk-16-5-1",
+                    "name": "id_utilizador_resolucao",
+                    "type": "INT"
+                  }
+                ]
+              }
+            }
+          ],
+          "numberOfGroups": 0,
+          "uniqueGroups": [],
+          "isSelected": false
+        },
+        "measured": {
+          "width": 260,
+          "height": 446
+        },
+        "selected": false,
+        "dragging": false
+      },
+      {
+        "id": "t-17",
+        "type": "Table",
+        "position": {
+          "x": 1380,
+          "y": 1732
+        },
+        "data": {
+          "label": "notificacao",
+          "isConnectable": true,
+          "columns": [
+            {
+              "id": "c-17-1",
+              "name": "id_notificacao",
+              "type": "INT",
+              "position": 0,
+              "isPrimaryKey": true,
+              "isOptional": false,
+              "isUnique": false
+            },
+            {
+              "id": "c-17-2",
+              "name": "data_hora_envio",
+              "type": "Custom",
+              "position": 1,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "DATETIME2(0)"
+            },
+            {
+              "id": "c-17-3",
+              "name": "lida",
+              "type": "Custom",
+              "position": 2,
+              "isPrimaryKey": false,
+              "isOptional": false,
+              "isUnique": false,
+              "size": "BIT"
+            },
+            {
+              "id": "c-17-4",
+              "name": "data_hora_leitura",
+              "type": "Custom",
+              "position": 3,
+              "isPrimaryKey": false,
+              "isOptional": true,
+              "isUnique": false,
+              "size": "DATETIME2(0)"
+            },
+            {
+              "id": "fk-col-17-1",
+              "name": "fk_notif_alerta",
+              "type": "None",
+              "position": 4,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-17-16-1",
+                "sourceTableId": "t-16",
+                "columns": [
+                  {
+                    "id": "fk-17-1-1",
+                    "name": "id_alerta",
+                    "type": "INT"
+                  }
+                ]
+              },
+              "groupNumbers": [
+                1
+              ]
+            },
+            {
+              "id": "fk-col-17-2",
+              "name": "fk_notif_utilizador",
+              "type": "None",
+              "position": 5,
+              "isPrimaryKey": false,
+              "isForeignKey": true,
+              "isOptional": false,
+              "isUnique": false,
+              "foreignKeyProps": {
+                "foreignKeyGroupId": "g-17-6-2",
+                "sourceTableId": "t-6",
+                "columns": [
+                  {
+                    "id": "fk-17-2-1",
+                    "name": "id_utilizador",
+                    "type": "INT"
+                  }
+                ]
+              },
+              "groupNumbers": [
+                1
+              ]
+            }
+          ],
+          "numberOfGroups": 1,
+          "uniqueGroups": [
+            {
+              "groupNumber": 1,
+              "name": "uq_notificacao_alerta_user",
+              "columns": [
+                "id_alerta",
+                "id_utilizador"
+              ]
+            }
+          ],
+          "isSelected": false
+        },
+        "measured": {
+          "width": 260,
+          "height": 222
+        },
+        "selected": false,
+        "dragging": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "t-1->t-2_g-2-1-1_fk_produto_categoria",
+        "type": "Relational",
+        "source": "t-1",
+        "target": "t-2",
+        "targetHandle": "foreign-key-handle-g-2-1-1",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-2-1-1",
+            "sourceTableId": "t-1",
+            "columns": [
+              {
+                "id": "fk-2-1-1",
+                "name": "id_categoria",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-3->t-4_g-4-3-1_fk_loja_empresa",
+        "type": "Relational",
+        "source": "t-3",
+        "target": "t-4",
+        "targetHandle": "foreign-key-handle-g-4-3-1",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-4-3-1",
+            "sourceTableId": "t-3",
+            "columns": [
+              {
+                "id": "fk-4-1-1",
+                "name": "id_empresa",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-3->t-5_g-5-3-1_fk_certificacao_empresa",
+        "type": "Relational",
+        "source": "t-3",
+        "target": "t-5",
+        "targetHandle": "foreign-key-handle-g-5-3-1",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-5-3-1",
+            "sourceTableId": "t-3",
+            "columns": [
+              {
+                "id": "fk-5-1-1",
+                "name": "id_empresa",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-3->t-6_g-6-3-1_fk_utilizador_empresa",
+        "type": "Relational",
+        "source": "t-3",
+        "target": "t-6",
+        "targetHandle": "foreign-key-handle-g-6-3-1",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-6-3-1",
+            "sourceTableId": "t-3",
+            "columns": [
+              {
+                "id": "fk-6-1-1",
+                "name": "id_empresa",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-2->t-7_g-7-2-1_fk_lote_produto",
+        "type": "Relational",
+        "source": "t-2",
+        "target": "t-7",
+        "targetHandle": "foreign-key-handle-g-7-2-1",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-7-2-1",
+            "sourceTableId": "t-2",
+            "columns": [
+              {
+                "id": "fk-7-1-1",
+                "name": "id_produto",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-3->t-7_g-7-3-2_fk_lote_empresa_produtor",
+        "type": "Relational",
+        "source": "t-3",
+        "target": "t-7",
+        "targetHandle": "foreign-key-handle-g-7-3-2",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-7-3-2",
+            "sourceTableId": "t-3",
+            "columns": [
+              {
+                "id": "fk-7-2-1",
+                "name": "id_empresa_produtor",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-6->t-7_g-7-6-3_fk_lote_utilizador_registo",
+        "type": "Relational",
+        "source": "t-6",
+        "target": "t-7",
+        "targetHandle": "foreign-key-handle-g-7-6-3",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-7-6-3",
+            "sourceTableId": "t-6",
+            "columns": [
+              {
+                "id": "fk-7-3-1",
+                "name": "id_utilizador_registo",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-7->t-8_g-8-7-1_fk_hist_estado_lote",
+        "type": "Relational",
+        "source": "t-7",
+        "target": "t-8",
+        "targetHandle": "foreign-key-handle-g-8-7-1",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-8-7-1",
+            "sourceTableId": "t-7",
+            "columns": [
+              {
+                "id": "fk-8-1-1",
+                "name": "id_lote",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-6->t-8_g-8-6-2_fk_hist_estado_utilizador",
+        "type": "Relational",
+        "source": "t-6",
+        "target": "t-8",
+        "targetHandle": "foreign-key-handle-g-8-6-2",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-8-6-2",
+            "sourceTableId": "t-6",
+            "columns": [
+              {
+                "id": "fk-8-2-1",
+                "name": "id_utilizador",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-6->t-9_g-9-6-1_fk_auditoria_utilizador",
+        "type": "Relational",
+        "source": "t-6",
+        "target": "t-9",
+        "targetHandle": "foreign-key-handle-g-9-6-1",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-9-6-1",
+            "sourceTableId": "t-6",
+            "columns": [
+              {
+                "id": "fk-9-1-1",
+                "name": "id_utilizador",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-7->t-9_g-9-7-2_fk_auditoria_lote",
+        "type": "Relational",
+        "source": "t-7",
+        "target": "t-9",
+        "targetHandle": "foreign-key-handle-g-9-7-2",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-9-7-2",
+            "sourceTableId": "t-7",
+            "columns": [
+              {
+                "id": "fk-9-2-1",
+                "name": "id_lote",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-7->t-10_g-10-7-1_fk_evento_lote",
+        "type": "Relational",
+        "source": "t-7",
+        "target": "t-10",
+        "targetHandle": "foreign-key-handle-g-10-7-1",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-10-7-1",
+            "sourceTableId": "t-7",
+            "columns": [
+              {
+                "id": "fk-10-1-1",
+                "name": "id_lote",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-3->t-10_g-10-3-2_fk_evento_empresa",
+        "type": "Relational",
+        "source": "t-3",
+        "target": "t-10",
+        "targetHandle": "foreign-key-handle-g-10-3-2",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-10-3-2",
+            "sourceTableId": "t-3",
+            "columns": [
+              {
+                "id": "fk-10-2-1",
+                "name": "id_empresa",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-6->t-10_g-10-6-3_fk_evento_utilizador",
+        "type": "Relational",
+        "source": "t-6",
+        "target": "t-10",
+        "targetHandle": "foreign-key-handle-g-10-6-3",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-10-6-3",
+            "sourceTableId": "t-6",
+            "columns": [
+              {
+                "id": "fk-10-3-1",
+                "name": "id_utilizador",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-10->t-10_g-10-10-4_fk_evento_corrigido",
+        "type": "Relational",
+        "source": "t-10",
+        "target": "t-10",
+        "targetHandle": "foreign-key-handle-g-10-10-4",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-10-10-4",
+            "sourceTableId": "t-10",
+            "columns": [
+              {
+                "id": "fk-10-4-1",
+                "name": "id_evento_corrigido",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-10->t-11_g-11-10-1_fk_bloco_evento_lote",
+        "type": "Relational",
+        "source": "t-10",
+        "target": "t-11",
+        "targetHandle": "foreign-key-handle-g-11-10-1",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-11-10-1",
+            "sourceTableId": "t-10",
+            "columns": [
+              {
+                "id": "fk-11-1-1",
+                "name": "id_evento",
+                "type": "INT"
+              },
+              {
+                "id": "fk-11-1-2",
+                "name": "id_lote",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-7->t-11_g-11-10-1_fk_bloco_lote",
+        "type": "Relational",
+        "source": "t-7",
+        "target": "t-11",
+        "targetHandle": "foreign-key-handle-g-11-10-1",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-11-10-1",
+            "sourceTableId": "t-7",
+            "columns": [
+              {
+                "id": "fk-11-2-1",
+                "name": "id_lote",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-10->t-12_g-12-10-1_fk_evdoc_evento",
+        "type": "Relational",
+        "source": "t-10",
+        "target": "t-12",
+        "targetHandle": "foreign-key-handle-g-12-10-1",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-12-10-1",
+            "sourceTableId": "t-10",
+            "columns": [
+              {
+                "id": "fk-12-1-1",
+                "name": "id_evento",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-13->t-12_g-12-13-2_fk_evdoc_documento",
+        "type": "Relational",
+        "source": "t-13",
+        "target": "t-12",
+        "targetHandle": "foreign-key-handle-g-12-13-2",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-12-13-2",
+            "sourceTableId": "t-13",
+            "columns": [
+              {
+                "id": "fk-12-2-1",
+                "name": "id_documento",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-6->t-13_g-13-6-1_fk_documento_utilizador",
+        "type": "Relational",
+        "source": "t-6",
+        "target": "t-13",
+        "targetHandle": "foreign-key-handle-g-13-6-1",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-13-6-1",
+            "sourceTableId": "t-6",
+            "columns": [
+              {
+                "id": "fk-13-1-1",
+                "name": "id_utilizador",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-10->t-14_g-14-10-1_fk_rececao_evento_tipo",
+        "type": "Relational",
+        "source": "t-10",
+        "target": "t-14",
+        "targetHandle": "foreign-key-handle-g-14-10-1",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-14-10-1",
+            "sourceTableId": "t-10",
+            "columns": [
+              {
+                "id": "fk-14-1-1",
+                "name": "id_evento",
+                "type": "INT"
+              },
+              {
+                "id": "fk-14-1-2",
+                "name": "tipo_evento",
+                "type": "VARCHAR(n)",
+                "size": "20"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-4->t-14_g-14-4-2_fk_rececao_loja",
+        "type": "Relational",
+        "source": "t-4",
+        "target": "t-14",
+        "targetHandle": "foreign-key-handle-g-14-4-2",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-14-4-2",
+            "sourceTableId": "t-4",
+            "columns": [
+              {
+                "id": "fk-14-2-1",
+                "name": "id_loja",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-10->t-15_g-15-10-1_fk_venda_evento_tipo",
+        "type": "Relational",
+        "source": "t-10",
+        "target": "t-15",
+        "targetHandle": "foreign-key-handle-g-15-10-1",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-15-10-1",
+            "sourceTableId": "t-10",
+            "columns": [
+              {
+                "id": "fk-15-1-1",
+                "name": "id_evento",
+                "type": "INT"
+              },
+              {
+                "id": "fk-15-1-2",
+                "name": "tipo_evento",
+                "type": "VARCHAR(n)",
+                "size": "20"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-4->t-15_g-15-4-2_fk_venda_loja",
+        "type": "Relational",
+        "source": "t-4",
+        "target": "t-15",
+        "targetHandle": "foreign-key-handle-g-15-4-2",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-15-4-2",
+            "sourceTableId": "t-4",
+            "columns": [
+              {
+                "id": "fk-15-2-1",
+                "name": "id_loja",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-7->t-16_g-16-7-1_fk_alerta_lote",
+        "type": "Relational",
+        "source": "t-7",
+        "target": "t-16",
+        "targetHandle": "foreign-key-handle-g-16-7-1",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-16-7-1",
+            "sourceTableId": "t-7",
+            "columns": [
+              {
+                "id": "fk-16-1-1",
+                "name": "id_lote",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-10->t-16_g-16-10-2_fk_alerta_evento",
+        "type": "Relational",
+        "source": "t-10",
+        "target": "t-16",
+        "targetHandle": "foreign-key-handle-g-16-10-2",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-16-10-2",
+            "sourceTableId": "t-10",
+            "columns": [
+              {
+                "id": "fk-16-2-1",
+                "name": "id_evento",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-3->t-16_g-16-3-3_fk_alerta_empresa",
+        "type": "Relational",
+        "source": "t-3",
+        "target": "t-16",
+        "targetHandle": "foreign-key-handle-g-16-3-3",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-16-3-3",
+            "sourceTableId": "t-3",
+            "columns": [
+              {
+                "id": "fk-16-3-1",
+                "name": "id_empresa",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-4->t-16_g-16-4-4_fk_alerta_loja",
+        "type": "Relational",
+        "source": "t-4",
+        "target": "t-16",
+        "targetHandle": "foreign-key-handle-g-16-4-4",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-16-4-4",
+            "sourceTableId": "t-4",
+            "columns": [
+              {
+                "id": "fk-16-4-1",
+                "name": "id_loja",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-6->t-16_g-16-6-5_fk_alerta_utilizador_res",
+        "type": "Relational",
+        "source": "t-6",
+        "target": "t-16",
+        "targetHandle": "foreign-key-handle-g-16-6-5",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-16-6-5",
+            "sourceTableId": "t-6",
+            "columns": [
+              {
+                "id": "fk-16-5-1",
+                "name": "id_utilizador_resolucao",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-16->t-17_g-17-16-1_fk_notif_alerta",
+        "type": "Relational",
+        "source": "t-16",
+        "target": "t-17",
+        "targetHandle": "foreign-key-handle-g-17-16-1",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-17-16-1",
+            "sourceTableId": "t-16",
+            "columns": [
+              {
+                "id": "fk-17-1-1",
+                "name": "id_alerta",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "t-6->t-17_g-17-6-2_fk_notif_utilizador",
+        "type": "Relational",
+        "source": "t-6",
+        "target": "t-17",
+        "targetHandle": "foreign-key-handle-g-17-6-2",
+        "markerStart": {
+          "type": "arrow"
+        },
+        "data": {
+          "foreignKeyProps": {
+            "foreignKeyGroupId": "g-17-6-2",
+            "sourceTableId": "t-6",
+            "columns": [
+              {
+                "id": "fk-17-2-1",
+                "name": "id_utilizador",
+                "type": "INT"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "viewport": {
+      "x": 30,
+      "y": 30,
+      "zoom": 0.45
+    }
+  },
+  "name": "Rastreabilidade BookLedger — Esquema Relacional Final (3FN)",
+  "folder": {
+    "name": "Diagrams",
+    "folderType": 1,
+    "depth": 0,
+    "id": 1
+  },
+  "id": 4,
+  "updatedAtTimestamp": 0
+}

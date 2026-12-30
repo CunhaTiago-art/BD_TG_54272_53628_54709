@@ -25,6 +25,15 @@ from common.ui import DialogoLogin, aplicar_estilo_ttk
 
 
 def main() -> int:
+    # "Terminar Sessão" fecha a janela principal e volta a pedir o login
+    while True:
+        codigo, terminou_sessao = _executar_sessao()
+        if not terminou_sessao:
+            return codigo
+
+
+def _executar_sessao() -> tuple[int, bool]:
+    """Corre um login e a janela principal; devolve (código de saída, terminou a sessão)."""
     raiz = tk.Tk()
     raiz.withdraw()
     aplicar_estilo_ttk(raiz)
@@ -40,7 +49,7 @@ def main() -> int:
     raiz.wait_window(dialogo)
     if dialogo.resultado is None:
         raiz.destroy()
-        return 0
+        return 0, False
 
     bd, sessao = dialogo.resultado
     logica: LogicaConsumidor | None = None
@@ -50,10 +59,10 @@ def main() -> int:
             logica = LogicaAdmin(DadosAdmin(bd), sessao)
         else:
             logica = LogicaConsumidor(DadosConsumidor(bd), sessao)
-        AplicacaoC(raiz, logica)
+        app = AplicacaoC(raiz, logica)
         raiz.deiconify()
         raiz.mainloop()
-        return 0
+        return 0, app.terminou_sessao
     finally:
         if isinstance(logica, LogicaAdmin):
             logica.fraude.fechar()

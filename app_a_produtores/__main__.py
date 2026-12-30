@@ -33,6 +33,15 @@ def _obter_username_inicial() -> str:
 
 
 def main() -> int:
+    # "Terminar Sessão" fecha a janela principal e volta a pedir o login
+    while True:
+        codigo, terminou_sessao = _executar_sessao()
+        if not terminou_sessao:
+            return codigo
+
+
+def _executar_sessao() -> tuple[int, bool]:
+    """Corre um login e a janela principal; devolve (código de saída, terminou a sessão)."""
     raiz = tk.Tk()
     raiz.withdraw()
     aplicar_estilo_ttk(raiz)
@@ -43,7 +52,7 @@ def main() -> int:
             bd = abrir_ligacao(secao_credenciais="operador")
         except ErroBaseDados as exc:
             messagebox.showerror("Erro de Ligação — Aplicação A", str(exc), parent=raiz)
-            return 1
+            return 1, False
 
         dialogo = DialogoLogin(
             pai=raiz,
@@ -54,7 +63,7 @@ def main() -> int:
         raiz.wait_window(dialogo)
         sessao = dialogo.resultado
         if sessao is None:
-            return 0
+            return 0, False
 
         dados = DadosAppA(bd)
         logica = LogicaAppA(dados=dados, sessao=sessao)
@@ -65,11 +74,11 @@ def main() -> int:
                 bd.fechar()
 
         raiz.deiconify()
-        AplicacaoA(raiz=raiz, logica=logica, ao_fechar=_limpar_ao_fechar)
+        app = AplicacaoA(raiz=raiz, logica=logica, ao_fechar=_limpar_ao_fechar)
         raiz.lift()
         raiz.focus_force()
         raiz.mainloop()
-        return 0
+        return 0, app.terminou_sessao
     finally:
         if bd is not None:
             terminar_sessao(bd)
