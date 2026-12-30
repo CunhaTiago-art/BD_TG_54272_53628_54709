@@ -1,0 +1,82 @@
+\chapter{Aplicação Cliente/Servidor sobre Bases de Dados}
+\label{chap:cliente-servidor}
+
+\section{Arquitetura cliente/servidor}
+\label{sec:arquitetura}
+
+O sistema segue a arquitetura cliente/servidor de duas camadas (Figura~\ref{fig:arquitetura}). O \emph{servidor} é o SGBD Microsoft SQL Server, que guarda os dados e executa as regras de negócio: os procedimentos armazenados que registam eventos, receções e vendas, os triggers que geram alertas e protegem o BookLedger, as funções que calculam o hash dos blocos e validam as cadeias, e as vistas que as aplicações consultam. Os \emph{clientes} são as três aplicações Tkinter, que tratam da interação com o utilizador e da validação prévia dos dados introduzidos, e que pedem ao servidor que execute as operações.
+
+Concentrar as regras no servidor tem duas vantagens importantes neste trabalho. Primeiro, as regras aplicam-se a todas as aplicações por igual: uma venda de um lote recolhido é recusada pelo procedimento \cod{sp\_registar\_venda} e também pelo trigger \cod{trg\_evento\_venda\_recolhido}, mesmo que alguém tente registá-la fora da Aplicação~B. Segundo, as aplicações não precisam de permissões de escrita nas tabelas: cada perfil só pode executar os procedimentos previstos para ele, o que torna efetivo o princípio do privilégio mínimo (secção~\ref{sec:seguranca}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{arquitetura.pdf}
+  \caption{Arquitetura da solução: três aplicações cliente, uma camada comum e o servidor SQL Server.}
+  \label{fig:arquitetura}
+\end{figure}
+
+\section{Microsoft SQL Server}
+\label{sec:sqlserver}
+
+Foi usado o Microsoft SQL Server \cite{mssqlserver}, o SGBD indicado no enunciado. O desenvolvimento e os testes decorreram em instâncias locais --- SQL Server 2022 num contentor Docker em Linux e SQL Server Express em Windows --- e a demonstração no servidor da UBI, que corre o SQL Server 2019 (versão 15.0). Os scripts são compatíveis com ambas as versões.
+
+Algumas características do SQL Server foram decisivas:
+\begin{itemize}
+  \item a função \cod{HASHBYTES('SHA2\_256', ...)} calcula o SHA-256 no próprio servidor \cite{mshashbytes}, o que permite selar e validar os blocos sem depender das aplicações;
+  \item a colação \cod{Latin1\_General\_100\_CI\_AS\_SC\_UTF8} garante que o texto selado é codificado em UTF-8, tal como no Python, para que o hash calculado nos dois lados seja igual mesmo com acentos;
+  \item \cod{sp\_getapplock} permite um bloqueio exclusivo por lote, que impede dois eventos simultâneos do mesmo lote de ficarem ligados ao mesmo bloco anterior;
+  \item \cod{SESSION\_CONTEXT} guarda, na ligação, a identidade do utilizador autenticado, que os procedimentos e as vistas usam para limitar cada operador à sua empresa e cada gestor à sua loja;
+  \item \cod{EXECUTE AS USER} permite que um login com mais privilégios passe a atuar com os privilégios mínimos de um perfil (secção~\ref{sec:acesso-ubi}).
+\end{itemize}
+
+\section{Configuração do acesso ao servidor}
+\label{sec:configuracao-acesso}
+
+As aplicações leem a configuração de ligação de um ficheiro \cod{config.ini} local, que nunca é enviado para o repositório (está excluído pelo \cod{.gitignore}). O repositório inclui apenas o modelo \cod{config.example.ini}, sem palavras-passe. A Tabela~\ref{tab:config} resume as secções do ficheiro.
+
+\begin{table}[htbp]
+\centering
+\caption{Secções do ficheiro \cod{config.ini}.}
+\label{tab:config}
+\begin{tabular}{|l|p{0.62\textwidth}|}
+\hline
+\textbf{Secção} & \textbf{Conteúdo e utilização} \\ \hline
+\cod{[sqlserver]} & Driver ODBC, servidor, porta, base de dados, modo de autenticação, cifra (\cod{encrypt}) e tempo limite de ligação \\ \hline
+\cod{[operador]} & Ligação da Aplicação~A (role \cod{rl\_operador}) \\ \hline
+\cod{[gestor\_loja]} & Ligação da Aplicação~B (role \cod{rl\_gestor\_loja}) \\ \hline
+\cod{[consumidor]} & Ligação da Aplicação~C quando entra um consumidor (role \cod{rl\_consumidor}) \\ \hline
+\cod{[admin]} & Ligação da Aplicação~C quando entra um administrador (role \cod{rl\_admin}) \\ \hline
+\cod{[fraude]} & Ligação de dono da base de dados, usada apenas no ecrã de demonstração de fraude e no Teste~4 \\ \hline
+\cod{[testes\_*]} & Contas de aplicação usadas pelos testes automáticos \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Instância local}
+\label{sec:acesso-local}
+
+Numa instância local, o script \cod{sql/10\_logins.sql} cria quatro logins SQL (\cod{app\_operador}, \cod{app\_gestor\_loja}, \cod{app\_consumidor} e \cod{app\_admin}), cada um associado a um utilizador da base de dados que pertence a uma única role. As palavras-passe são passadas como variáveis do modo SQLCMD e nunca ficam escritas no script. A ligação usa o ODBC Driver 18 for SQL Server, com \cod{encrypt = yes} e \cod{trust\_server\_certificate = yes} por o certificado do servidor de desenvolvimento ser autoassinado.
+
+\subsection{Servidor da UBI}
+\label{sec:acesso-ubi}
+
+O servidor da UBI (\cod{192.168.100.14}, porta 1433) só é acessível a partir da rede da universidade ou através da VPN. Cada grupo dispõe de uma base de dados (neste caso \cod{BD\_PL1\_01}) e de um único login SQL, dono dessa base, mas sem permissão para criar logins na instância. Para manter o privilégio mínimo nestas condições:
+\begin{enumerate}
+  \item o script \cod{sql/10\_utilizadores\_ubi.sql} cria na base os utilizadores \cod{app\_operador}, \cod{app\_gestor\_loja}, \cod{app\_consumidor} e \cod{app\_admin} \emph{sem login} (\cod{WITHOUT LOGIN}), cada um na sua role;
+  \item no \cod{config.ini}, todas as secções usam o login do grupo e indicam em \cod{impersonate\_user} o utilizador do perfil;
+  \item logo após ligar, a camada comum executa \cod{EXECUTE AS USER} para esse utilizador e confirma que a ligação deixou de ser dona da base e passou a pertencer só à role esperada (Excerto~\ref{lst:impersonacao}, no capítulo~\ref{chap:acesso}).
+\end{enumerate}
+A secção \cod{[fraude]} fica vazia na configuração da UBI, para que a demonstração de fraude nunca altere a base partilhada. Em 30 de dezembro de 2026 foi feita uma verificação só de leitura no servidor da UBI (secção~\ref{sec:testes-ubi}), que confirmou que as quatro ligações correm com a role correta e sem privilégios de dono da base.
+
+\section{Interface em Python}
+\label{sec:python}
+
+As aplicações foram escritas em Python~3 com a biblioteca gráfica Tkinter e os seus \emph{widgets} temáticos \cod{ttk} \cite{tkinter}. O acesso ao SQL Server é feito com o módulo \cod{pyodbc} \cite{pyodbc} e o gráfico das estatísticas globais com o \cod{matplotlib} \cite{matplotlib}, embebido na janela Tkinter. As dependências estão em \cod{requirements.txt} e cada aplicação tem um \cod{Makefile} com os comandos de preparação (\cod{make setup}), verificação da ligação (\cod{make check-db}), arranque (\cod{make run}) e testes (\cod{make test}).
+
+Cada aplicação está organizada em três camadas, como pede o RNF07:
+\begin{itemize}
+  \item \cod{ui.py} --- interface Tkinter; não importa o \cod{pyodbc} nem o módulo de dados;
+  \item \cod{logica.py} --- regras da aplicação e validação dos dados introduzidos, com mensagens claras;
+  \item \cod{dados.py} --- acesso à base de dados, só com SQL parametrizado;
+  \item \cod{\_\_main\_\_.py} --- arranque: abre a ligação, mostra a janela de autenticação e liga as três camadas.
+\end{itemize}
+O código partilhado está no pacote \cod{common/}: ligação e execução de SQL (\cod{db.py}), autenticação (\cod{auth.py}), validações comuns (\cod{validacao.py}) e utilitários de interface (\cod{ui.py}), incluindo a janela de autenticação e a opção de terminar a sessão. A regra de separação é verificada automaticamente pelo script \cod{entrega/verificar\_regras.py}.

@@ -1,0 +1,307 @@
+\chapter{Aplicações}
+\label{chap:aplicacoes}
+
+\section{Funcionalidade global}
+\label{sec:funcionalidade-global}
+
+O sistema tem três aplicações, uma por tipo de utilizador, que partilham a mesma base de dados e a mesma camada comum (Figura~\ref{fig:arquitetura}, no capítulo~\ref{chap:cliente-servidor}). Em conjunto, permitem acompanhar um lote desde a origem até à verificação pelo consumidor (Figura~\ref{fig:percurso}):
+\begin{enumerate}
+  \item na \textbf{Aplicação~A}, o operador de um produtor cria o lote e regista os acontecimentos da sua empresa --- captura ou produção, transformação, armazenamento, expedição --- e os operadores das transportadoras e dos distribuidores registam os seus; cada evento é selado num bloco;
+  \item na \textbf{Aplicação~B}, o gestor de loja regista a receção do lote na loja e as vendas, que também são eventos selados;
+  \item na \textbf{Aplicação~C}, o consumidor pesquisa o lote pelo código ou pelo EAN, vê a linha cronológica completa, as empresas e as certificações, e verifica que a cadeia não foi adulterada; o administrador valida todas as cadeias, consulta a auditoria e as estatísticas e demonstra a deteção de uma fraude.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{percurso_lote.pdf}
+  \caption{Percurso de um lote pelas três aplicações e selagem no BookLedger.}
+  \label{fig:percurso}
+\end{figure}
+
+Este percurso foi testado de ponta a ponta numa base criada de raiz: um lote novo foi criado e registado na Aplicação~A, recebido e vendido na Aplicação~B e verificado na Aplicação~C, com a cadeia válida no servidor e no Python.
+
+\subsection{Autenticação e sessão}
+\label{sec:janela-login}
+
+As três aplicações começam pela mesma janela de autenticação (Figura~\ref{fig:login}). Cada aplicação só aceita os perfis previstos: a Aplicação~A só aceita operadores, a~B só gestores de loja e a~C consumidores e administradores; na Aplicação~C, a ligação à base de dados é escolhida de acordo com o perfil da conta. O cabeçalho de cada janela mostra o utilizador e, nas Aplicações~A e~B, a empresa ou a loja. O botão ``Terminar Sessão'' fecha a sessão e volta à janela de autenticação, para entrar com outra conta.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.5\textwidth]{login.png}
+  \caption{Janela de autenticação (Aplicação~C).}
+  \label{fig:login}
+\end{figure}
+
+\section{Aplicação A --- Produtores e intermediários}
+\label{sec:app-a}
+
+\subsection{Ponto de vista do utilizador}
+
+A Aplicação~A destina-se aos operadores dos produtores, transformadores, transportadoras e distribuidores. Tem cinco separadores:
+\begin{enumerate}
+  \item \textbf{Lotes (RF02)} --- lista os lotes da empresa, com filtros por texto e estado, e permite criar um lote novo, com a data de validade sugerida a partir da validade habitual do produto (Figura~\ref{fig:a-lotes});
+  \item \textbf{Registar evento (RF03)} --- regista um acontecimento de um lote: tipo, data e hora, local e coordenadas, temperatura, origem e destino nos transportes, e um documento opcional. A aplicação mostra o hash do bloco selado (Figura~\ref{fig:a-eventos});
+  \item \textbf{Correções e documentos (RF04)} --- regista uma correção, escolhendo o evento errado e indicando o motivo, e associa documentos a eventos, com o hash SHA-256 do ficheiro calculado localmente (Figura~\ref{fig:a-correcoes});
+  \item \textbf{Importar CSV (RF05)} --- escolhe um ficheiro, pré-visualiza e valida as linhas (as inválidas a vermelho, com o motivo), importa as válidas e mostra o relatório de erros da base de dados, que pode ser guardado em texto (Figura~\ref{fig:a-csv});
+  \item \textbf{Alertas e notificações (RF08)} --- alertas dos lotes da empresa (cadeia de frio, atrasos), com filtros por prioridade, nível e estado, resolução e ativação das notificações (Figura~\ref{fig:a-alertas}).
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{a_lotes.png}
+  \caption{Aplicação~A: lotes da empresa.}
+  \label{fig:a-lotes}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{a_eventos.png}
+  \caption{Aplicação~A: registo de um evento.}
+  \label{fig:a-eventos}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{a_correcoes.png}
+  \caption{Aplicação~A: correções e documentos.}
+  \label{fig:a-correcoes}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{a_csv.png}
+  \caption{Aplicação~A: pré-visualização do ficheiro \texttt{eventos\_com\_erros.csv}.}
+  \label{fig:a-csv}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{a_alertas.png}
+  \caption{Aplicação~A: alertas e notificações da empresa.}
+  \label{fig:a-alertas}
+\end{figure}
+
+\paragraph{Cenários.} (1) O operador da Frutas da Gardunha cria um lote de cerejas e regista a colheita e o armazenamento; cada registo devolve o hash do bloco. (2) Um operador engana-se na temperatura de um evento e regista uma correção, que fica selada num bloco novo sem apagar o registo original (Teste~5). (3) Um operador importa o ficheiro \cod{eventos\_com\_erros.csv}: a pré-visualização mostra as linhas inválidas e a importação rejeita-as todas, com o motivo de cada uma (Teste~1).
+
+\subsection{Ponto de vista do programador}
+
+A importação de eventos (RF05) é feita em duas fases. Na pré-visualização, a camada de lógica valida cada linha localmente (formato da data, coordenadas, temperatura, tipo de evento, regras das correções) e marca como ``pendentes'' as verificações que só a base de dados pode fazer, como a existência do lote e do GLN. Na importação, as linhas são inseridas na tabela de passagem \cod{stg\_eventos} com \cod{executar\_lote} (inserção parametrizada em bloco) e o procedimento \cod{sp\_importar\_eventos} valida-as de novo, importa as válidas através de \cod{sp\_registar\_evento} --- selando cada uma --- e regista os erros em \cod{erro\_importacao}, que a aplicação apresenta.
+
+\section{Aplicação B --- Lojas}
+\label{sec:app-b}
+
+\subsection{Ponto de vista do utilizador}
+
+A Aplicação~B destina-se aos gestores de loja e trabalha apenas com a loja do utilizador autenticado. Tem cinco separadores:
+\begin{enumerate}
+  \item \textbf{Existências} --- lotes recebidos na loja, com a quantidade recebida, vendida e disponível, a validade e o estado (Figura~\ref{fig:b-existencias});
+  \item \textbf{Registar receção} --- receção de um lote disponível na rede, com quantidade, temperatura e documento; avisa se a temperatura está fora do intervalo do produto (Figura~\ref{fig:b-rececao});
+  \item \textbf{Registar venda} --- venda de um lote recebido, com quantidade e preço unitário; mostra o total e recusa lotes recolhidos e quantidades superiores às disponíveis (Figura~\ref{fig:b-venda});
+  \item \textbf{Alertas e notificações (RF08)} --- alertas da loja, em especial os de validade e de recolha, com filtros por prioridade, nível, estado e tipo, resolução com nota e ativação das notificações (Figura~\ref{fig:b-alertas});
+  \item \textbf{Estatísticas (RF11)} --- indicadores da loja: lotes recebidos, disponíveis e recolhidos, vendas, receita e alertas (Figura~\ref{fig:b-estatisticas}).
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{b_existencias.png}
+  \caption{Aplicação~B: existências da loja.}
+  \label{fig:b-existencias}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{b_rececao.png}
+  \caption{Aplicação~B: receção de um lote.}
+  \label{fig:b-rececao}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{b_venda.png}
+  \caption{Aplicação~B: registo de uma venda.}
+  \label{fig:b-venda}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{b_alertas.png}
+  \caption{Aplicação~B: alertas e notificações da loja.}
+  \label{fig:b-alertas}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{b_estatisticas.png}
+  \caption{Aplicação~B: estatísticas da loja.}
+  \label{fig:b-estatisticas}
+\end{figure}
+
+\paragraph{Cenários.} (1) A loja de Lisboa recebe um lote de salmão a uma temperatura fora do intervalo: a receção é registada, a aplicação avisa e o trigger gera um alerta de quebra da cadeia de frio, que o gestor resolve com uma nota (Teste~2). (2) O gestor tenta vender o lote recolhido \cod{ALF-AND-2026-031}: a venda é recusada com o motivo e nada fica registado (Teste~6). (3) Ao abrir a aplicação são gerados os alertas de validade do dia, que o gestor consulta filtrando por prioridade média.
+
+\subsection{Ponto de vista do programador}
+
+A camada de lógica valida o formulário antes de chamar a base de dados, para dar respostas imediatas, mas deixa ao servidor as regras que dependem do estado atual dos dados (Excerto~\ref{lst:validar-venda}). A chamada ao procedimento é a do Excerto~\ref{lst:venda} (capítulo~\ref{chap:acesso}).
+
+\begin{lstlisting}[language=Python,caption={Validação de uma venda na camada de lógica da Aplicação~B (\texttt{app\_b\_lojas/logica.py}).},label={lst:validar-venda}]
+dt = self._validar_data_hora(data_hora)
+if dt < lote["data_primeira_rececao"]:
+    raise ErroValidacao("A venda não pode ser anterior à receção do lote na loja.")
+qtd = self._validar_quantidade(quantidade, lote["unidade"])
+# Num lote recolhido ou esgotado, deixa-se a BD recusar e indicar o motivo
+if lote["estado_lote"] == "Disponivel" and qtd > lote["quantidade_disponivel"]:
+    raise ErroValidacao(f"Quantidade superior à disponível ({lote['quantidade_disponivel']}).")
+\end{lstlisting}
+
+\section{Aplicação C --- Consumidor e auditoria}
+\label{sec:app-c}
+
+\subsection{Ponto de vista do utilizador}
+
+O \textbf{consumidor} vê apenas o separador de rastreabilidade (RF09): pesquisa um lote pelo código, pelo EAN ou pelo nome do produto e, ao escolhê-lo, vê a ficha do lote e três sub-separadores --- a linha cronológica, com as temperaturas fora do intervalo a amarelo e as correções a roxo (Figura~\ref{fig:c-cronologia}); as empresas da cadeia e as suas certificações (Figura~\ref{fig:c-empresas}); e a integridade da cadeia, em que a verificação é feita no servidor e repetida em Python, bloco a bloco, com o hash guardado e o recalculado lado a lado (Figura~\ref{fig:c-integridade}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{c_cons_cronologia.png}
+  \caption{Aplicação~C: linha cronológica do lote \texttt{BAC-NOR-2026-001} (consumidor).}
+  \label{fig:c-cronologia}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{c_cons_empresas.png}
+  \caption{Aplicação~C: empresas e certificações do lote.}
+  \label{fig:c-empresas}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{c_cons_integridade.png}
+  \caption{Aplicação~C: verificação da integridade da cadeia no servidor e em Python.}
+  \label{fig:c-integridade}
+\end{figure}
+
+O \textbf{administrador} tem, além disso, cinco separadores:
+\begin{enumerate}
+  \item \textbf{Validação de cadeias (RF10)} --- estado de todas as cadeias e validação de um lote ou de todos, com registo na auditoria (Figura~\ref{fig:c-validacao});
+  \item \textbf{Auditoria} --- histórico das validações: quem, quando, que lote, resultado e bloco onde falhou (Figura~\ref{fig:c-auditoria});
+  \item \textbf{Estatísticas globais (RF11)} --- os indicadores da secção 12 do enunciado e o gráfico \cod{matplotlib} da evolução mensal das quebras da cadeia de frio (Figura~\ref{fig:c-estatisticas});
+  \item \textbf{Utilizadores (RF12)} --- criação e alteração de contas, perfis e empresas (Figura~\ref{fig:c-utilizadores});
+  \item \textbf{Demonstração de fraude} --- altera diretamente na base de dados a temperatura ou o local de um evento, como faria um administrador do servidor, e mostra que a validação passa a indicar ``cadeia comprometida'' no bloco desse evento; a alteração pode depois ser reposta (Figura~\ref{fig:c-fraude}).
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{c_validacao.png}
+  \caption{Aplicação~C: validação de todas as cadeias.}
+  \label{fig:c-validacao}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{c_auditoria.png}
+  \caption{Aplicação~C: auditoria das validações.}
+  \label{fig:c-auditoria}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{c_estatisticas.png}
+  \caption{Aplicação~C: estatísticas globais e evolução das quebras da cadeia de frio.}
+  \label{fig:c-estatisticas}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{c_utilizadores.png}
+  \caption{Aplicação~C: gestão de utilizadores.}
+  \label{fig:c-utilizadores}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{c_fraude.png}
+  \caption{Aplicação~C: ecrã de demonstração de fraude.}
+  \label{fig:c-fraude}
+\end{figure}
+
+\paragraph{Cenários.} (1) Um consumidor pesquisa o EAN de uma embalagem de bacalhau, vê que o lote foi capturado no mar de Barents, por onde passou e que certificações têm as empresas, e confirma que a cadeia é válida (Teste~3). (2) O administrador altera diretamente a temperatura de um evento do mesmo lote; a validação deteta a cadeia comprometida no bloco desse evento e gera um alerta crítico; a alteração é reposta e a cadeia volta a ser válida (Teste~4). (3) O administrador cria uma conta de operador para uma nova empresa.
+
+\subsection{Ponto de vista do programador}
+
+A verificação da integridade é feita duas vezes, de forma independente (Excerto~\ref{lst:verificar}): no servidor, por \cod{sp\_validar\_lote}, que regista o resultado na auditoria, e no cliente, pelo módulo \cod{ledger.py}, que lê os blocos e recalcula cada hash em Python com o mesmo texto selado que o SQL Server (Excerto~\ref{lst:hash-python}). Os dois resultados têm de coincidir; uma diferença indicaria um erro de implementação, e nunca ocorreu nos testes, também com a colação do servidor da UBI.
+
+\begin{lstlisting}[language=Python,caption={Verificação da integridade na camada de lógica da Aplicação~C.},label={lst:verificar}]
+def verificar_integridade(self, id_lote: int) -> dict[str, Any]:
+    """Valida a cadeia no servidor (fica na auditoria) e volta a verificá-la em Python."""
+    servidor = self._dados.validar_lote(int(id_lote))
+    cliente = ledger.verificar_cadeia(self._dados.obter_blocos(int(id_lote)))
+    return {"servidor": servidor, "cliente": cliente,
+            "concordam": servidor["resultado"] == cliente.resultado
+                         and servidor["id_bloco_falha"] == cliente.id_bloco_falha}
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={Texto selado e hash em Python (\texttt{app\_c\_consumidor\_auditoria/ledger.py}, resumido).},label={lst:hash-python}]
+def formatar_temperatura(temperatura) -> str:
+    if temperatura is None:
+        return "NULL"
+    valor = Decimal(str(temperatura))
+    return "0.00" if valor == 0 else f"{valor:.2f}"
+
+def calcular_hash(**c) -> str:
+    payload = "|".join((str(c["id_lote"]), str(c["id_evento"]), c["tipo_evento"],
+                        str(c["id_empresa"]), c["localizacao"] or "",
+                        c["data_hora"].strftime("%Y-%m-%dT%H:%M:%S"),
+                        formatar_temperatura(c["temperatura"]),
+                        c["hash_anterior"].upper(), str(c["valor_aleatorio"])))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest().upper()
+\end{lstlisting}
+
+A demonstração de fraude usa uma ligação à parte, a secção \cod{[fraude]} do \cod{config.ini}, com um login dono da base de dados: só assim é possível desligar momentaneamente o trigger de imutabilidade e alterar o evento, tal como faria quem administra o servidor. As roles das aplicações não o conseguem fazer --- o Teste~4 confirma que até a role \cod{rl\_admin} é recusada. O valor original é guardado antes da alteração, também num ficheiro local, para poder ser reposto mesmo que a aplicação seja fechada a meio da demonstração.
+
+\section{Cumprimento dos requisitos}
+\label{sec:requisitos}
+
+A Tabela~\ref{tab:rf} indica onde está implementado e como foi verificado cada requisito funcional, e a Tabela~\ref{tab:rnf} faz o mesmo para os requisitos não funcionais.
+
+\begin{small}
+\begin{longtable}{|l|p{0.33\textwidth}|p{0.42\textwidth}|}
+\caption{Cumprimento dos requisitos funcionais.}\label{tab:rf}\\
+\hline
+\textbf{RF} & \textbf{Onde} & \textbf{Verificação} \\ \hline
+\endfirsthead
+\hline
+\textbf{RF} & \textbf{Onde} & \textbf{Verificação} \\ \hline
+\endhead
+RF01 & \cod{loader/}, \cod{sql/08}, \cod{sp\_importar\_*} & Base criada de raiz com todos os registos dos 8 CSV oficiais \\ \hline
+RF02 & Aplicação~A, \cod{sp\_criar\_lote} & Criação e consulta de lotes; percurso de ponta a ponta \\ \hline
+RF03 & Aplicações~A e~B, \cod{sp\_registar\_evento} & Cada evento gera um bloco; Testes~2, 5 e 6 \\ \hline
+RF04 & Aplicação~A, eventos \cod{Correcao}, \cod{sp\_associar\_documento} & Teste~5 \\ \hline
+RF05 & Aplicação~A, \cod{sp\_importar\_eventos} & Teste~1 \\ \hline
+RF06 & Aplicação~B, \cod{sp\_registar\_rececao}, \cod{sp\_registar\_venda} & Testes~2 e~6 \\ \hline
+RF07 & Triggers e \cod{sp\_gerar\_alertas\_periodicos} & Teste~2 (quebra de frio); alertas dos seis tipos na base povoada \\ \hline
+RF08 & Aplicações~A e~B, \cod{sp\_resolver\_alerta} & Teste~2 (resolução e recusa de uma segunda resolução) \\ \hline
+RF09 & Aplicação~C, \cod{v\_rastreabilidade\_lote} & Teste~3 (pesquisa pelo código e pelo EAN) \\ \hline
+RF10 & Aplicação~C, \cod{sp\_validar\_lote}, \cod{sp\_validar\_todos} & Testes~3 e~4, com registo na auditoria \\ \hline
+RF11 & Aplicações~B e~C, vistas de estatísticas & Valores comparados com contagens diretas na base de dados \\ \hline
+RF12 & Aplicação~C, \cod{sp\_criar\_utilizador}, \cod{sp\_atualizar\_utilizador} & Testes unitários da Aplicação~C \\ \hline
+\end{longtable}
+\end{small}
+
+\begin{small}
+\begin{longtable}{|l|p{0.33\textwidth}|p{0.42\textwidth}|}
+\caption{Cumprimento dos requisitos não funcionais.}\label{tab:rnf}\\
+\hline
+\textbf{RNF} & \textbf{Onde} & \textbf{Verificação} \\ \hline
+\endfirsthead
+\hline
+\textbf{RNF} & \textbf{Onde} & \textbf{Verificação} \\ \hline
+\endhead
+RNF01 & \cod{sql/01} & 17 tabelas na 3FN, PK \cod{IDENTITY}, 31 FK, 20 \cod{UNIQUE}, 62 \cod{CHECK} \\ \hline
+RNF02 & Triggers \cod{INSTEAD OF}, \cod{DENY} & Testes~4 e~5: alterações e eliminações recusadas; fraude detetada \\ \hline
+RNF03 & PBKDF2, SQL parametrizado, \cod{sql/07} & Escritas diretas recusadas nos Testes~3, 4 e~6; regras verificadas por \cod{verificar\_regras.py} \\ \hline
+RNF04 & \cod{sp\_registar\_evento} (\cod{sp\_getapplock}, transação) & Teste~6: nada fica registado quando a operação é recusada \\ \hline
+RNF05 & \cod{sql/06} & 21 índices justificados (Tabela~\ref{tab:indices}) \\ \hline
+RNF06 & Script único de entrega, \cod{sql/09} & Base criada de raiz sem erros (Tabela~\ref{tab:contagens}) \\ \hline
+RNF07 & \cod{ui.py} / \cod{logica.py} / \cod{dados.py} & Nenhum \cod{ui.py} importa a camada de dados (verificação automática); mensagens de erro claras \\ \hline
+\end{longtable}
+\end{small}

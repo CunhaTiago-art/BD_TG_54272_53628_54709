@@ -1,0 +1,65 @@
+\chapter{Distribuição de Tarefas}
+\label{chap:tarefas}
+
+O trabalho seguiu o plano de divisão acordado pelo grupo (16 de dezembro de 2026 a 3 de janeiro de 2027): primeiro, a base de dados e o carregamento dos CSV foram desenvolvidos em conjunto; depois, com a base povoada, cada elemento desenvolveu e testou uma aplicação em paralelo, com os respetivos testes obrigatórios. O código foi integrado num repositório Git comum, com um ramo por tarefa e integração por \emph{pull request}.
+
+\section{Lista de tarefas}
+\label{sec:lista-tarefas}
+
+\acompletar{o grupo confirma ou corrige quem fez cada tarefa; a tabela segue o plano de divisão}
+
+\begin{table}[htbp]
+\centering
+\caption{Tarefas e responsáveis.}
+\label{tab:tarefas}
+\footnotesize
+\begin{tabular}{|p{0.55\textwidth}|p{0.33\textwidth}|}
+\hline
+\textbf{Tarefa} & \textbf{Responsável} \\ \hline
+Modelação: DER (três versões) e esquema relacional & Grupo \\ \hline
+Base de dados: tabelas, funções, procedimentos, triggers, vistas, índices e segurança (\cod{sql/}) & Grupo \\ \hline
+Carregamento dos CSV oficiais e povoamento complementar (\cod{loader/}, \cod{sql/08}, \cod{sql/09}) & Grupo \\ \hline
+Camada comum Python (\cod{common/}) & Grupo \\ \hline
+Aplicação~A --- Produtores e intermediários; Testes~1 e~5 & Elemento~1 --- a54272 \\ \hline
+Aplicação~B --- Lojas; Testes~2 e~6 & Elemento~2 --- a54709, Rodrigo Cerdeira \\ \hline
+Aplicação~C --- Consumidor e auditoria; Testes~3 e~4 & Elemento~3 --- a53628, Ivan Bonifácio \\ \hline
+Entrega: verificação das regras, geração dos ficheiros e confirmação (\cod{entrega/}) & Elemento~3 --- a53628, Ivan Bonifácio \\ \hline
+Relatório & Grupo \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Elemento 1 --- a54272}
+\label{sec:elemento1}
+
+\acompletar{nome; descrição precisa das tarefas realizadas por este elemento (Aplicação~A, Testes~1 e~5 e a sua parte nas tarefas conjuntas), com pseudocódigo se necessário}
+
+\section{Elemento 2 --- a54709, Rodrigo Cerdeira}
+\label{sec:elemento2}
+
+\acompletar{descrição precisa das tarefas realizadas por este elemento (Aplicação~B, Testes~2 e~6 e a sua parte nas tarefas conjuntas), com pseudocódigo se necessário}
+
+\section{Elemento 3 --- a53628, Ivan Bonifácio}
+\label{sec:elemento3}
+
+\acompletar{rever e escrever pelas próprias palavras; o texto abaixo só enumera o que está no repositório}
+
+\begin{itemize}
+  \item \textbf{Aplicação~C} (\cod{app\_c\_consumidor\_auditoria/}): pesquisa e rastreabilidade de um lote, verificação da cadeia no servidor e em Python (\cod{ledger.py}), validação de todas as cadeias, auditoria, estatísticas globais com o gráfico \cod{matplotlib}, gestão de utilizadores e ecrã de demonstração de fraude, com reposição do valor original mesmo depois de a aplicação ser fechada a meio.
+  \item \textbf{Testes~3 e~4} e os 17 testes unitários da Aplicação~C.
+  \item \textbf{Entrega}: o script \cod{entrega/verificar\_regras.py}, que confirma os nomes das 17 tabelas, o SQL parametrizado, a ausência de palavras-passe em claro e a separação das camadas; o gerador \cod{entrega/gerar\_entrega.py}, que produz o script único da base de dados, o arquivo do código e os hashes SHA-256 dos ficheiros entregues; e o teste dos ficheiros numa instância vazia.
+  \item \textbf{Integração}: opção ``Terminar Sessão'' nas três aplicações, \cod{Makefile} de cada aplicação, configuração de um único login com \cod{EXECUTE AS USER}, correção da vista das estatísticas globais e verificação só de leitura no servidor da UBI.
+\end{itemize}
+
+Pseudocódigo da verificação de uma cadeia (comum ao servidor e à Aplicação~C):
+\begin{lstlisting}[language={},caption={Pseudocódigo da verificação da cadeia de um lote.},label={lst:pseudo}]
+esperado <- 64 zeros
+para cada evento E do lote, por ordem:
+    se E nao tem bloco: devolver EventoNaoSelado em E
+    B <- bloco de E
+    se B.hash_anterior != esperado: devolver EncadeamentoQuebrado em B
+    se SHA256(texto(E) | B.hash_anterior | B.valor_aleatorio) != B.hash_actual:
+        devolver CadeiaComprometida em B
+    esperado <- B.hash_actual
+se o lote nao tem eventos: devolver SemBlocos
+devolver Valida
+\end{lstlisting}

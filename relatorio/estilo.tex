@@ -1,0 +1,38 @@
+% Definições partilhadas por main.tex (versão final) e previa.tex (pré-visualização local).
+
+\definecolor{dkgreen}{rgb}{0,0.5,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+\definecolor{acompletar}{rgb}{0.8,0,0}
+
+% Marcador das partes que só o grupo pode escrever (procurar "A COMPLETAR" antes da entrega)
+\newcommand{\acompletar}[1]{\textcolor{acompletar}{\textbf{[A COMPLETAR: #1]}}}
+
+% Nomes de código no texto (tabelas, procedimentos, ficheiros), com quebra de linha em '_'
+\newcommand{\codus}{\textunderscore\allowbreak}
+\newcommand{\cod}[1]{{\ttfamily\let\_\codus #1}}
+
+% Folga para evitar linhas demasiado largas com nomes longos
+\setlength{\emergencystretch}{3em}
+
+\lstset{
+  language=SQL,                  basicstyle=\ttfamily\footnotesize,
+  numbers=none,                  backgroundcolor=\color{white},
+  showspaces=false,              showstringspaces=false,
+  showtabs=false,                frame=single,
+  rulecolor=\color{black},       tabsize=4,
+  captionpos=b,                  breaklines=true,
+  breakatwhitespace=false,       keywordstyle=\color{blue},
+  commentstyle=\color{dkgreen},  stringstyle=\color{mauve},
+  columns=fullflexible,          keepspaces=true,
+  upquote=false,
+  literate={á}{{\'a}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ã}{{\~a}}1 {é}{{\'e}}1 {ê}{{\^e}}1
+           {í}{{\'i}}1 {ó}{{\'o}}1 {ô}{{\^o}}1 {õ}{{\~o}}1 {ú}{{\'u}}1 {ç}{{\c{c}}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ã}{{\~A}}1
+           {Ç}{{\c{C}}}1 {º}{{o}}1 {ª}{{a}}1 {→}{{->}}2 {—}{{-}}1
+}
+
+\renewcommand{\lstlistingname}{Excerto de Código}
+\renewcommand{\lstlistlistingname}{Lista de Excertos de Código}
+
+\renewcommand{\today}{janeiro de 2027}

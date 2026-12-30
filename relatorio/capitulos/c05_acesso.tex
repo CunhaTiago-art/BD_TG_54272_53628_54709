@@ -1,0 +1,87 @@
+\chapter{Acesso à Base de Dados}
+\label{chap:acesso}
+
+As três aplicações acedem ao SQL Server pela mesma camada comum (\cod{common/db.py} e \cod{common/auth.py}), que usa o módulo \cod{pyodbc} \cite{pyodbc} e o ODBC Driver 18 for SQL Server. Este capítulo descreve como é aberta a ligação, como são executadas as consultas, como é feita a autenticação e como são tratados os erros.
+
+\section{Abertura da ligação e privilégios mínimos}
+\label{sec:ligacao}
+
+A função \cod{abrir\_ligacao} lê o ficheiro \cod{config.ini}, monta a cadeia de ligação ODBC a partir da secção do perfil (por exemplo \cod{[operador]} na Aplicação~A) e abre a ligação em modo \emph{autocommit}: as transações são controladas pelos procedimentos no servidor, que garantem que um evento e o seu bloco ficam gravados juntos ou não ficam (RNF04). O \emph{pooling} ODBC é desligado, para que o contexto da sessão e a impersonação de uma ligação nunca passem para outra.
+
+Quando a secção indica um \cod{impersonate\_user} (como no servidor da UBI, secção~\ref{sec:acesso-ubi}), a ligação passa logo a atuar com os privilégios do perfil, e a camada comum confirma o resultado: se a ligação continuar a ser dona da base ou não pertencer à role esperada, é fechada e a aplicação não arranca (Excerto~\ref{lst:impersonacao}). O nome do utilizador não pode ser passado como parâmetro numa instrução \cod{EXECUTE AS}, por isso é validado contra uma lista branca fixa de quatro nomes antes de ser incluído no texto --- é a única instrução SQL do projeto construída desta forma, e o script \cod{entrega/verificar\_regras.py} confirma que não há outras.
+
+\begin{lstlisting}[language=Python,caption={Impersonação do perfil e verificação dos privilégios em \texttt{common/db.py}.},label={lst:impersonacao}]
+pyodbc.pooling = False
+conn = pyodbc.connect(conn_str, autocommit=True, timeout=timeout)
+bd = LigacaoBD(conn, impersonado=False)
+if alvo_impersonacao is not None:
+    # identificador validado contra uma lista branca fixa
+    if alvo_impersonacao not in ROLES_POR_UTILIZADOR_IMPERSONACAO:
+        bd.fechar()
+        raise ErroConfiguracao(f"Utilizador SQL não permitido: '{alvo_impersonacao}'.")
+    role_esperada = ROLES_POR_UTILIZADOR_IMPERSONACAO[alvo_impersonacao]
+    bd.executar(f"EXECUTE AS USER = N'{alvo_impersonacao}';")
+    verif = bd.consultar_um(
+        "SELECT ISNULL(IS_ROLEMEMBER('db_owner'), 0) AS is_dbo, "
+        "ISNULL(IS_ROLEMEMBER(?), 0) AS na_role",
+        (role_esperada,),
+    )
+    if int(verif["is_dbo"]) != 0 or int(verif["na_role"]) != 1:
+        bd.fechar()
+        raise ErroBaseDados("A impersonação não garantiu privilégios mínimos.")
+\end{lstlisting}
+
+\section{Consultas parametrizadas}
+\label{sec:parametrizadas}
+
+Todas as consultas e chamadas de procedimentos usam parâmetros \cod{?}, cujos valores são enviados separadamente do texto SQL pelo \cod{pyodbc} (RNF03). Os valores introduzidos pelo utilizador nunca são concatenados no SQL, o que elimina a injeção de SQL. O Excerto~\ref{lst:venda} mostra a camada de dados da Aplicação~B a registar uma venda; as regras de negócio (lote recolhido, stock disponível, receção prévia) são verificadas pelo procedimento no servidor.
+
+\begin{lstlisting}[language=Python,caption={Registo de uma venda na camada de dados da Aplicação~B (\texttt{app\_b\_lojas/dados.py}).},label={lst:venda}]
+def registar_venda(self, *, id_lote, data_hora, quantidade, preco_unitario,
+                   tipo_documento, referencia_documento, observacoes):
+    """Regista evento + bloco + venda numa única transação (sp_registar_venda)."""
+    sql = """
+        EXEC dbo.sp_registar_venda
+            @id_lote = ?, @data_hora = ?, @quantidade = ?, @preco_unitario = ?,
+            @tipo_documento = ?, @referencia_documento = ?, @observacoes = ?
+    """
+    linha = self._bd.consultar_um(sql, (id_lote, data_hora, quantidade, preco_unitario,
+                                        tipo_documento, referencia_documento, observacoes))
+    return linha or {}
+\end{lstlisting}
+
+A classe \cod{LigacaoBD} oferece os métodos \cod{consultar}, \cod{consultar\_um}, \cod{executar} e \cod{executar\_lote}. Todos recebem o texto SQL e um tuplo de parâmetros, devolvem as linhas como dicionários e convertem qualquer exceção do \cod{pyodbc} numa \cod{ErroBaseDados} com uma mensagem legível.
+
+\section{Autenticação}
+\label{sec:autenticacao}
+
+A palavra-passe nunca é enviada ao servidor nem guardada em claro. A autenticação decorre em três passos (Excerto~\ref{lst:autenticacao}):
+\begin{enumerate}
+  \item a aplicação pede ao servidor o \emph{salt} e o número de iterações da conta (\cod{sp\_obter\_parametros\_auth}), que só responde se o perfil da conta corresponder à role da ligação --- um operador não consegue entrar na Aplicação~C, por exemplo;
+  \item calcula localmente o hash PBKDF2-HMAC-SHA256 da palavra-passe introduzida, com 200\,000 iterações \cite{rfc8018};
+  \item envia o hash a \cod{sp\_autenticar}, que o compara com o guardado e, se coincidir, grava na ligação a sessão assinada (identificador, perfil, empresa e loja do utilizador).
+\end{enumerate}
+A partir daí, os procedimentos e as vistas leem a identidade do utilizador dessa sessão e não de parâmetros enviados pela aplicação. O botão ``Terminar Sessão'' de cada aplicação chama \cod{sp\_terminar\_sessao}, fecha a ligação e volta a mostrar a janela de autenticação.
+
+\begin{lstlisting}[language=Python,caption={Autenticação em \texttt{common/auth.py} (resumido).},label={lst:autenticacao}]
+params = bd.consultar_um("EXEC dbo.sp_obter_parametros_auth @username = ?", (utilizador,))
+if not params:
+    raise ErroAutenticacao("Credenciais inválidas, conta inativa ou perfil incompatível.")
+
+dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"),
+                         bytes.fromhex(params["password_salt"]), int(params["iteracoes"]))
+hash_hex = dk.hex().upper()
+
+linha = bd.consultar_um("EXEC dbo.sp_autenticar @username = ?, @password_hash = ?",
+                        (utilizador, hash_hex))
+\end{lstlisting}
+
+\section{Tratamento de erros}
+\label{sec:erros}
+
+Os erros são tratados em duas camadas, para que o utilizador veja sempre uma mensagem clara (RNF07):
+\begin{itemize}
+  \item a função \cod{extrair\_mensagem\_sql} retira das exceções do \cod{pyodbc} os prefixos técnicos do driver e devolve apenas a mensagem do servidor --- por exemplo, ``Venda recusada: o lote ALF-AND-2026-031 encontra-se recolhido do mercado'', gerada por \cod{RAISERROR} no procedimento. Os erros mais comuns (login recusado, certificado, driver em falta, servidor inacessível, permissão negada) são traduzidos em instruções concretas;
+  \item na interface, cada ação está protegida pelo decorador \cod{protegido}, que mostra um aviso para erros de validação e uma mensagem de erro para os da base de dados, sem nunca fechar a aplicação.
+\end{itemize}
+As validações simples (campos obrigatórios, formatos, intervalos) são feitas primeiro na camada de lógica, para dar uma resposta imediata; as mesmas regras são de novo verificadas no servidor, que é a fonte de verdade.

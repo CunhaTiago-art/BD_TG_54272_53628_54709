@@ -1,0 +1,15 @@
+\chapter*{Resumo}
+\label{chap:resumo}
+
+Este relatório descreve o BookLedger, um sistema de rastreabilidade de produtos alimentares desenvolvido no trabalho prático da unidade curricular de Bases de Dados. O sistema acompanha cada lote desde a captura ou produção até à venda numa das cinco lojas de uma rede de supermercados, e permite a quem tem autorização consultar esse percurso e confirmar que os registos não foram adulterados.
+
+A base de dados foi implementada em Microsoft SQL Server. O modelo, desenhado no ERDPlus em três versões, chegou a dezassete tabelas na terceira forma normal, com chaves primárias \texttt{IDENTITY}, chaves estrangeiras e restrições de domínio. Os dados de referência são carregados a partir dos ficheiros CSV oficiais através de tabelas de passagem e de procedimentos que validam cada linha. Cada acontecimento de um lote é selado num bloco do livro-razão BookLedger, cujo hash SHA-256 inclui os dados do evento, o hash do bloco anterior e um valor aleatório. O evento e o bloco são registados numa única transação, e a validação da cadeia deteta qualquer alteração, eliminação ou reordenação.
+
+As regras de negócio estão no servidor: vinte e três procedimentos, onze funções, oito triggers, vinte e cinco vistas e vinte e um índices. Os triggers impedem a alteração dos blocos e a venda de lotes recolhidos e geram alertas automáticos. Quatro roles aplicam o princípio do privilégio mínimo, e as palavras-passe só são guardadas como hash PBKDF2.
+
+Foram desenvolvidas três aplicações em Python com Tkinter: produtores e intermediários, lojas, e consumidor e auditoria. Todas separam a interface, a lógica e o acesso a dados e usam apenas consultas parametrizadas com pyodbc.
+
+Os seis testes obrigatórios passam numa base criada de raiz pelo script de entrega. O funcionamento no servidor da universidade foi também verificado, em modo só de leitura.
+
+\vspace{0.5cm}
+\noindent\textbf{Palavras-chave:} BookLedger, Rastreabilidade, SHA-256, SQL Server, Tkinter.

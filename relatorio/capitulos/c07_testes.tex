@@ -1,0 +1,99 @@
+\chapter{Testes}
+\label{chap:testes}
+
+Os seis testes obrigatórios da secção 13 do enunciado estão automatizados em scripts Python, na pasta \cod{tests/}. Cada script usa as camadas de lógica e de dados da aplicação correspondente, com as mesmas permissões que a aplicação, e confirma cada passo com uma verificação explícita. Os testes podem ser repetidos: os que alteram dados deixam a base num estado coerente e o Teste~4 repõe o valor adulterado no fim.
+
+Os resultados apresentados foram obtidos em 30 de dezembro de 2026, numa base de dados criada de raiz pelo script de entrega (SQL Server 2022, ODBC Driver 18). Para além dos seis testes, a Aplicação~C tem 17 testes unitários (\cod{tests/unitarios\_app\_c.py}), que também passaram.
+
+\begin{table}[htbp]
+\centering
+\caption{Resumo dos testes obrigatórios.}
+\label{tab:testes}
+\footnotesize
+\begin{tabular}{|c|p{0.4\textwidth}|l|l|c|}
+\hline
+\textbf{N.º} & \textbf{Teste} & \textbf{Aplicação} & \textbf{Script} & \textbf{Resultado} \\ \hline
+1 & Importação de \cod{eventos\_com\_erros.csv} & A & \cod{teste1\_...} & Passou \\ \hline
+2 & Alerta de prioridade alta e tratamento & B & \cod{teste2\_...} & Passou \\ \hline
+3 & Validação de uma cadeia válida & C & \cod{teste3\_...} & Passou \\ \hline
+4 & Fraude detetada como cadeia comprometida & C & \cod{teste4\_...} & Passou \\ \hline
+5 & Correção de um erro por um novo bloco & A & \cod{teste5\_...} & Passou \\ \hline
+6 & Venda de um lote recolhido recusada & B & \cod{teste6\_...} & Passou \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Teste 1 --- Importação de eventos com erros}
+\label{sec:teste1}
+
+Com a conta \cod{op.gardunha}, o ficheiro \cod{eventos\_com\_erros.csv} (8 linhas) foi pré-visualizado e importado na Aplicação~A (Figura~\ref{fig:a-csv}). A pré-visualização local marcou 6 linhas como inválidas e 2 como dependentes de verificação na base de dados. O procedimento \cod{sp\_importar\_eventos} rejeitou as 8 linhas --- 0 importadas, 0 duplicadas, 8 rejeitadas --- e registou o motivo de cada uma:
+
+\begin{table}[htbp]
+\centering
+\caption{Motivos de rejeição no Teste~1.}
+\label{tab:teste1}
+\footnotesize
+\begin{tabular}{|c|l|p{0.58\textwidth}|}
+\hline
+\textbf{Linha} & \textbf{Lote} & \textbf{Motivo} \\ \hline
+2 & \cod{CER-FUN-2026-012} & Data/hora inválida: \cod{2026-13-45T25:61:00} \\ \hline
+3 & \cod{DOU-VIA-2026-011} & GLN de entidade inexistente: \cod{5609999999999} \\ \hline
+4 & \cod{MIR-FUN-2026-007} & Tipo de evento inválido: \cod{Teletransporte} \\ \hline
+5 & \cod{POS-MIR-2026-009} & Evento \cod{Correcao} sem ordem corrigida válida \\ \hline
+6 & \cod{ROB-CVI-2026-005} & Data do evento anterior à data de produção do lote \\ \hline
+7 & \cod{SAL-NOR-2026-014} & Coordenadas fora dos limites (latitude 123) \\ \hline
+8 & \cod{TRU-MAN-2026-004} & Temperatura inválida: \cod{frio} \\ \hline
+9 & \cod{XXX-NAO-2026-999} & Lote inexistente \\ \hline
+\end{tabular}
+\end{table}
+
+Nenhum evento nem bloco foi inserido e a tabela de passagem ficou vazia.
+
+\section{Teste 2 --- Alerta de prioridade alta e tratamento}
+\label{sec:teste2}
+
+Com a conta \cod{gestor.lis01} (loja LIS01, Lisboa), foram registadas na Aplicação~B duas receções do lote \cod{SAL-NOR-2026-014} a 9\,\textdegree C, com 40 minutos de intervalo, quando o intervalo admissível do salmão é de 0 a 2\,\textdegree C. O trigger \cod{trg\_evento\_alertas\_automaticos} gerou um alerta de quebra da cadeia de frio, de prioridade alta e nível 4 (crítico), ligado ao evento que o originou. O alerta foi encontrado pelos filtros da aplicação e resolvido pelo gestor, ficando registado quem o resolveu e quando; uma segunda tentativa de resolução foi recusada (``o alerta já se encontra resolvido''). A cadeia do lote continuou válida.
+
+\section{Teste 3 --- Validação de uma cadeia válida}
+\label{sec:teste3}
+
+Com a conta \cod{consumidor.ana}, o lote \cod{BAC-NOR-2026-001} foi encontrado pelo código e pelo EAN \cod{5602670851804}. A cadeia tem 38 eventos, da captura no mar de Barents (20/02/2026) às vendas nas cinco lojas, com 11 empresas e 6 certificações. A verificação deu ``cadeia íntegra: 38 blocos'' no servidor e em Python (Figura~\ref{fig:c-integridade}), e ficou registada na auditoria, visível pelo administrador. Com a mesma conta, um \cod{UPDATE} direto à tabela \cod{evento}, um \cod{INSERT} direto na auditoria e a validação de todas as cadeias foram recusados por falta de privilégios.
+
+\section{Teste 4 --- Fraude}
+\label{sec:teste4}
+
+Com a conta \cod{admin}, confirmou-se primeiro que as 14 cadeias estavam válidas e que a role \cod{rl\_admin} não consegue alterar eventos nem apagar blocos. Depois, com a ligação de dono da base de dados (secção~\ref{sec:app-c}), a temperatura do evento n.º 5 (transporte) do lote \cod{BAC-NOR-2026-001} foi alterada de 2,60 para $-$0,90\,\textdegree C. A validação detetou a alteração:
+\begin{itemize}
+  \item servidor e Python: ``cadeia comprometida no bloco \#26 (ordem 5): hash recalculado não coincide com \cod{hash\_actual}'';
+  \item validação de todas as cadeias: 13 válidas e só \cod{BAC-NOR-2026-001} comprometida;
+  \item foi gerado um alerta crítico (nível 4) de cadeia comprometida.
+\end{itemize}
+O valor original foi reposto e a cadeia voltou a ser válida. O teste repetiu-se com outra alteração, a do local da captura (``Mar de Barents'' para ``Mar do Norte (origem falsificada)''), detetada no bloco \#22 (ordem 1). Verificou-se ainda que uma alteração pendente, deixada por uma aplicação fechada a meio da demonstração, é recuperada e reposta na sessão seguinte.
+
+\section{Teste 5 --- Correção por um novo bloco}
+\label{sec:teste5}
+
+Com a conta \cod{op.gardunha}, foi corrigido o evento n.º 1 (produção) do lote \cod{MIR-FUN-2026-007}, que tinha uma cadeia válida de 27 blocos. Primeiro confirmou-se que um \cod{UPDATE} direto ao evento e um \cod{DELETE} direto ao bloco são recusados. A correção foi registada como um novo evento \cod{Correcao}, ligado ao evento original e com o motivo, e selada num novo bloco no fim da cadeia, cujo \cod{hash\_anterior} é o \cod{hash\_actual} do último bloco. O evento original ficou intacto e a validação, registada na auditoria, deu ``Valida'' com 28 eventos e 28 blocos.
+
+\section{Teste 6 --- Venda de um lote recolhido}
+\label{sec:teste6}
+
+Com a conta \cod{gestor.lis01}, tentou-se vender o lote recolhido \cod{ALF-AND-2026-031} de três formas, todas recusadas:
+\begin{enumerate}
+  \item pela Aplicação~B: ``Venda recusada: o lote ALF-AND-2026-031 encontra-se recolhido do mercado'' (\cod{sp\_registar\_venda});
+  \item registando diretamente um evento de venda: ``é proibido registar um evento de Venda para um lote recolhido do mercado'' (\cod{trg\_evento\_venda\_recolhido});
+  \item inserindo diretamente na tabela \cod{venda}: acesso recusado pela base de dados (a role \cod{rl\_gestor\_loja} não tem essa permissão).
+\end{enumerate}
+No fim, o número de eventos, blocos e vendas era o mesmo e a cadeia continuava válida: nada ficou registado (RNF04).
+
+\section{Verificação no servidor da UBI}
+\label{sec:testes-ubi}
+
+Os testes que escrevem na base de dados (1, 2, 4, 5 e 6) não foram executados no servidor da UBI, que é partilhado pela turma. Em seu lugar, em 30 de dezembro de 2026 foi corrida uma verificação só de leitura na base \cod{BD\_PL1\_01}, com um script que bloqueia qualquer instrução de escrita antes de chegar ao servidor. Confirmou-se que:
+\begin{itemize}
+  \item as quatro ligações (Aplicações~A, B e~C) correm como \cod{app\_operador}, \cod{app\_gestor\_loja}, \cod{app\_consumidor} e \cod{app\_admin}, nenhuma como dona da base de dados;
+  \item as contas \cod{op.gardunha}, \cod{gestor.lis01}, \cod{consumidor.ana} e \cod{admin} se autenticam com o perfil certo;
+  \item o lote \cod{BAC-NOR-2026-001} é encontrado pelo código e pelo EAN, com 38 eventos, a captura no mar de Barents e vendas nas cinco lojas;
+  \item as 14 cadeias oficiais são válidas, com o mesmo resultado no servidor e em Python;
+  \item as permissões mínimas estão corretas: o operador não pode vender, o gestor não escreve diretamente nas vendas e o consumidor não regista eventos nem altera blocos.
+\end{itemize}
+A verificação revelou também um lote de teste sem eventos, criado durante o desenvolvimento, que as estatísticas contavam como ``cadeia comprometida''. O lote foi removido da \cod{BD\_PL1\_01}, e a vista \cod{v\_estatisticas\_globais} foi corrigida nos scripts para usar o mesmo critério dos alertas: só são comprometidas as cadeias com encadeamento quebrado, dados alterados ou eventos por selar. \acompletar{confirmar que a vista corrigida foi aplicada também na BD\_PL1\_01 e apagar esta nota}
