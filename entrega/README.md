@@ -71,7 +71,7 @@ O gerador corre primeiro a verificação das regras e aborta se alguma falhar. D
 
 1. **Relatório** (`rel.pdf`), com o capítulo 11 completo e assinado pelos três.
 2. **Folha de confirmação** (abaixo): os nomes de a53628 e a54272.
-3. **Teste no servidor da UBI** (`BD_PL1_01`): ainda não foi feito, porque o login `User_BD_PL1_01` foi recusado. Há uma verificação só de leitura pronta (`~/bookledger-ubi/testar_ubi.sh`, no PC do Ivan).
+3. **Servidor da UBI:** o enunciado não exige testes nesse servidor; só pede que o relatório descreva a configuração do acesso (capítulo 2).
 4. **Merge da branch `reorganizacao` na `main`**, antes da geração final: é ela que tem a correção do gerador do `bd.sql`.
 5. **No dia 2 ou 3 de janeiro:** voltar a gerar os ficheiros com o relatório e cumprir a lista da secção 4.
 
