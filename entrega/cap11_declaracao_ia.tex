@@ -1,10 +1,19 @@
 % Capítulo 11 — Declaração de utilização de inteligência artificial
 % (enunciado, secções 19.11 e 20; plano de divisão, ponto 5)
 %
-% PREENCHER ANTES DA ENTREGA (cada elemento confirma a sua linha):
-%   - versão exata de cada ferramenta usada;
-%   - partes do trabalho em que cada ferramenta foi usada;
-%   - como os resultados foram verificados e alterados.
+% Estado em 30/12/2026: preenchido com o que se pode confirmar pelo repositório e pela conversa
+% do grupo. Cada elemento confirma ou corrige a sua parte antes da entrega:
+%   - [A CONFIRMAR]: versões exatas das ferramentas e o que cada elemento fez com elas;
+%   - "As restantes partes foram realizadas sem inteligência artificial": só pode ficar se for
+%     verdade para todos os elementos;
+%   - os nomes por baixo das assinaturas (ordem crescente do número de aluno).
+%
+% NOTA PARA O GRUPO (secção 20: "Não se devem introduzir nestas ferramentas dados pessoais nem
+% palavras-passe"): nas sessões com o Claude foram partilhadas a palavra-passe do servidor da
+% UBI (User_BD_PL1_01) e nomes, números de aluno e um número de telefone de elementos do grupo.
+% Por isso este texto NÃO afirma que não foram introduzidos dados pessoais nem palavras-passe.
+% Decidam em conjunto como o declarar e se convém pedir ao docente uma nova palavra-passe.
+%
 % Modelo obrigatório: texto da secção 20 do enunciado, sem alterar a estrutura.
 
 \chapter{Declaração de Utilização de Inteligência Artificial}
@@ -13,41 +22,64 @@
 Os autores declaram que utilizaram as seguintes ferramentas de inteligência
 artificial:
 \begin{itemize}
-  \item Google Gemini [versão: \textbf{A CONFIRMAR}], incluindo o ambiente
-        Antigravity [versão: \textbf{A CONFIRMAR}];
-  \item Anthropic Claude Opus~5.5, através do Claude Code;
-  \item [\textbf{outra ferramenta e versão, se aplicável}],
+  \item Google Gemini, incluindo o ambiente Antigravity
+        [versão: \textbf{A CONFIRMAR}];
+  \item ChatGPT (OpenAI) [versão: \textbf{A CONFIRMAR}];
+  \item Claude Opus~5.5 (Anthropic), através da aplicação Claude Code,
 \end{itemize}
-com as seguintes finalidades: explicação de conceitos, revisão de instruções
-SQL, geração e depuração de código Python e T-SQL, verificação automática das
-regras de entrega e revisão do texto, nas seguintes partes do trabalho:
+com as seguintes finalidades: explicação de conceitos, análise do enunciado,
+geração e revisão de instruções SQL, geração e depuração de código Python,
+geração de testes, verificação automática das regras de entrega e revisão de
+documentação, nas seguintes partes do trabalho:
 \begin{itemize}
-  \item scripts SQL de criação e povoamento da base de dados (\texttt{sql/})
-        e utilitários de carregamento (\texttt{loader/}) [\textbf{A CONFIRMAR}];
-  \item camada comum (\texttt{common/}) e Aplicação~A
-        (\texttt{app\_a\_produtores/}), com os Testes~1 e~5 [\textbf{A CONFIRMAR}];
+  \item Google Gemini e Antigravity: scripts SQL de criação e povoamento da
+        base de dados (\texttt{sql/}), utilitários de carregamento
+        (\texttt{loader/}), camada comum (\texttt{common/}) e Aplicação~A
+        (\texttt{app\_a\_produtores/}), com os Testes~1 e~5
+        [\textbf{A CONFIRMAR} pelo Elemento~1];
   \item Aplicação~B (\texttt{app\_b\_lojas/}), com os Testes~2 e~6
-        [\textbf{A CONFIRMAR}];
-  \item Aplicação~C (\texttt{app\_c\_consumidor\_auditoria/}), com os
-        Testes~3 e~4 [\textbf{A CONFIRMAR}];
-  \item ferramentas de empacotamento e verificação da entrega
-        (\texttt{entrega/}) e revisão do relatório [\textbf{A CONFIRMAR}].
+        [\textbf{ferramenta e finalidade A CONFIRMAR} pelo Elemento~2];
+  \item Claude Opus~5.5: Aplicação~C
+        (\texttt{app\_c\_consumidor\_auditoria/}: \texttt{dados.py},
+        \texttt{ledger.py}, \texttt{logica.py}, \texttt{ui.py} e
+        \texttt{\_\_main\_\_.py}) e os respetivos testes
+        (\texttt{tests/teste3\_validacao\_cadeia\_valida.py},
+        \texttt{tests/teste4\_fraude.py}, \texttt{tests/unitarios\_app\_c.py} e
+        \texttt{tests/\_comum\_app\_c.py}), gerados na totalidade pela
+        ferramenta;
+  \item Claude Opus~5.5: ferramentas de entrega (\texttt{entrega/}),
+        integração no repositório do código da Aplicação~B (sem o alterar),
+        reorganização do repositório e documentação (\texttt{README.md},
+        \texttt{docs/CONTEXTO\_NOVO.md}, \texttt{config.example.ini}).
 \end{itemize}
 Os resultados obtidos foram verificados e alterados da seguinte forma:
-[\textbf{descrever}: por exemplo, execução integral dos scripts numa base de
-dados vazia em SQL Server, execução dos seis testes obrigatórios, validação das
-14 cadeias BookLedger, revisão linha a linha do código gerado e correção dos
-erros encontrados]. As restantes partes foram realizadas sem inteligência
-artificial. Os autores compreendem todo o trabalho entregue e assumem a
-responsabilidade pelo seu conteúdo.
-
-Na utilização destas ferramentas não foram introduzidos dados pessoais nem
-palavras-passe, conforme a secção~20 do enunciado e o guia de utilização
-responsável da inteligência artificial da UBI (versão~1.0).
+\begin{itemize}
+  \item a base de dados foi criada de raiz a partir do script entregue
+        (\texttt{bd.sql}) em SQL Server~2022, com as 14 cadeias do BookLedger
+        válidas;
+  \item os seis testes obrigatórios e 17 testes unitários foram executados
+        sobre essa base, e todos passaram;
+  \item um lote foi acompanhado pelas três aplicações, da criação na
+        Aplicação~A à verificação pelo consumidor na Aplicação~C;
+  \item o hash SHA-256 calculado em Python foi comparado com o do SQL Server em
+        todos os blocos, também com a colação do servidor da UBI;
+  \item as estatísticas foram comparadas com contagens feitas diretamente na
+        base de dados;
+  \item a interface das três aplicações foi testada num ecrã virtual, com
+        capturas de ecrã revistas;
+  \item os problemas encontrados nessas verificações foram corrigidos (por
+        exemplo, um erro no início do \texttt{bd.sql} gerado, a falta da
+        desagregação dos novos lotes por país e colunas cortadas na interface);
+  \item [\textbf{acrescentar o que cada elemento reviu, alterou ou testou
+        pessoalmente}].
+\end{itemize}
+As restantes partes foram realizadas sem inteligência
+artificial [\textbf{confirmar}]. Os autores compreendem todo o trabalho
+entregue e assumem a responsabilidade pelo seu conteúdo.
 
 \vspace{2cm}
 \noindent
 \begin{tabular}{@{}p{0.31\textwidth}p{0.31\textwidth}p{0.31\textwidth}@{}}
 \rule{0.29\textwidth}{0.4pt} & \rule{0.29\textwidth}{0.4pt} & \rule{0.29\textwidth}{0.4pt} \\
-{[Nome]}, a53628 & {[Nome]}, a54272 & {[Nome]}, a54709 \\
+{[Nome]}, a53628 & {[Nome]}, a54272 & Rodrigo Cerdeira, a54709 \\
 \end{tabular}
