@@ -72,7 +72,7 @@ O gerador corre primeiro a verificação das regras e aborta se alguma falhar. D
 **Do grupo:**
 
 1. **Relatório** (`rel.pdf`), com o capítulo 11 completo e assinado pelos três.
-2. **Nomes de a53628 e a54272**, para o capítulo 11 e para a folha de confirmação (secção 5).
+2. **Nome de a54272** (App A), para o capítulo 11 e para a folha de confirmação (secção 5).
 3. **Capítulo 11** ([`cap11_declaracao_ia.tex`](cap11_declaracao_ia.tex)): versões do Google Gemini, do Google Antigravity e do ChatGPT, o que cada elemento fez com elas e como declarar as palavras-passe que foram escritas no Claude Code (secção 20 do enunciado).
 4. **Servidor da UBI (`BD_PL1_01`):**
    - Verificado em 30/12 só em leitura, com `~/bookledger-ubi/testar_ubi.sh --com-login`: as 4 roles (`app_operador`, `app_gestor_loja`, `app_consumidor`, `app_admin`) sem `db_owner`, as 4 contas de demonstração, as 14 cadeias oficiais válidas (servidor e Python de acordo) e os privilégios mínimos.
@@ -123,6 +123,6 @@ Cada elemento confirma que domina e sabe explicar, sem apoio de ferramentas exte
 
 | Nome do elemento | N.º de aluno | Aplicação atribuída | Acordo / rubrica |
 |---|---|---|---|
-| | a53628 | | |
-| | a54272 | | |
+| Ivan Bonifácio | a53628 | App C — Consumidor e Auditoria | |
+| | a54272 | App A — Produtores | |
 | Rodrigo Cerdeira | a54709 | App B — Lojas | |
