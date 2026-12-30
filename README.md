@@ -35,8 +35,8 @@ O sistema acompanha cada lote de produto alimentar desde a captura ou produção
 - [x] **Aplicação C — Consumidor e Auditoria** e **Testes 3 e 4** (Elemento 3).
 - [x] **Terminar Sessão:** disponível nas 3 aplicações (fecha a janela principal e regressa ao ecrã de login).
 - [x] **Os 6 testes obrigatórios** (SQL Server 2022) e os **17 testes unitários** passam; as 3 aplicações foram testadas contra a BD da UBI (`BD_PL1_01`).
-- [x] **Ferramentas e artefactos de entrega** (`entrega/`): regras R1–R4 verificadas; `bd.sql`, `app.zip` (59 ficheiros) e `SHA256SUMS.txt` gerados.
-- [ ] **Relatório final** (LaTeX, incluindo Capítulo 11 assinado pelos três) e **submissão no Moodle** até 3 de janeiro de 2027, às 23h59.
+- [x] **Ferramentas e artefactos de entrega** (`entrega/`): regras R1–R4 verificadas; `bd.sql`, `app.zip` (59 ficheiros), `rel.pdf` (80 páginas, Cap. 11 assinado pelos três) e `SHA256SUMS.txt` prontos.
+- [ ] **Submissão no Moodle** até 3 de janeiro de 2027, às 23h59.
 
 ---
 
@@ -111,6 +111,7 @@ A raiz tem apenas o código e a configuração. A documentação está em `docs/
 │   ├── gerar_entrega.py               #   Gera os 3 ficheiros do Moodle em dist/ (ou --saida entrega)
 │   ├── a53628-a54272-a54709-bd.sql    #   Script único da base de dados (pronto a submeter)
 │   ├── a53628-a54272-a54709-app.zip   #   Código-fonte das aplicações (pronto a submeter)
+│   ├── a53628-a54272-a54709-rel.pdf   #   Relatório em PDF (80 páginas, Cap. 11 assinado)
 │   ├── SHA256SUMS.txt                 #   Hashes SHA-256 dos artefactos de entrega
 │   ├── cap11_declaracao_ia.tex        #   Rascunho do capítulo 11 (declaração de IA)
 │   └── README.md                      #   Lista de verificação final e folha de confirmação

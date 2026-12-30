@@ -15,7 +15,7 @@ Os números de aluno vão sempre **por ordem crescente**: `a53628-a54272-a54709`
 |---|---|---|
 | [`a53628-a54272-a54709-bd.sql`](a53628-a54272-a54709-bd.sql) | Script único que recria a estrutura e os dados (`sql/00_run_all.sql` com os scripts 01 a 09 incluídos) | **Pronto e testado** |
 | [`a53628-a54272-a54709-app.zip`](a53628-a54272-a54709-app.zip) | Código-fonte das 3 aplicações (incl. «Terminar Sessão» e Makefiles), `common/`, `loader/`, `tests/`, `sql/`, `csv/`, `README.md`, `requirements.txt` e `config.example.ini` (59 ficheiros) | **Pronto e testado** |
-| [`a53628-a54272-a54709-rel.pdf`](a53628-a54272-a54709-rel.pdf) | Relatório (LaTeX, estrutura da secção 19, 80 páginas) | **Pronto** (30/12), sem partes por completar |
+| [`a53628-a54272-a54709-rel.pdf`](a53628-a54272-a54709-rel.pdf) | Relatório (LaTeX, estrutura da secção 19, 80 páginas) | **Pronto e assinado** (30/12), sem partes por completar |
 | [`SHA256SUMS.txt`](SHA256SUMS.txt) | SHA-256 dos ficheiros acima, para confirmar que o que se submete é o que foi testado | Pronto |
 
 **Como foram testados** (SQL Server 2022, ODBC Driver 18):
@@ -65,7 +65,7 @@ O gerador corre primeiro a verificação das regras e aborta se alguma falhar. D
 | 14.1–14.2 | DER e modelo relacional em ERDPlus | `Diagramas/` | Feito; as imagens da evolução do DER estão em `relatorio/figuras/` |
 | 17 | 3 ficheiros | esta pasta | **Prontos** e conferidos com o `SHA256SUMS.txt` |
 | 19 | Relatório (capítulos 1 a 14) | [`relatorio/`](../relatorio/) | **Feito** |
-| 20 | Declaração de IA assinada pelos três | [`cap11_declaracao_ia.tex`](cap11_declaracao_ia.tex) | **Rascunho**: faltam dados de cada elemento |
+| 20 | Declaração de IA assinada pelos três | [`cap11_declaracao_ia.tex`](cap11_declaracao_ia.tex) | **Concluído**: preenchido e assinado pelos três no PDF |
 
 ### Em aberto
 
@@ -74,8 +74,8 @@ O gerador corre primeiro a verificação das regras e aborta se alguma falhar. D
 1. **Relatório** (`rel.pdf`), com o capítulo 11 completo e assinado pelos três.
 2. **Capítulo 11** ([`cap11_declaracao_ia.tex`](cap11_declaracao_ia.tex)): completo (Gemini para o Tiago, Claude para o Ivan e o Rodrigo); falta só os três assinarem.
 3. **Servidor da UBI (`BD_PL1_01`):**
-   - Verificado em 30/12 só em leitura, com `~/bookledger-ubi/testar_ubi.sh --com-login`: as 4 roles (`app_operador`, `app_gestor_loja`, `app_consumidor`, `app_admin`) sem `db_owner`, as 4 contas de demonstração, as 14 cadeias oficiais válidas (servidor e Python de acordo) e os privilégios mínimos.
-   - **Lote `252`** (criado com `op.gardunha`, sem eventos): apagado da `BD_PL1_01` em 30/12 com `~/bookledger-ubi/apagar_lote_252.sql`; a base voltou a 14 lotes, todos válidos.
+   - Verificado em 30/12 só em leitura: as 4 roles (`app_operador`, `app_gestor_loja`, `app_consumidor`, `app_admin`) sem `db_owner`, as 4 contas de demonstração, as 14 cadeias oficiais válidas (servidor e Python de acordo) e os privilégios mínimos.
+   - **Lote `252`** (criado com `op.gardunha`, sem eventos): apagado da `BD_PL1_01` em 30/12; a base voltou a 14 lotes, todos válidos.
    - **Vista corrigida aplicada** em 30/12: `dbo.v_estatisticas_globais` na `BD_PL1_01` já é a versão de `sql/05_vistas.sql` (14 lotes, 14 válidas, 0 comprometidas).
 4. **Folha de confirmação** (secção 5) assinada pelos três.
 5. **No dia 2 ou 3 de janeiro:** voltar a gerar os ficheiros com o relatório e cumprir a lista da secção 4.

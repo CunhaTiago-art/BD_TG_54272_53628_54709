@@ -13,8 +13,8 @@ PRINT N'=== [1/9] A criar base de dados e tabelas (01_criar_bd_e_tabelas.sql) ==
  * Sistema de Rastreabilidade de Produtos numa Rede de Supermercados (BookLedger)
  * SGBD: Microsoft SQL Server 2019+ (colação UTF-8)
  *
- * Contrato obrigatório: TG/CONTEXTO.md (Partes I e III) e
- *                       TG/Diagramas/esquema_relacional.md
+ * Alinhamento: docs/enunciado.pdf (Versão 2) e
+ *              Diagramas/esquema_relacional.md
  *   - 17 tabelas de domínio em snake_case (3FN), todas com PK INT IDENTITY(1,1)
  *   - 31 chaves estrangeiras (incluindo 3 compostas em bloco, rececao_loja e venda)
  *   - 9 chaves únicas compostas em 7 tabelas

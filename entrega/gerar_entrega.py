@@ -90,7 +90,14 @@ def gerar_app_zip(destino: Path, raiz_zip: str) -> list[str]:
     ]
     with zipfile.ZipFile(destino, "w", compression=zipfile.ZIP_DEFLATED) as z:
         for p in sorted(selecionados):
-            z.write(RAIZ / p, f"{raiz_zip}/{p}")
+            origem = RAIZ / p
+            arcname = f"{raiz_zip}/{p}"
+            if origem.name == "Makefile":
+                # Garante LF nos Makefiles mesmo quando o zip é gerado em Windows
+                dados = origem.read_bytes().replace(b"\r\n", b"\n")
+                z.writestr(arcname, dados)
+            else:
+                z.write(origem, arcname)
     return selecionados
 
 
@@ -136,7 +143,8 @@ def main() -> int:
             print(f"Relatório não encontrado: {args.relatorio}")
             return 1
         rel = args.saida / f"{pref}-rel.pdf"
-        shutil.copyfile(args.relatorio, rel)
+        if args.relatorio.resolve() != rel.resolve():
+            shutil.copyfile(args.relatorio, rel)
         gerados.append(rel)
     else:
         avisos.append("relatório não incluído (--sem-relatorio): isto é só um ensaio")
