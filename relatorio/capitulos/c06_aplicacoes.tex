@@ -142,7 +142,7 @@ A Aplicação~B destina-se aos gestores de loja e trabalha apenas com a loja do 
 
 A camada de lógica valida o formulário antes de chamar a base de dados, para dar respostas imediatas, mas deixa ao servidor as regras que dependem do estado atual dos dados (Excerto~\ref{lst:validar-venda}). A chamada ao procedimento é a do Excerto~\ref{lst:venda} (capítulo~\ref{chap:acesso}).
 
-\begin{lstlisting}[language=Python,caption={Validação de uma venda na camada de lógica da Aplicação~B (\texttt{app\_b\_lojas/logica.py}).},label={lst:validar-venda}]
+\begin{lstlisting}[language=Python,caption={[Validação de uma venda na camada de lógica da Aplicação~B]Validação de uma venda na camada de lógica da Aplicação~B (\texttt{app\_b\_lojas/logica.py}).},label={lst:validar-venda}]
 dt = self._validar_data_hora(data_hora)
 if dt < lote["data_primeira_rececao"]:
     raise ErroValidacao("A venda não pode ser anterior à receção do lote na loja.")

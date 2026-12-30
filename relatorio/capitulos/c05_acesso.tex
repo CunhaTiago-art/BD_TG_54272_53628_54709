@@ -36,7 +36,7 @@ if alvo_impersonacao is not None:
 
 Todas as consultas e chamadas de procedimentos usam parâmetros \cod{?}, cujos valores são enviados separadamente do texto SQL pelo \cod{pyodbc} (RNF03). Os valores introduzidos pelo utilizador nunca são concatenados no SQL, o que elimina a injeção de SQL. O Excerto~\ref{lst:venda} mostra a camada de dados da Aplicação~B a registar uma venda; as regras de negócio (lote recolhido, stock disponível, receção prévia) são verificadas pelo procedimento no servidor.
 
-\begin{lstlisting}[language=Python,caption={Registo de uma venda na camada de dados da Aplicação~B (\texttt{app\_b\_lojas/dados.py}).},label={lst:venda}]
+\begin{lstlisting}[language=Python,caption={[Registo de uma venda na camada de dados da Aplicação~B]Registo de uma venda na camada de dados da Aplicação~B (\texttt{app\_b\_lojas/dados.py}).},label={lst:venda}]
 def registar_venda(self, *, id_lote, data_hora, quantidade, preco_unitario,
                    tipo_documento, referencia_documento, observacoes):
     """Regista evento + bloco + venda numa única transação (sp_registar_venda)."""
