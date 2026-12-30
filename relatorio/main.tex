@@ -2,7 +2,7 @@
 % Preâmbulo adaptado do modelo de relatórios de projeto do DI (classe memoir).
 % Compilar a partir desta pasta:  pdflatex main && bibtex main && pdflatex main && pdflatex main
 % (ver README.md desta pasta). O texto está em corpo.tex e capitulos/.
-\documentclass[12pt,a4paper]{memoir}
+\documentclass[12pt,a4paper,oneside]{memoir}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -29,19 +29,18 @@
 \pagestyle{fancy}
 \renewcommand{\chaptermark}[1]{\markboth{#1}{}}
 \renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
-\fancyhf{} \fancyhead[LE,RO]{\bfseries\thepage}
-\fancyhead[LO]{\bfseries\rightmark}
-\fancyhead[RE]{\bfseries\leftmark}
+\fancyhf{} \fancyhead[R]{\bfseries\thepage}
+\fancyhead[L]{\bfseries\rightmark}
 \renewcommand{\headrulewidth}{0.5pt}
 \renewcommand{\footrulewidth}{0pt}
 \setlength{\headheight}{15.6pt}
+% Uma só face: margens iguais em todas as páginas (texto e código sempre alinhados)
+\setlrmarginsandblock{2.5cm}{2.5cm}{*}
+\setulmarginsandblock{2.5cm}{2.5cm}{*}
+\setheadfoot{15.6pt}{1cm}
 \setlength{\marginparsep}{0cm}
 \setlength{\marginparwidth}{0cm}
-\setlength{\marginparpush}{0cm}
-\addtolength{\hoffset}{-1.0cm}
-\addtolength{\oddsidemargin}{\evensidemargin}
-\addtolength{\oddsidemargin}{0.5cm}
-\addtolength{\evensidemargin}{-0.5cm}
+\checkandfixthelayout
 
 \usepackage{fix-cm}
 \usepackage{fourier}
