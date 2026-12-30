@@ -37,9 +37,7 @@ O `make figuras` volta a gerar as figuras e os apêndices (só é preciso se os 
 
 Procurar **`A COMPLETAR`** em `capitulos/` e em `../entrega/cap11_declaracao_ia.tex`. Todo o texto já está escrito; as marcas que restam são revisões que só cada elemento pode fazer:
 
-- Agradecimentos: rever o texto.
 - Capítulo 8: cada elemento revê e reescreve a sua subsecção (a proposta resume o histórico do repositório).
-- Capítulo 10: o grupo revê o epílogo (proposta) e confirma que corresponde à sua opinião.
 
 O `make pdf` avisa se o PDF ainda tiver partes `A COMPLETAR`.
 
