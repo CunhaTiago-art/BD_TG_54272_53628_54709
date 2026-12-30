@@ -35,10 +35,6 @@ O `make figuras` volta a gerar as figuras e os apêndices (só é preciso se os 
 
 ## Antes da entrega
 
-Procurar **`A COMPLETAR`** em `capitulos/` e em `../entrega/cap11_declaracao_ia.tex`. Todo o texto já está escrito; as marcas que restam são revisões que só cada elemento pode fazer:
-
-- Capítulo 8: cada elemento revê e reescreve a sua subsecção (a proposta resume o histórico do repositório).
-
-O `make pdf` avisa se o PDF ainda tiver partes `A COMPLETAR`.
+O relatório não tem partes por completar. O `make pdf` avisa se aparecer alguma marca `A COMPLETAR`.
 
 As capturas de ecrã foram tiradas na base de testes local, a 30/12/2026, com as contas de demonstração.

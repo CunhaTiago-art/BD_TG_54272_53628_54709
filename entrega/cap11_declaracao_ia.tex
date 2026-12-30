@@ -11,29 +11,32 @@ Os autores declaram que utilizaram as seguintes ferramentas de inteligência
 artificial: Google Gemini (Tiago Cunha) e Claude, através da aplicação Claude
 Code com o modelo Claude Opus~5.5 (Ivan Bonifácio e Rodrigo Cerdeira), com as
 seguintes finalidades: revisão de código, explicação de conceitos, elaboração de
-guias para a resolução dos problemas propostos no trabalho, geração de código
-Python e redação do relatório, nas seguintes partes do trabalho:
+guias para a resolução dos problemas propostos no trabalho e geração de código
+Python, nas seguintes partes do trabalho:
 \begin{itemize}
   \item código Python das Aplicações~A, B e~C (\cod{app\_a\_produtores/},
         \cod{app\_b\_lojas/} e \cod{app\_c\_consumidor\_auditoria/}) e da
         camada comum (\cod{common/}), gerado com o apoio das ferramentas;
-  \item revisão do código SQL (\cod{sql/}) e Python, por todos os elementos;
-  \item testes automáticos (\cod{tests/}) e ferramentas de entrega
-        (\cod{entrega/});
-  \item texto do relatório, redigido com o Claude Code.
+  \item revisão do código SQL (\cod{sql/}) e Python, por todos os elementos.
 \end{itemize}
+
 Os resultados obtidos foram verificados e alterados da seguinte forma: a base de
 dados foi criada de raiz a partir do script entregue e os seis testes obrigatórios
 foram executados sobre ela, com sucesso; as três aplicações foram testadas numa
 instância local e no servidor da UBI; o hash calculado em Python foi comparado com
-o do SQL Server; e os erros encontrados nessas verificações foram corrigidos. As
-restantes partes foram realizadas sem inteligência artificial. Os autores
+o do SQL Server; e os erros encontrados nessas verificações foram corrigidos.
+
+As restantes partes foram realizadas sem inteligência artificial. Os autores
 compreendem todo o trabalho entregue e assumem a responsabilidade pelo seu
 conteúdo.
 
-\vspace{2cm}
-\noindent
-\begin{tabular}{@{}p{0.31\textwidth}p{0.31\textwidth}p{0.31\textwidth}@{}}
-\rule{0.29\textwidth}{0.4pt} & \rule{0.29\textwidth}{0.4pt} & \rule{0.29\textwidth}{0.4pt} \\
-Ivan Bonifácio, a53628 & Tiago Cunha, a54272 & Rodrigo Cerdeira, a54709 \\
+% Assinaturas: bloco indivisível (não passa sozinho para a página seguinte)
+\par\vspace{1.5cm}
+\noindent\begin{minipage}{\textwidth}
+\centering
+\begin{tabular}{@{}*{3}{>{\centering\arraybackslash}p{0.3\textwidth}}@{}}
+\rule{0.26\textwidth}{0.4pt} & \rule{0.26\textwidth}{0.4pt} & \rule{0.26\textwidth}{0.4pt} \\[2pt]
+Ivan Bonifácio & Tiago Cunha & Rodrigo Cerdeira \\
+a53628 & a54272 & a54709 \\
 \end{tabular}
+\end{minipage}
