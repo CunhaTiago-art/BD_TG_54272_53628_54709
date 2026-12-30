@@ -1,0 +1,22 @@
+\chapter{Conclusões}
+\label{chap:conclusoes}
+
+\section{O que foi conseguido}
+\label{sec:conseguido}
+
+Os objetivos do trabalho foram cumpridos. O modelo de dados, desenhado em três versões no ERDPlus, chegou a 17 tabelas na terceira forma normal e acomoda todos os dados oficiais; as desnormalizações mantidas estão justificadas. A base de dados em SQL Server implementa todos os requisitos funcionais e não funcionais do enunciado: as regras de negócio, os alertas automáticos e o BookLedger estão no servidor e aplicam-se a todas as aplicações por igual. As três aplicações Tkinter cobrem as funções mínimas da secção 10 e, em conjunto, acompanham um lote da criação à verificação pelo consumidor. Os seis testes obrigatórios passam numa base criada de raiz pelo script de entrega, e o funcionamento no servidor da UBI foi verificado.
+
+O resultado mais interessante é a combinação dos dois mecanismos de proteção descritos na secção 9 do enunciado. Os privilégios das roles impedem que qualquer utilizador das aplicações altere a cadeia --- nem o administrador consegue alterar um evento ou apagar um bloco. Quem administra o servidor consegue fazê-lo, mas a alteração é sempre detetada pela validação, que indica o bloco exato onde a cadeia deixou de coincidir. A verificação independente em Python mostra ainda que a integridade não depende de confiar no servidor: qualquer cliente com os dados pode recalcular a cadeia.
+
+\section{Limitações e o que não foi feito}
+\label{sec:limitacoes}
+
+\begin{itemize}
+  \item \textbf{A cadeia está centralizada.} Como nota o enunciado, quem administra o servidor pode alterar os dados; o sistema deteta a alteração, mas não a impede. Poderia também apagar toda a cadeia de um lote e recriá-la com hashes novos; uma solução seria publicar periodicamente o último hash de cada lote fora do servidor (por exemplo, num documento assinado), para servir de referência externa.
+  \item \textbf{Não há prova de trabalho}, por indicação do enunciado: o valor aleatório serve apenas para tornar o hash imprevisível.
+  \item \textbf{O servidor da UBI tem um único login por grupo}, dono da base de dados. Os privilégios mínimos são aplicados com \cod{EXECUTE AS USER} logo após a ligação, mas a palavra-passe desse login fica no ficheiro de configuração de cada computador, pelo que deve ser protegida.
+  \item \textbf{Os testes que escrevem na base de dados não foram executados no servidor da UBI}, por ser partilhado pela turma; foram executados em instâncias locais e, no servidor da UBI, foi feita apenas uma verificação de leitura.
+  \item \textbf{Os alertas que dependem da passagem do tempo} (validade e trânsito longo) são gerados quando a Aplicação~B arranca ou a pedido, e não por uma tarefa agendada no servidor (o SQL Server Express, usado em parte do desenvolvimento, não inclui o SQL Server Agent).
+\end{itemize}
+
+\acompletar{o grupo acrescenta outras conclusões ou limitações que considere relevantes}

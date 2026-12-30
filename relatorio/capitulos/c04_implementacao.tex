@@ -1,0 +1,307 @@
+\chapter{Implementação da Base de Dados}
+\label{chap:implementacao}
+
+A base de dados é criada pelos scripts da pasta \cod{sql/}, executados pela ordem indicada em \cod{00\_run\_all.sql}: tabelas e restrições (\cod{01}), funções (\cod{02}), procedimentos (\cod{03}), triggers (\cod{04}), vistas (\cod{05}), índices (\cod{06}), segurança (\cod{07}), dados dos CSV oficiais (\cod{08}) e povoamento complementar (\cod{09}). Para a entrega, estes scripts são reunidos num único ficheiro, \cod{a53628-a54272-a54709-bd.sql}, que corre sem erros numa instância vazia, sem precisar do modo SQLCMD. Os logins das aplicações ficam fora desse ficheiro, porque precisam de palavras-passe, e são criados à parte (secção~\ref{sec:configuracao-acesso}).
+
+\section{Tabelas e restrições}
+\label{sec:tabelas}
+
+As 17 tabelas do modelo (capítulo~\ref{chap:modelacao}) são criadas com a colação UTF-8 \cod{Latin1\_General\_100\_CI\_AS\_SC\_UTF8}. Todas têm chave primária \cod{IDENTITY(1,1)}, e o conjunto tem 31 chaves estrangeiras, 20 restrições \cod{UNIQUE} (simples e compostas) e 62 restrições \cod{CHECK}. As restrições de domínio seguem a gama de valores de cada atributo, por exemplo:
+\begin{itemize}
+  \item o EAN e o GLN têm 13 dígitos e o dígito de controlo GS1 é verificado pela função \cod{fn\_gs1\_valido} \cite{gs1};
+  \item o NIPC das empresas portuguesas é validado por \cod{fn\_nipc\_pt\_valido};
+  \item a temperatura máxima de um produto não pode ser inferior à mínima, e a data de validade de um lote não pode ser anterior à de produção;
+  \item o perfil do utilizador, o tipo de evento, o estado do lote, a prioridade (\cod{Alta}, \cod{Media}, \cod{Baixa}) e o nível do alerta (1 a 4) só aceitam os valores previstos;
+  \item um operador ou um gestor de loja tem de ter empresa associada, e um administrador ou um consumidor não pode ter;
+  \item um evento \cod{Correcao} tem de indicar o evento corrigido e o motivo;
+  \item as quantidades e os preços são positivos, e o \cod{hash\_anterior} e o \cod{hash\_actual} têm 64 caracteres hexadecimais.
+\end{itemize}
+
+\section{Stored procedures}
+\label{sec:procedimentos}
+
+As 23 \emph{stored procedures} da Tabela~\ref{tab:procedimentos} concentram as operações de escrita. As aplicações não escrevem diretamente em nenhuma tabela: todas as alterações passam por estes procedimentos, que validam a sessão, o perfil e as regras de negócio antes de escrever.
+
+\begin{table}[htbp]
+\centering
+\caption{Stored procedures.}
+\label{tab:procedimentos}
+\footnotesize
+\begin{tabularx}{\textwidth}{|p{0.36\textwidth}|X|}
+\hline
+\textbf{Procedimento} & \textbf{Função} \\ \hline
+\cod{sp\_obter\_parametros\_auth} & Devolve o \emph{salt} e as iterações de uma conta ativa, se o perfil corresponder à role da ligação \\ \hline
+\cod{sp\_autenticar} & Compara o hash da palavra-passe e inicia a sessão assinada (\cod{SESSION\_CONTEXT}) \\ \hline
+\cod{sp\_terminar\_sessao} & Limpa a sessão da ligação \\ \hline
+\cod{sp\_criar\_lote} & Cria um lote da empresa do operador (RF02) \\ \hline
+\cod{sp\_registar\_evento} & Regista um evento e sela o bloco na mesma transação (RF03, RNF04) \\ \hline
+\cod{sp\_associar\_documento} & Associa um documento, com o hash do ficheiro, a um evento (RF04) \\ \hline
+\cod{sp\_registar\_rececao} & Regista a receção de um lote na loja: evento, bloco e \cod{rececao\_loja} (RF06) \\ \hline
+\cod{sp\_registar\_venda} & Regista uma venda, recusando lotes recolhidos, esgotados ou sem stock (RF06) \\ \hline
+\cod{sp\_validar\_lote} & Valida a cadeia de um lote e regista o resultado na auditoria (RF10) \\ \hline
+\cod{sp\_validar\_todos} & Valida as cadeias de todos os lotes (RF10) \\ \hline
+\cod{sp\_gerar\_alertas\_periodicos} & Gera os alertas que dependem do tempo: validade e trânsito longo (RF07) \\ \hline
+\cod{sp\_resolver\_alerta} & Resolve um alerta, registando quem, quando e com que nota (RF08) \\ \hline
+\cod{sp\_atualizar\_pref\_notificacoes} & Ativa ou desativa as notificações de prioridade alta (RF08) \\ \hline
+\cod{sp\_marcar\_notificacao\_lida} & Marca uma ou todas as notificações como lidas \\ \hline
+\cod{sp\_criar\_utilizador} & Cria um utilizador, só com o hash da palavra-passe (RF12) \\ \hline
+\cod{sp\_atualizar\_utilizador} & Altera o perfil, a empresa, o estado ou a palavra-passe (RF12) \\ \hline
+\cod{sp\_importar\_produtos}, \cod{\_fornecedores}, & Validam as linhas das tabelas de passagem e carregam os CSV \\
+\cod{\_certificacoes}, \cod{\_lojas}, \cod{\_lotes}, & de referência; as linhas inválidas vão para \cod{erro\_importacao} \\
+\cod{\_eventos}, \cod{\_vendas} & com o motivo (RF01, RF05) \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Funções definidas pelo utilizador}
+\label{sec:udf}
+
+\begin{table}[htbp]
+\centering
+\caption{Funções definidas pelo utilizador.}
+\label{tab:udf}
+\footnotesize
+\begin{tabularx}{\textwidth}{|p{0.3\textwidth}|X|}
+\hline
+\textbf{Função} & \textbf{Função} \\ \hline
+\cod{fn\_calcular\_hash} & SHA-256 de um bloco, com a conversão dos dados em texto sempre igual (secção~\ref{sec:bookledger}) \\ \hline
+\cod{fn\_detalhe\_cadeia} & Estado de cada bloco de um lote: válido, encadeamento quebrado, cadeia comprometida ou evento não selado \\ \hline
+\cod{fn\_validar\_lote} & Resultado global da cadeia de um lote e o primeiro bloco onde falhou \\ \hline
+\cod{fn\_classificar\_alerta} & Prioridade e nível (1 a 4) de um alerta, segundo a secção 11 e a Tabela 6 do enunciado \\ \hline
+\cod{fn\_gs1\_valido} & Verifica o dígito de controlo de um EAN-13 ou GLN-13 \\ \hline
+\cod{fn\_nipc\_pt\_valido} & Verifica o dígito de controlo de um NIPC português \\ \hline
+\cod{fn\_sessao\_valida} & Verifica a assinatura HMAC da sessão e se o perfil corresponde à role da ligação \\ \hline
+\cod{fn\_sessao\_utilizador}, \cod{\_perfil}, & Devolvem o utilizador, o perfil, a empresa e a loja da sessão autenticada, \\
+\cod{\_empresa}, \cod{\_loja} & usados pelos procedimentos e pelas vistas ``da minha empresa/loja'' \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Triggers}
+\label{sec:triggers}
+
+\begin{table}[htbp]
+\centering
+\caption{Triggers.}
+\label{tab:triggers}
+\footnotesize
+\begin{tabularx}{\textwidth}{|p{0.3\textwidth}|p{0.22\textwidth}|X|}
+\hline
+\textbf{Trigger} & \textbf{Tabela e momento} & \textbf{Função} \\ \hline
+\cod{trg\_bloco\_imutavel} & \cod{bloco}, \cod{INSTEAD OF UPDATE, DELETE} & Recusa qualquer alteração ou eliminação de blocos (RNF02) \\ \hline
+\cod{trg\_evento\_imutavel} & \cod{evento}, \cod{INSTEAD OF UPDATE, DELETE} & Recusa alterações aos eventos selados \\ \hline
+\cod{trg\_evento\_venda\_recolhido} & \cod{evento}, \cod{AFTER INSERT} & Impede registar uma venda de um lote recolhido \\ \hline
+\cod{trg\_rececao\_validar} & \cod{rececao\_loja}, \cod{AFTER INSERT} & Confirma que a loja é a empresa do evento e recusa a receção de um lote recolhido \\ \hline
+\cod{trg\_venda\_validar} & \cod{venda}, \cod{AFTER INSERT} & Exige receção prévia e quantidade disponível no lote e na loja \\ \hline
+\cod{trg\_evento\_alertas\_automaticos} & \cod{evento}, \cod{AFTER INSERT} & Gera os alertas de quebra da cadeia de frio, atraso e recolha (RF07) \\ \hline
+\cod{trg\_lote\_historico\_e\_recolha} & \cod{lote}, \cod{AFTER INSERT, UPDATE} & Regista cada mudança de estado no histórico e o alerta de lote recolhido \\ \hline
+\cod{trg\_alerta\_notificar\_e\_fornecedor} & \cod{alerta}, \cod{AFTER INSERT, UPDATE} & Notifica os utilizadores dos alertas de prioridade alta e gera o alerta de fornecedor com mais de 5 alertas no mês \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Alertas automáticos}
+\label{sec:alertas}
+
+Os seis critérios da secção 11 do enunciado estão implementados na base de dados, sem depender das aplicações (Tabela~\ref{tab:alertas}). A prioridade e o nível de cada alerta são calculados por \cod{fn\_classificar\_alerta}: a quebra de frio é de nível 3 (grave) ou 4 (crítico) consoante o desvio e a duração, e a recolha e a cadeia comprometida são sempre de nível 4.
+
+\begin{table}[htbp]
+\centering
+\caption{Critérios de geração de alertas (secção 11 do enunciado).}
+\label{tab:alertas}
+\footnotesize
+\begin{tabular}{|l|l|p{0.5\textwidth}|}
+\hline
+\textbf{Prioridade} & \textbf{Tipo} & \textbf{Implementação} \\ \hline
+Alta & Quebra de frio & Trigger em \cod{evento}: temperatura fora de \cod{[temp\_min, temp\_max]} do produto durante mais de 30 minutos \\ \hline
+Alta & Recolha & Trigger em \cod{lote}: quando um lote passa a recolhido, um alerta por cada loja que ainda tem existências (ou um alerta do lote, se nenhuma tiver) \\ \hline
+Média & Atraso & Trigger em \cod{evento}: mais de 24 horas entre eventos de um produto perecível \\ \hline
+Média & Validade & \cod{sp\_gerar\_alertas\_periodicos}: validade inferior a 7 dias em armazém ou na loja \\ \hline
+Baixa & Fornecedor & Trigger em \cod{alerta}: mais de 5 alertas do mesmo fornecedor no mesmo mês \\ \hline
+Baixa & Trânsito longo & \cod{sp\_gerar\_alertas\_periodicos}: trânsito acima de 1,5 vezes a média histórica do produto (ou 2 vezes a da categoria, se o produto tiver menos de dois lotes) \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Vistas}
+\label{sec:vistas}
+
+Foram criadas 25 vistas. As seis pedidas na secção 8 do enunciado são as da Tabela~\ref{tab:vistas}. As restantes servem diretamente as aplicações e limitam os dados ao utilizador autenticado: por exemplo, \cod{v\_lotes\_empresa}, \cod{v\_eventos\_empresa} e \cod{v\_alertas\_empresa} mostram ao operador apenas os dados da sua empresa, e \cod{v\_produtos\_minha\_loja}, \cod{v\_alertas\_minha\_loja} e \cod{v\_estatisticas\_minha\_loja} mostram ao gestor apenas a sua loja. As estatísticas globais da secção 12 estão em \cod{v\_estatisticas\_globais}, \cod{v\_novos\_lotes\_ultimo\_mes}, \cod{v\_lotes\_em\_transporte} e \cod{v\_quebras\_frio\_evolucao}.
+
+\begin{table}[htbp]
+\centering
+\caption{Vistas pedidas na secção 8 do enunciado.}
+\label{tab:vistas}
+\footnotesize
+\begin{tabular}{|l|p{0.55\textwidth}|}
+\hline
+\textbf{Vista} & \textbf{Conteúdo} \\ \hline
+\cod{v\_ultimos\_cinco\_lotes} & Os cinco últimos lotes registados \\ \hline
+\cod{v\_produtos\_por\_loja} & Quantidade recebida, vendida e disponível de cada lote em cada loja \\ \hline
+\cod{v\_alertas\_ativos} & Alertas por resolver, com lote, empresa, loja, prioridade e nível \\ \hline
+\cod{v\_classificacao\_fornecedores} & Classificação dos fornecedores pelo número e gravidade dos alertas \\ \hline
+\cod{v\_rastreabilidade\_lote} & Linha cronológica de um lote, com empresas, locais, temperaturas e documentos \\ \hline
+\cod{v\_estado\_cadeias} & Resultado da validação de cada cadeia e a última auditoria \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Índices}
+\label{sec:indices}
+
+Os 21 índices do script \cod{06\_indices.sql} (Tabela~\ref{tab:indices}) foram escolhidos a partir das consultas mais frequentes das aplicações, dos triggers e das vistas (RNF05). Muitos incluem colunas adicionais (\cod{INCLUDE}), para que a consulta seja respondida só pelo índice, sem ler a tabela.
+
+\begin{small}
+\begin{longtable}{|p{0.3\textwidth}|p{0.25\textwidth}|p{0.36\textwidth}|}
+\caption{Índices e consultas que os justificam.}\label{tab:indices}\\
+\hline
+\textbf{Índice} & \textbf{Chave} & \textbf{Consulta que o justifica} \\ \hline
+\endfirsthead
+\hline
+\textbf{Índice} & \textbf{Chave} & \textbf{Consulta que o justifica} \\ \hline
+\endhead
+\cod{ix\_bloco\_lote\_bloco} & \cod{bloco (id\_lote, id\_bloco)} & Último bloco de um lote ao selar; percurso da cadeia na validação \\ \hline
+\cod{ix\_evento\_lote\_data} & \cod{evento (id\_lote, data\_hora, id\_evento)} & Linha cronológica (RF09) e deteção de quebras de frio e atrasos \\ \hline
+\cod{ix\_evento\_empresa\_lote} & \cod{evento (id\_empresa, id\_lote)} & Eventos da empresa do operador (Aplicação~A) \\ \hline
+\cod{ix\_evento\_corrigido} & \cod{evento (id\_evento\_corrigido)}, filtrado & Correções de um evento (índice só com os eventos corrigidos) \\ \hline
+\cod{ix\_lote\_estado\_validade} & \cod{lote (estado, data\_validade)} & Alertas de validade e estatística de lotes com validade inferior a 7 dias \\ \hline
+\cod{ix\_lote\_produto} & \cod{lote (id\_produto)} & Pesquisa por EAN (RF09) e médias de trânsito por produto \\ \hline
+\cod{ix\_lote\_produtor\_data} & \cod{lote (id\_empresa\_produtor, data\_producao)} & Lotes da empresa (RF02) e novos lotes por fornecedor \\ \hline
+\cod{ix\_lote\_data\_registo} & \cod{lote (data\_registo DESC, id\_lote DESC)} & Os cinco últimos lotes registados \\ \hline
+\cod{ix\_alerta\_estado\_prio\_nivel} & \cod{alerta (estado, prioridade, nivel, data)} & Filtros de alertas por estado, prioridade e nível (RF08) \\ \hline
+\cod{ix\_alerta\_tipo\_alerta} & \cod{alerta (tipo\_alerta, estado, data)} & Alertas de validade e de recolha da Aplicação~B \\ \hline
+\cod{ix\_alerta\_nivel} & \cod{alerta (nivel, estado)} & Estatística de alertas de nível 3 e 4 \\ \hline
+\cod{ix\_alerta\_lote\_tipo} & \cod{alerta (id\_lote, tipo\_alerta, estado)} & Evitar alertas duplicados do mesmo tipo para o mesmo lote \\ \hline
+\cod{ix\_alerta\_empresa\_data} & \cod{alerta (id\_empresa, data)} & Mais de 5 alertas do mesmo fornecedor no mês; alertas da empresa \\ \hline
+\cod{ix\_notificacao\_utilizador\_lida} & \cod{notificacao (id\_utilizador, lida, data)} & Notificações por ler do utilizador \\ \hline
+\cod{ix\_rececao\_loja\_loja} & \cod{rececao\_loja (id\_loja)} & Existências por loja \\ \hline
+\cod{ix\_venda\_loja} & \cod{venda (id\_loja)} & Existências e estatísticas por loja (RF11) \\ \hline
+\cod{ix\_ev\_doc\_documento} & \cod{evento\_documento (id\_documento)} & Eventos de um documento (relação N:M no sentido inverso) \\ \hline
+\cod{ix\_certificacao\_empresa\_val} & \cod{certificacao (id\_empresa, data\_validade)} & Certificações válidas das empresas de um lote (RF09) \\ \hline
+\cod{ix\_auditoria\_lote\_data} & \cod{auditoria\_validacao (id\_lote, data)} & Última validação de cada lote e consulta da auditoria \\ \hline
+\cod{ix\_hist\_estado\_lote\_data} & \cod{historico\_estado\_lote (id\_lote, data)} & Histórico de estados de um lote \\ \hline
+\cod{ix\_erro\_importacao\_exec} & \cod{erro\_importacao (id\_execucao, linha)} & Relatório de erros de uma importação (RF05) \\ \hline
+\end{longtable}
+\end{small}
+
+\section{Segurança e controlo de acessos}
+\label{sec:seguranca}
+
+O script \cod{07\_seguranca.sql} cria quatro roles, uma por perfil, e dá-lhes apenas as permissões necessárias com \cod{GRANT}; o que nenhum perfil pode fazer é negado explicitamente com \cod{DENY}, que prevalece sobre qualquer outra permissão (Tabela~\ref{tab:roles}). Nenhuma role pode inserir, alterar ou apagar diretamente em \cod{bloco} nem em \cod{evento}, nem ler a tabela \cod{utilizador} ou a chave da sessão: os eventos só podem ser criados através dos procedimentos, que selam o bloco.
+
+\begin{table}[htbp]
+\centering
+\caption{Roles e permissões (secção 9 do enunciado).}
+\label{tab:roles}
+\footnotesize
+\begin{tabular}{|l|p{0.38\textwidth}|p{0.3\textwidth}|}
+\hline
+\textbf{Role} & \textbf{Pode} & \textbf{Não pode} \\ \hline
+\cod{rl\_admin} & Validar cadeias, consultar a auditoria e as estatísticas globais, gerir utilizadores & Alterar ou apagar blocos e eventos \\ \hline
+\cod{rl\_operador} & Criar lotes, registar eventos e correções, associar documentos e importar CSV, só em nome da sua empresa & Registar vendas; alterar eventos; alterar ou apagar blocos \\ \hline
+\cod{rl\_gestor\_loja} & Registar receções e vendas e resolver alertas, só na sua loja & Escrever diretamente nas tabelas; alterar blocos \\ \hline
+\cod{rl\_consumidor} & Consultar a rastreabilidade e verificar a cadeia de um lote & Escrever em qualquer tabela \\ \hline
+\end{tabular}
+\end{table}
+
+As palavras-passe das contas de aplicação são guardadas apenas como hash PBKDF2-HMAC-SHA256, com 200\,000 iterações e um \emph{salt} aleatório de 16 bytes por conta \cite{rfc8018}. A autenticação inicia uma sessão no \cod{SESSION\_CONTEXT} da ligação, assinada com HMAC-SHA256 por uma chave guardada em \cod{segredo\_sessao}, a que nenhuma role tem acesso. Os procedimentos verificam esta assinatura antes de cada operação, o que impede que um cliente se faça passar por outro utilizador ou empresa alterando o contexto da sessão.
+
+Como nota a secção 9 do enunciado, estes privilégios impedem a fraude dos utilizadores das aplicações, mas não a de quem administra o servidor ou é dono da base de dados. Essa fraude não é impedida, mas é detetada pela validação da cadeia --- é isso que demonstra o Teste~4.
+
+\section{BookLedger}
+\label{sec:bookledger}
+
+\subsection{Selagem}
+\label{sec:selagem}
+
+Cada evento é registado pelo procedimento \cod{sp\_registar\_evento} (Excerto~\ref{lst:selagem}), que numa única transação:
+\begin{enumerate}
+  \item obtém um bloqueio exclusivo sobre o lote com \cod{sp\_getapplock}, para que dois eventos simultâneos do mesmo lote não usem o mesmo bloco anterior;
+  \item lê o \cod{hash\_actual} do último bloco do lote, ou 64 zeros se for o primeiro (bloco génese);
+  \item insere o evento;
+  \item gera o valor aleatório com \cod{CRYPT\_GEN\_RANDOM} e calcula o hash com \cod{fn\_calcular\_hash};
+  \item insere o bloco.
+\end{enumerate}
+Se algum passo falhar, a transação é anulada e nada fica registado (RNF04). A restrição \cod{UNIQUE (id\_lote, hash\_anterior)} garante, mesmo sem o bloqueio, que a cadeia nunca se bifurca.
+
+\begin{lstlisting}[caption={Selagem de um evento em \texttt{sp\_registar\_evento} (resumido).},label={lst:selagem}]
+EXEC @lock_ret = sp_getapplock @Resource = @lock_res,
+     @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000;
+
+-- hash_anterior: ultimo bloco do lote, ou 64 zeros no bloco genese
+SELECT TOP (1) @hash_anterior = hash_actual
+FROM dbo.bloco WITH (UPDLOCK, HOLDLOCK)
+WHERE id_lote = @id_lote ORDER BY id_bloco DESC;
+IF @hash_anterior IS NULL SET @hash_anterior = REPLICATE('0', 64);
+
+INSERT INTO dbo.evento (id_lote, ordem_lote, tipo_evento, data_hora, id_empresa, ...)
+VALUES (@id_lote, @ordem_lote, @tipo_evento, @data_hora, @id_empresa, ...);
+SET @id_evento_criado = CAST(SCOPE_IDENTITY() AS INT);
+
+DECLARE @nonce BIGINT =
+    CAST(CRYPT_GEN_RANDOM(8) AS BIGINT) & CAST(9223372036854775807 AS BIGINT);
+SET @hash_criado = dbo.fn_calcular_hash(@id_lote, @id_evento_criado, @tipo_evento,
+    @id_empresa, @localizacao, @data_hora, @temperatura, @hash_anterior, @nonce);
+
+INSERT INTO dbo.bloco (id_evento, id_lote, hash_anterior, hash_actual, valor_aleatorio)
+VALUES (@id_evento_criado, @id_lote, @hash_anterior, @hash_criado, @nonce);
+\end{lstlisting}
+
+O hash segue a fórmula da secção 6 do enunciado e usa o algoritmo SHA-256 \cite{fips180}. Para que o valor recalculado seja sempre igual ao guardado --- no SQL Server e no Python da Aplicação~C --- a conversão dos dados em texto está fixada (Excerto~\ref{lst:hash}): a data em formato ISO~8601 sem frações de segundo, a temperatura com duas casas decimais (ou o texto \cod{NULL} quando falta), os campos separados por \cod{|} e o texto codificado em UTF-8 antes do SHA-256.
+
+\begin{lstlisting}[caption={Texto selado e cálculo do hash em \texttt{fn\_calcular\_hash}.},label={lst:hash}]
+DECLARE @temp_str VARCHAR(20) = CASE
+    WHEN @temperatura IS NULL THEN 'NULL'
+    WHEN @temperatura = 0     THEN '0.00'
+    ELSE CONVERT(VARCHAR(20), CAST(@temperatura AS DECIMAL(6,2))) END;
+
+DECLARE @payload VARCHAR(MAX) =
+      ISNULL(CAST(@id_lote AS VARCHAR(20)), '') + '|'
+    + ISNULL(CAST(@id_evento AS VARCHAR(20)), '') + '|'
+    + ISNULL(@tipo_evento, '') + '|'
+    + ISNULL(CAST(@id_empresa AS VARCHAR(20)), '') + '|'
+    + ISNULL(@localizacao, '') + '|'
+    + ISNULL(CONVERT(VARCHAR(19), @data_hora, 126), '') + '|'
+    + @temp_str + '|'
+    + UPPER(ISNULL(@hash_anterior, '')) + '|'
+    + ISNULL(CAST(@valor_aleatorio AS VARCHAR(30)), '');
+
+RETURN CONVERT(CHAR(64), HASHBYTES('SHA2_256',
+       @payload COLLATE Latin1_General_100_CI_AS_SC_UTF8), 2);
+\end{lstlisting}
+
+\subsection{Imutabilidade e correções}
+\label{sec:imutabilidade}
+
+Os blocos e os eventos são protegidos em três níveis: as roles não têm permissão de escrita nessas tabelas (\cod{DENY}), os triggers \cod{INSTEAD OF UPDATE, DELETE} recusam qualquer alteração mesmo de quem tenha permissão, e as chaves compostas impedem ligar um bloco a um evento de outro lote. Um erro corrige-se com um novo evento do tipo \cod{Correcao}, que indica o evento errado e o motivo e é selado num novo bloco no fim da cadeia; o registo errado e a correção ficam ambos visíveis.
+
+\subsection{Validação}
+\label{sec:validacao}
+
+A validação segue o algoritmo da secção 7 do enunciado. A função \cod{fn\_detalhe\_cadeia} parte dos eventos do lote (com uma junção externa aos blocos, para detetar eventos por selar) e percorre os blocos por ordem, partindo de 64 zeros. Em cada bloco, se o \cod{hash\_anterior} for diferente do \cod{hash\_actual} do bloco anterior, o encadeamento está quebrado (bloco apagado, inserido ou reordenado); se o hash recalculado for diferente do guardado, a cadeia está comprometida (dados do evento alterados). A função \cod{fn\_validar\_lote} resume o resultado e indica o primeiro bloco com falha. Os procedimentos \cod{sp\_validar\_lote} e \cod{sp\_validar\_todos} registam cada validação em \cod{auditoria\_validacao}, com o utilizador, a data e a hora, o lote, o resultado e o bloco onde falhou, e geram um alerta crítico quando uma cadeia está comprometida.
+
+\section{Povoamento da base de dados}
+\label{sec:povoamento}
+
+Os dados de referência são carregados a partir dos oito ficheiros CSV oficiais (RF01). O script \cod{08\_dados\_csv\_oficiais.sql}, gerado a partir dos CSV pelo utilitário \cod{loader/gerar\_sql\_csv.py}, insere cada ficheiro numa tabela de passagem (\cod{stg\_*}) e chama o procedimento \cod{sp\_importar\_*} correspondente, que valida cada linha (formato das datas, códigos GS1, referências a lotes e empresas, temperaturas, coordenadas) e regista as linhas inválidas em \cod{erro\_importacao}. Os eventos são importados por ordem e selados no BookLedger como se tivessem sido registados na aplicação. O script \cod{09\_seed\_complementar.sql} acrescenta os dados que não existem nos CSV: 19 contas de utilizador nos quatro perfis, os metadados dos documentos, os alertas periódicos, as notificações e uma primeira validação de todas as cadeias.
+
+A Tabela~\ref{tab:contagens} mostra o número de registos de cada tabela numa base criada de raiz pelo script de entrega. Todas as tabelas do modelo sem dados nos CSV têm pelo menos 10 registos (RNF06). As duas tabelas técnicas com menos registos justificam-se pela sua função: \cod{erro\_importacao} está vazia porque os CSV oficiais não têm erros (é preenchida pelas importações com erros, como no Teste~1), e \cod{segredo\_sessao} tem um único registo por guardar a chave da sessão; as tabelas de passagem são esvaziadas no fim de cada importação.
+
+\begin{table}[htbp]
+\centering
+\caption{Registos por tabela numa base criada de raiz pelo script de entrega.}
+\label{tab:contagens}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|r|l||l|r|l|}
+\hline
+\textbf{Tabela} & \textbf{Reg.} & \textbf{Origem} & \textbf{Tabela} & \textbf{Reg.} & \textbf{Origem} \\ \hline
+\cod{categoria} & 7 & CSV & \cod{rececao\_loja} & 44 & CSV \\ \hline
+\cod{produto} & 14 & CSV & \cod{venda} & 82 & CSV \\ \hline
+\cod{empresa} & 28 & CSV & \cod{bloco} & 355 & selagem \\ \hline
+\cod{loja} & 5 & CSV & \cod{alerta} & 18 & triggers \\ \hline
+\cod{certificacao} & 24 & CSV & \cod{notificacao} & 27 & trigger \\ \hline
+\cod{lote} & 14 & CSV & \cod{auditoria\_validacao} & 14 & validação \\ \hline
+\cod{evento} & 355 & CSV & \cod{utilizador} & 19 & povoamento \\ \hline
+\cod{documento} & 184 & CSV & \cod{historico\_estado\_lote} & 15 & trigger \\ \hline
+\cod{evento\_documento} & 294 & CSV & \cod{erro\_importacao} & 0 & técnica \\ \hline
+\multicolumn{3}{|c||}{} & \cod{segredo\_sessao} & 1 & técnica \\ \hline
+\end{tabular}
+\end{table}
+
+As tabelas \cod{categoria} e \cod{loja} têm menos de 10 registos, mas os seus dados vêm dos CSV (as 7 categorias dos produtos e as 5 lojas da rede), pelo que a regra do RNF06 não se lhes aplica.

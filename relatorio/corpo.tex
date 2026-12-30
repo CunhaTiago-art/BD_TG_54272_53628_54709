@@ -1,0 +1,45 @@
+% Corpo do relatório (estrutura da secção 19 do enunciado)
+
+\input{capitulos/capa}
+\clearpage{\thispagestyle{empty}\cleardoublepage}
+
+\frontmatter
+\input{capitulos/agradecimentos}
+\clearpage{\thispagestyle{empty}\cleardoublepage}
+\input{capitulos/resumo}
+\clearpage{\thispagestyle{empty}\cleardoublepage}
+
+\tableofcontents
+\clearpage{\thispagestyle{empty}\cleardoublepage}
+\input{capitulos/abreviaturas}
+\clearpage{\thispagestyle{empty}\cleardoublepage}
+\listoffigures
+\clearpage{\thispagestyle{empty}\cleardoublepage}
+\listoftables
+\clearpage{\thispagestyle{empty}\cleardoublepage}
+\lstlistoflistings
+\clearpage{\thispagestyle{empty}\cleardoublepage}
+
+\mainmatter
+\input{capitulos/c01_introducao}
+\input{capitulos/c02_cliente_servidor}
+\input{capitulos/c03_modelacao}
+\input{capitulos/c04_implementacao}
+\input{capitulos/c05_acesso}
+\input{capitulos/c06_aplicacoes}
+\input{capitulos/c07_testes}
+\input{capitulos/c08_tarefas}
+\input{capitulos/c09_conclusoes}
+\input{capitulos/c10_epilogo}
+\input{../entrega/cap11_declaracao_ia}
+
+% Capítulos 12 a 14 numerados, como na secção 19 do enunciado
+\chapter{Referências Bibliográficas}
+\label{chap:referencias}
+As referências seguem a norma IEEE (numeração pela ordem da primeira citação).
+\renewcommand{\bibsection}{}
+\bibliographystyle{ieeetr}
+\bibliography{bibliografia}
+
+\input{capitulos/c13_anexos}
+\input{capitulos/c14_apendices}

@@ -1,0 +1,36 @@
+\chapter{Anexos}
+\label{chap:anexos}
+
+Este capítulo reúne os elementos usados no trabalho que não foram desenvolvidos pelos autores.
+
+\section{Ficheiros CSV oficiais}
+\label{sec:anexo-csv}
+
+Os dados de referência foram disponibilizados pelos docentes no Moodle, em oito ficheiros CSV separados por ponto e vírgula e codificados em UTF-8, que o repositório guarda sem alterações na pasta \cod{csv/} (Tabela~\ref{tab:csv}).
+
+\begin{table}[htbp]
+\centering
+\caption{Ficheiros CSV oficiais.}
+\label{tab:csv}
+\footnotesize
+\begin{tabular}{|l|r|p{0.52\textwidth}|}
+\hline
+\textbf{Ficheiro} & \textbf{Linhas} & \textbf{Colunas} \\ \hline
+\cod{produtos.csv} & 14 & \cod{codigo\_ean; nome; categoria; descricao; unidade; validade\_dias; temp\_min; temp\_max; conservacao} \\ \hline
+\cod{fornecedores.csv} & 28 & \cod{gln; id\_fiscal; nome; tipo; pais; morada; cidade} \\ \hline
+\cod{certificacoes.csv} & 24 & \cod{gln; certificacao; organismo; numero; validade} \\ \hline
+\cod{lojas.csv} & 5 & \cod{codigo\_loja; gln; cidade; responsavel} \\ \hline
+\cod{lotes.csv} & 14 & \cod{codigo\_lote; codigo\_ean; data\_producao; data\_validade; quantidade; pais\_origem; gln\_produtor} \\ \hline
+\cod{eventos.csv} & 355 & \cod{codigo\_lote; ordem; tipo\_evento; data\_hora; gln\_entidade; localizacao; latitude; longitude; temperatura; documento\_tipo; documento\_ref; ordem\_corrigida; observacoes} \\ \hline
+\cod{vendas.csv} & 82 & \cod{codigo\_lote; codigo\_loja; data\_hora; quantidade; preco\_unitario} \\ \hline
+\cod{eventos\_com\_erros.csv} & 8 & As mesmas colunas de \cod{eventos.csv}, com uma linha inválida por cada tipo de erro (Teste~1) \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Outros elementos}
+\label{sec:anexo-outros}
+
+\begin{itemize}
+  \item O enunciado do trabalho \cite{enunciado}, incluindo a fórmula do hash dos blocos (secção 6), o algoritmo de validação (secção 7) e os critérios dos alertas (secção 11).
+  \item O modelo de relatório de projeto do Departamento de Informática, em LaTeX, e os logótipos da UBI, da Faculdade de Engenharia e do Departamento de Informática usados na capa.
+\end{itemize}

@@ -1,0 +1,50 @@
+\chapter{Introdução}
+\label{chap:introducao}
+
+\section{Enquadramento}
+\label{sec:enquadramento}
+
+Este trabalho foi realizado no âmbito da unidade curricular de Bases de Dados da Licenciatura em Engenharia Informática da Universidade da Beira Interior, no ano letivo 2026/2027, por um grupo de três elementos.
+
+O enunciado \cite{enunciado} propõe um sistema de rastreabilidade para uma rede de supermercados. A rede quer saber, para cada produto à venda, de onde veio, por onde passou e em que condições. A unidade acompanhada é o lote: por exemplo, o lote \cod{BAC-NOR-2026-001} corresponde a uma captura concreta de bacalhau no mar de Barents que, depois de salgado e seco em Portugal, é vendido nas cinco lojas da rede (Lisboa, Coimbra, Covilhã, Viseu e Aveiro). Cada acontecimento do percurso fica registado num livro-razão inspirado nas \emph{blockchains} \cite{nakamoto}, o BookLedger, que torna detetável qualquer alteração posterior dos registos.
+
+\section{Motivação}
+\label{sec:motivacao}
+
+A rastreabilidade alimentar é uma exigência legal e uma necessidade prática: quando é detetado um problema num produto, é preciso identificar depressa os lotes afetados, as empresas envolvidas e as lojas onde estão à venda. Num sistema convencional, quem tem acesso direto à base de dados pode alterar o passado sem deixar rasto. Este trabalho permitiu aplicar num caso realista os conteúdos da unidade curricular --- modelação conceptual e relacional, normalização, SQL procedimental, triggers, controlo de acessos e desenvolvimento de aplicações cliente --- e perceber como o encadeamento de hashes complementa os privilégios da base de dados: os privilégios \emph{impedem} a fraude por parte dos utilizadores das aplicações e o encadeamento \emph{deteta} a fraude de quem administra o servidor.
+
+\section{Objetivos}
+\label{sec:objetivos}
+
+Os objetivos do trabalho, definidos nas secções 5 e 14 do enunciado, são:
+\begin{itemize}
+  \item modelar o domínio num DER e num esquema relacional na terceira forma normal, justificando as opções nas situações não especificadas e as desnormalizações;
+  \item implementar a base de dados em Microsoft SQL Server, com restrições de integridade, procedimentos, funções, triggers, vistas e índices;
+  \item carregar os dados de referência a partir dos ficheiros CSV oficiais, validando-os, e povoar com pelo menos dez registos as tabelas sem dados nos CSV;
+  \item implementar o BookLedger: selagem de cada evento num bloco SHA-256 encadeado por lote, na mesma transação, e validação da cadeia de um lote ou de todos;
+  \item gerar automaticamente os alertas da secção 11 e as estatísticas da secção 12;
+  \item criar perfis de base de dados com os privilégios mínimos de cada tipo de utilizador;
+  \item desenvolver três aplicações em Python com Tkinter --- produtores e intermediários, lojas, e consumidor e auditoria --- que, em conjunto, acompanhem um lote da origem à verificação pelo consumidor;
+  \item executar e documentar os seis testes obrigatórios da secção 13.
+\end{itemize}
+
+\section{Organização do Documento}
+\label{sec:organizacao}
+
+O documento segue a estrutura da secção 19 do enunciado:
+\begin{enumerate}
+  \item \textbf{Introdução} --- enquadramento, motivação, objetivos e organização do documento.
+  \item \textbf{Aplicação cliente/servidor sobre bases de dados} --- arquitetura, SQL Server, configuração do acesso ao servidor e interface em Python.
+  \item \textbf{Modelação} --- notação, opções tomadas, evolução do DER, esquema relacional e normalização.
+  \item \textbf{Implementação da base de dados} --- tabelas e restrições, procedimentos, funções, triggers, vistas, índices, segurança e BookLedger.
+  \item \textbf{Acesso à base de dados} --- como as aplicações comunicam com o servidor, com excertos de código.
+  \item \textbf{Aplicações} --- funcionalidade global, percurso de um lote, cada aplicação do ponto de vista do utilizador e do programador, e cumprimento dos requisitos.
+  \item \textbf{Testes} --- resultados dos seis testes obrigatórios.
+  \item \textbf{Distribuição de tarefas} --- tarefas de cada elemento do grupo.
+  \item \textbf{Conclusões} --- o que foi conseguido e o que ficou por fazer.
+  \item \textbf{Epílogo} --- reflexão crítica sobre a unidade curricular.
+  \item \textbf{Declaração de utilização de inteligência artificial}, segundo a secção 20 do enunciado e o guia de utilização responsável da IA da UBI \cite{guiaia}.
+  \item \textbf{Referências bibliográficas}.
+  \item \textbf{Anexos} --- elementos não desenvolvidos pelos autores.
+  \item \textbf{Apêndices} --- scripts de criação da base de dados e excertos dos dados inseridos.
+\end{enumerate}

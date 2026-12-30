@@ -1,0 +1,103 @@
+\chapter{Modelação}
+\label{chap:modelacao}
+
+\section{Notação}
+\label{sec:notacao}
+
+O modelo conceptual foi desenhado no ERDPlus \cite{erdplus}, na notação de Chen usada pela ferramenta: as entidades são retângulos, os relacionamentos losangos e os atributos elipses, com o identificador da entidade a negrito. Cada ligação entre uma entidade e um relacionamento indica a cardinalidade mínima e máxima na forma \emph{min..max} (\cod{0..1}, \cod{1..1}, \cod{0..N} ou \cod{1..N}), lida de acordo com a convenção \emph{look-across}: a cardinalidade junto de uma entidade diz quantas instâncias dessa entidade se associam a uma instância da entidade do outro lado.
+
+No modelo conceptual nenhuma entidade tem atributos de chave estrangeira: as ligações são expressas apenas pelos relacionamentos. As chaves estrangeiras surgem no esquema relacional, desenhado também no ERDPlus, em que cada tabela mostra as colunas e assinala a chave primária (PK), as chaves estrangeiras (FK) e as chaves únicas (UK). Os nomes de tabelas e colunas seguem a convenção \emph{snake\_case} e são idênticos no DER, no esquema relacional e nos scripts SQL.
+
+\section{Opções tomadas nas situações não especificadas}
+\label{sec:opcoes}
+
+O enunciado pede que o grupo resolva as situações que não estão especificadas. A análise do enunciado e dos ficheiros CSV oficiais levou às seguintes decisões:
+
+\begin{enumerate}
+  \item \textbf{A loja é uma especialização 1:1 de empresa.} Nos CSV, as cinco lojas aparecem também entre as 28 empresas, com o tipo \cod{Loja}, GLN, NIPC, morada e cidade. A cidade fica só em \cod{empresa} e os atributos exclusivos das lojas (\cod{codigo\_loja} e \cod{responsavel}) só em \cod{loja}, o que evita redundância e valores nulos nas outras 23 empresas.
+  \item \textbf{A ligação entre empresa e utilizador é opcional.} Só os operadores e os gestores de loja atuam em nome de uma empresa; administradores e consumidores não têm empresa associada.
+  \item \textbf{Os documentos ligam-se aos eventos por um relacionamento N:M.} O ficheiro \cod{eventos.csv} tem 58 documentos partilhados por dois a seis eventos (por exemplo, uma guia de transporte ou um aviso RASFF). A tabela associativa \cod{evento\_documento} evita repetir a data de emissão, a entidade emissora e o hash do ficheiro.
+  \item \textbf{Alguns atributos dos documentos são opcionais.} O CSV traz apenas o tipo e a referência do documento; a data de emissão, a entidade emissora e o hash do ficheiro são por isso opcionais na tabela, mas obrigatórios quando um operador associa um documento novo na Aplicação~A.
+  \item \textbf{As receções e as vendas são eventos selados, com uma tabela de detalhe.} Para que o lote \cod{BAC-NOR-2026-001} tenha a cadeia completa da captura à venda no BookLedger, as receções em loja e as vendas são eventos (\cod{Recepcao} e \cod{Venda}) e os dados específicos ficam em \cod{rececao\_loja} e \cod{venda}. A quantidade recebida é opcional no esquema, porque os CSV não a indicam nas receções históricas, mas é obrigatória na Aplicação~B.
+  \item \textbf{A origem e o destino dos transportes são opcionais.} O CSV inclui leituras intermédias de temperatura durante o transporte, sem rota (por exemplo, o lote \cod{SAL-NOR-2026-014}).
+  \item \textbf{O produtor do lote pode ser um transformador.} O lote \cod{PRE-BEJ-2026-021} tem como origem uma empresa do tipo \cod{Transformador}; por isso o relacionamento \cod{produz} liga a entidade \cod{empresa}, e não apenas os produtores.
+  \item \textbf{O atributo \cod{perecivel} do produto é derivado.} Os CSV não o indicam, mas a secção 11 precisa dele para o alerta de atraso superior a 24 horas. Considera-se perecível um produto com validade habitual até 30 dias.
+  \item \textbf{A data de emissão das certificações é opcional} e o nome aceita até 50 caracteres, porque o CSV omite a data e tem designações como \emph{DOP Queijo Serra da Estrela}.
+  \item \textbf{A auditoria guarda o bloco onde a validação falhou sem chave estrangeira para \cod{bloco}.} Assim é possível auditar lotes sem blocos ou com eventos por selar, e o registo de auditoria sobrevive mesmo que um administrador do servidor apague blocos ilicitamente.
+  \item \textbf{A natureza temporal dos dados preserva-se sem perder histórico.} A tabela \cod{historico\_estado\_lote} guarda todas as mudanças de estado do lote; os alertas guardam o estado e a resolução; as notificações guardam o envio e a leitura; e eventos e blocos nunca são alterados nem apagados --- um erro corrige-se com um novo evento \cod{Correcao}.
+\end{enumerate}
+
+\section{Evolução do DER}
+\label{sec:evolucao-der}
+
+O DER foi construído em três versões, todas guardadas em ficheiros ERDPlus na pasta \cod{Diagramas/} do repositório. A Tabela~\ref{tab:evolucao-der} resume a evolução e as Figuras~\ref{fig:der-v1} a~\ref{fig:der-v3} mostram cada versão.
+
+\begin{table}[htbp]
+\centering
+\caption{Evolução do DER no ERDPlus.}
+\label{tab:evolucao-der}
+\begin{tabularx}{\textwidth}{|p{0.17\textwidth}|c|c|c|X|}
+\hline
+\textbf{Versão} & \textbf{Ent.} & \textbf{Rel.} & \textbf{Atr.} & \textbf{O que acrescenta} \\ \hline
+v1 --- núcleo & 7 & 9 & 49 & Produto (com a categoria ainda como atributo), lote, empresa, loja, certificação, evento (com o auto-relacionamento \cod{corrige}) e venda \\ \hline
+v2 --- BookLedger e alertas & 13 & 25 & 95 & Utilizador, documento (relação N:M \cod{acompanha} com evento), bloco, alerta, notificação e auditoria da validação \\ \hline
+v3 --- final & 16 & 30 & 106 & Categoria como entidade (3FN), histórico de estado do lote, receção em loja, atributo derivado \cod{perecivel} e datas de registo \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{der_v1.pdf}
+  \caption{DER, versão 1 (núcleo do domínio).}
+  \label{fig:der-v1}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{der_v2.pdf}
+  \caption{DER, versão 2 (BookLedger e alertas).}
+  \label{fig:der-v2}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{der_v3.pdf}
+  \caption{DER, versão 3 (modelo final).}
+  \label{fig:der-v3}
+\end{figure}
+
+\section{Esquema relacional e normalização}
+\label{sec:esquema-relacional}
+
+O DER final deu origem ao esquema relacional da Figura~\ref{fig:esquema-relacional}, com 17 tabelas, 31 chaves estrangeiras e 9 chaves únicas compostas. Todas as tabelas têm uma chave primária inteira gerada por \cod{IDENTITY(1,1)}, e as chaves naturais (o EAN do produto, o GLN da empresa, o código do lote, o código da loja, o nome de utilizador) estão protegidas por restrições \cod{UNIQUE}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{esquema_relacional.pdf}
+  \caption{Esquema relacional final (17 tabelas).}
+  \label{fig:esquema-relacional}
+\end{figure}
+
+A verificação das formas normais \cite{elmasri} foi a seguinte:
+\begin{itemize}
+  \item \textbf{1FN:} todos os atributos são atómicos. As coordenadas estão separadas em latitude e longitude, e os grupos repetidos (certificações, eventos, documentos, vendas, notificações e mudanças de estado) estão em tabelas próprias.
+  \item \textbf{2FN:} todas as tabelas têm chave primária simples, pelo que não há dependências parciais.
+  \item \textbf{3FN:} não há dependências transitivas. A categoria está numa tabela própria; a cidade está só em \cod{empresa}; os metadados dos documentos partilhados estão uma única vez em \cod{documento}; a unidade, a validade habitual e as temperaturas admissíveis estão só em \cod{produto}; e as existências não são guardadas, mas calculadas a partir das receções e das vendas.
+\end{itemize}
+
+\subsection{Desnormalizações justificadas}
+\label{sec:desnormalizacoes}
+
+Foram mantidas, de forma deliberada, as seguintes redundâncias:
+\begin{enumerate}
+  \item \textbf{\cod{bloco.id\_lote}}, exigida pela secção 6 do enunciado. O lote deriva do evento, mas guardá-lo no bloco permite obter o último bloco de um lote e percorrer a cadeia pelo índice \cod{(id\_lote, id\_bloco)} sem junções, e permite a restrição \cod{UNIQUE (id\_lote, hash\_anterior)}, que impede bifurcações da cadeia. A coerência é garantida por uma chave estrangeira composta \cod{(id\_evento, id\_lote)} para a tabela \cod{evento}.
+  \item \textbf{\cod{tipo\_evento} em \cod{rececao\_loja} e \cod{venda}}, colunas calculadas constantes (\cod{'Recepcao'} e \cod{'Venda'}) que, com uma chave estrangeira composta, garantem que uma receção ou uma venda só referencia um evento do tipo certo.
+  \item \textbf{\cod{id\_loja} em \cod{rececao\_loja} e \cod{venda}}, derivável da empresa do evento, mantida para calcular existências e estatísticas por loja diretamente.
+  \item \textbf{\cod{lote.estado}}, parcialmente derivável dos eventos de recolha e das vendas, mantido pelo volume de consultas que o usam; o histórico completo está em \cod{historico\_estado\_lote}.
+  \item \textbf{\cod{produto.perecivel}}, derivável da validade habitual, guardado para simplificar o trigger de alertas de atraso.
+\end{enumerate}
+
+\section{Considerações sobre o modelo final}
+\label{sec:consideracoes-modelo}
+
+O modelo final cobre todos os conceitos do enunciado e acomoda os dados oficiais sem alterações: os 14 produtos, as 28 empresas de cinco países, as 24 certificações, as 5 lojas, os 14 lotes, os 355 eventos e as 82 vendas são carregados sem perdas. A imutabilidade não depende só das aplicações: está garantida no próprio modelo pelas chaves compostas entre evento, bloco, receção e venda, pela unicidade de \cod{(id\_lote, hash\_anterior)} e pelos triggers que recusam alterações (capítulo~\ref{chap:implementacao}). Para além das 17 tabelas do modelo, a base de dados física tem nove tabelas técnicas, que não fazem parte do domínio: sete tabelas de passagem (\cod{stg\_*}) para a carga dos CSV, \cod{erro\_importacao} para o relatório de erros das importações e \cod{segredo\_sessao} para a chave que assina a sessão.
