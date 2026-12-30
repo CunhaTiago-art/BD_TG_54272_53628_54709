@@ -1,29 +1,27 @@
 \chapter{Epílogo}
 \label{chap:epilogo}
 
-\acompletar{proposta escrita com o Claude Code; o grupo revê, altera e confirma que corresponde à sua opinião}
+A realização deste projeto e a frequência na Unidade Curricular de Base de Dados constituíram uma etapa fundamental no desenvolvimento das minhas competências técnicas. Ao longo do semestre, foi possível percorrer o caminho desde a conceptualização teórica até à implementação prática de um sistema de gestão de dados eficaz.
 
-Este capítulo apresenta a reflexão do grupo sobre a unidade curricular de Bases de Dados.
+Seguindo uma lógica de melhoria contínua, apresento abaixo uma reflexão crítica sobre a estrutura e o funcionamento da disciplina:
 
-\section{Pontos a manter}
-
+\subsection*{Pontos a Manter}
 \begin{itemize}
-  \item \textbf{Um trabalho prático com um caso realista e dados reais.} Os ficheiros CSV oficiais, com lotes, empresas e eventos verosímeis, obrigaram a tomar decisões de modelação que um enunciado puramente teórico não levanta, como a relação N:M entre documentos e eventos ou o produtor que é um transformador.
-  \item \textbf{O BookLedger.} Ligar a matéria de integridade, transações, triggers e privilégios a um problema atual --- detetar a adulteração de registos --- tornou evidente para que serve cada mecanismo da base de dados.
-  \item \textbf{A ênfase em pôr a lógica no servidor.} Implementar as regras em procedimentos, triggers e roles, e não só nas aplicações, mostrou na prática a diferença entre uma regra que as aplicações respeitam e uma regra que a base de dados garante.
-  \item \textbf{O acesso a um servidor SQL Server da universidade}, que permitiu trabalhar num ambiente cliente/servidor real.
+    \item \textbf{Exercícios semanais:} A realização de fichas práticas regulares deve ser mantida, pois ajuda a manter o ritmo de estudo e permite identificar dúvidas precocemente, antes dos momentos de avaliação.
+    \item \textbf{O trabalho de grupo:} É um componente essencial que fomenta a discussão sobre decisões de modelagem (como as formas normais) e simula o ambiente de equipa e colaboração típico de um contexto empresarial.
 \end{itemize}
 
-\section{Pontos a alterar}
-
+\subsection*{Pontos a Alterar}
 \begin{itemize}
-  \item \textbf{O acesso ao servidor da UBI.} Ter um único login por grupo, partilhado e com privilégios de dono da base, obriga a soluções como a impersonação para aplicar os privilégios mínimos. Um login por perfil, ou a permissão de criar utilizadores na base do grupo, aproximaria o trabalho do que se pede na secção 9.
-  \item \textbf{O calendário.} O trabalho concentra-se nas semanas antes do Natal e na passagem de ano, em simultâneo com outras unidades curriculares; uma entrega intermédia, por exemplo do modelo de dados, distribuiria melhor o esforço e daria retorno mais cedo.
-  \item \textbf{Exemplos de aplicações cliente.} Um pequeno exemplo de referência de uma aplicação Python ligada ao SQL Server, com consultas parametrizadas e tratamento de erros, ajudaria a uniformizar o ponto de partida dos grupos.
+    \item \textbf{Complexidade incremental:} A transição entre as consultas simples e as consultas complexas (agregações, \textit{sub-queries}) poderia ser mais gradual, com mais exemplos práticos intermédios para consolidar a lógica antes de avançar para exercícios mais difíceis.
+    \item \textbf{Feedback do projeto:} Seria muito benéfico estabelecer fases de entrega intermédias com \textit{feedback} do docente. Isto evitaria a propagação de erros estruturais que, no modelo atual, por vezes só são detetados na entrega final.
 \end{itemize}
 
-\section{Pontos a eliminar}
-
+\subsection*{Pontos a Eliminar}
 \begin{itemize}
-  \item \textbf{A exigência de dez registos nas tabelas técnicas.} Tabelas como a de erros de importação ou a da chave da sessão não têm, pela sua natureza, dez registos legítimos; seria mais claro limitar a regra às tabelas do domínio.
+    \item \textbf{Redundância teórica:} Dever-se-ia eliminar ou reduzir a repetição de conceitos introdutórios de informática que já são abordados noutras unidades curriculares anteriores. Esse tempo seria melhor aproveitado se fosse redirecionado para a implementação prática, administração do SGBD ou otimização de \textit{queries}.
 \end{itemize}
+
+\bigskip
+
+Em suma, esta unidade curricular forneceu as bases essenciais para compreender a importância da persistência e integridade dos dados, preparando-nos com ferramentas sólidas para os desafios futuros na engenharia de \textit{software}.
