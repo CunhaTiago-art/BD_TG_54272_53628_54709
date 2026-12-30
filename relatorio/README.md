@@ -40,7 +40,6 @@ Procurar **`A COMPLETAR`** em `capitulos/` e em `../entrega/cap11_declaracao_ia.
 - Agradecimentos: rever o texto.
 - Capítulo 8: cada elemento revê e reescreve a sua subsecção (a proposta resume o histórico do repositório).
 - Capítulo 10: o grupo revê o epílogo (proposta) e confirma que corresponde à sua opinião.
-- Capítulo 11: o que cada elemento reviu, alterou ou testou; se as palavras-passe já foram alteradas; e cada elemento confirma a frase "As restantes partes foram realizadas sem IA".
 
 O `make pdf` avisa se o PDF ainda tiver partes `A COMPLETAR`.
 
