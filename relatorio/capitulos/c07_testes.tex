@@ -72,7 +72,7 @@ O valor original foi reposto e a cadeia voltou a ser válida. O teste repetiu-se
 \section{Teste 5 --- Correção por um novo bloco}
 \label{sec:teste5}
 
-Com a conta \cod{op.gardunha}, foi corrigido o evento n.º 1 (produção) do lote \cod{MIR-FUN-2026-007}, que tinha uma cadeia válida de 27 blocos. Primeiro confirmou-se que um \cod{UPDATE} direto ao evento e um \cod{DELETE} direto ao bloco são recusados. A correção foi registada como um novo evento \cod{Correcao}, ligado ao evento original e com o motivo, e selada num novo bloco no fim da cadeia, cujo \cod{hash\_anterior} é o \cod{hash\_actual} do último bloco. O evento original ficou intacto e a validação, registada na auditoria, deu ``Valida'' com 28 eventos e 28 blocos.
+\begin{sloppypar}Com a conta \cod{op.gardunha}, foi corrigido o evento n.º 1 (produção) do lote \cod{MIR-FUN-2026-007}, que tinha uma cadeia válida de 27 blocos. Primeiro confirmou-se que um \cod{UPDATE} direto ao evento e um \cod{DELETE} direto ao bloco são recusados. A correção foi registada como um novo evento \cod{Correcao}, ligado ao evento original e com o motivo, e selada num novo bloco no fim da cadeia, cujo \cod{hash\_anterior} é o \cod{hash\_actual} do último bloco. O evento original ficou intacto e a validação, registada na auditoria, deu ``Valida'' com 28 eventos e 28 blocos.\end{sloppypar}
 
 \section{Teste 6 --- Venda de um lote recolhido}
 \label{sec:teste6}

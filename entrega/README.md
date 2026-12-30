@@ -15,7 +15,7 @@ Os números de aluno vão sempre **por ordem crescente**: `a53628-a54272-a54709`
 |---|---|---|
 | [`a53628-a54272-a54709-bd.sql`](a53628-a54272-a54709-bd.sql) | Script único que recria a estrutura e os dados (`sql/00_run_all.sql` com os scripts 01 a 09 incluídos) | **Pronto e testado** |
 | [`a53628-a54272-a54709-app.zip`](a53628-a54272-a54709-app.zip) | Código-fonte das 3 aplicações (incl. «Terminar Sessão» e Makefiles), `common/`, `loader/`, `tests/`, `sql/`, `csv/`, `README.md`, `requirements.txt` e `config.example.ini` (59 ficheiros) | **Pronto e testado** |
-| [`a53628-a54272-a54709-rel.pdf`](a53628-a54272-a54709-rel.pdf) | Relatório (LaTeX, estrutura da secção 19, 110 páginas) | **Pronto** (30/12), sem partes por completar |
+| [`a53628-a54272-a54709-rel.pdf`](a53628-a54272-a54709-rel.pdf) | Relatório (LaTeX, estrutura da secção 19, 80 páginas) | **Pronto** (30/12), sem partes por completar |
 | [`SHA256SUMS.txt`](SHA256SUMS.txt) | SHA-256 dos ficheiros acima, para confirmar que o que se submete é o que foi testado | Pronto |
 
 **Como foram testados** (SQL Server 2022, ODBC Driver 18):
