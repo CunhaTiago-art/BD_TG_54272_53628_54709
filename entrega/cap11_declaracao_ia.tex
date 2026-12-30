@@ -1,12 +1,10 @@
 % Capítulo 11 — Declaração de utilização de inteligência artificial
 % (enunciado, secções 19.11 e 20; plano de divisão, ponto 5)
 %
-% Estado em 30/12/2026: preenchido com o que se pode confirmar pelo repositório e pela conversa
-% do grupo. Cada elemento confirma ou corrige a sua parte antes da entrega:
-%   - [A CONFIRMAR]: versões exatas das ferramentas e o que cada elemento fez com elas;
-%   - "As restantes partes foram realizadas sem inteligência artificial": só pode ficar se for
-%     verdade para todos os elementos;
-%   - os nomes por baixo das assinaturas (ordem crescente do número de aluno).
+% Estado em 30/12/2026: ferramentas por elemento confirmadas pelo grupo (Tiago Cunha usou o
+% Google Gemini, o Google Antigravity e o ChatGPT; Ivan Bonifácio e Rodrigo Cerdeira usaram o
+% Claude). Por decisão do grupo, as versões das ferramentas não são indicadas.
+% Falta só o que cada elemento reviu, alterou ou testou pessoalmente (\acompletar abaixo).
 %
 % NOTA PARA O GRUPO (secção 20: "Não se devem introduzir nestas ferramentas dados pessoais nem
 % palavras-passe"): nas sessões com o Claude foram partilhadas a palavra-passe do servidor da
@@ -17,32 +15,31 @@
 % Modelo obrigatório: texto da secção 20 do enunciado, sem alterar a estrutura.
 
 \providecommand{\cod}[1]{\texttt{#1}}
+\providecommand{\acompletar}[1]{\textbf{[A COMPLETAR: #1]}}
 \chapter{Declaração de Utilização de Inteligência Artificial}
 \label{chap:declaracao-ia}
 
 Os autores declaram que utilizaram as seguintes ferramentas de inteligência
 artificial:
 \begin{itemize}
-  \item Google Gemini [versão: \textbf{A CONFIRMAR}];
-  \item Google Antigravity, ambiente de desenvolvimento com o Gemini
-        [versão: \textbf{A CONFIRMAR}];
-  \item ChatGPT (OpenAI) [versão: \textbf{A CONFIRMAR}];
-  \item Claude Code (Anthropic), aplicação de desenvolvimento com o modelo
-        Claude Opus~5.5,
+  \item Google Gemini e Google Antigravity (ambiente de desenvolvimento com o
+        Gemini), usados por Tiago Cunha;
+  \item ChatGPT (OpenAI), usado por Tiago Cunha;
+  \item Claude (Anthropic), através da aplicação Claude Code com o modelo
+        Claude Opus~5.5, usado por Ivan Bonifácio e por Rodrigo Cerdeira,
 \end{itemize}
 com as seguintes finalidades: explicação de conceitos, análise do enunciado,
 geração e revisão de instruções SQL, geração e depuração de código Python,
-geração de testes, verificação automática das regras de entrega e revisão de
-documentação, nas seguintes partes do trabalho:
+geração de testes, verificação automática das regras de entrega, redação e
+revisão de documentação e do relatório, nas seguintes partes do trabalho:
 \begin{itemize}
-  \item Google Gemini e Google Antigravity: scripts SQL de criação e povoamento da
-        base de dados (\cod{sql/}), utilitários de carregamento
-        (\cod{loader/}), camada comum (\cod{common/}) e Aplicação~A
-        (\cod{app\_a\_produtores/}), com os Testes~1 e~5
-        [\textbf{A CONFIRMAR} pelo Elemento~1];
-  \item Aplicação~B (\cod{app\_b\_lojas/}), com os Testes~2 e~6
-        [\textbf{ferramenta e finalidade A CONFIRMAR} pelo Elemento~2];
-  \item Claude Code (Claude Opus~5.5): Aplicação~C
+  \item Google Gemini, Google Antigravity e ChatGPT (Tiago Cunha): scripts SQL
+        de criação e povoamento da base de dados (\cod{sql/}), utilitários de
+        carregamento (\cod{loader/}), camada comum (\cod{common/}) e
+        Aplicação~A (\cod{app\_a\_produtores/}), com os Testes~1 e~5;
+  \item Claude (Rodrigo Cerdeira): Aplicação~B (\cod{app\_b\_lojas/}), com os
+        Testes~2 e~6;
+  \item Claude Code (Ivan Bonifácio): Aplicação~C
         (\cod{app\_c\_consumidor\_auditoria/}: \cod{dados.py},
         \cod{ledger.py}, \cod{logica.py}, \cod{ui.py} e
         \cod{\_\_main\_\_.py}) e os respetivos testes
@@ -50,17 +47,20 @@ documentação, nas seguintes partes do trabalho:
         \cod{tests/teste4\_fraude.py}, \cod{tests/unitarios\_app\_c.py} e
         \cod{tests/\_comum\_app\_c.py}), gerados na totalidade pela
         ferramenta;
-  \item Claude Code (Claude Opus~5.5): ferramentas de entrega
+  \item Claude Code (Ivan Bonifácio): ferramentas de entrega
         (\cod{entrega/}), integração no repositório do código da
         Aplicação~B, reorganização do repositório e documentação
         (\cod{README.md}, \cod{config.example.ini});
-  \item Claude Code (Claude Opus~5.5): alterações às três aplicações depois
+  \item Claude Code (Ivan Bonifácio): alterações às três aplicações depois
         de integradas --- opção ``Terminar Sessão'' (\cod{common/ui.py} e
         \cod{ui.py}/\cod{\_\_main\_\_.py} das Aplicações~A, B e~C),
         \cod{Makefile} das Aplicações~A e~B, correção da vista
         \cod{v\_estatisticas\_globais} (\cod{sql/05\_vistas.sql}),
         configuração de um único login SQL com \cod{EXECUTE AS USER} e
-        script de verificação só de leitura no servidor da UBI.
+        script de verificação só de leitura no servidor da UBI;
+  \item Claude Code (Ivan Bonifácio): relatório em LaTeX (\cod{relatorio/}) ---
+        texto dos capítulos 1 a 7, 9, 13 e 14, resumo, sugestão de agradecimentos, lista de abreviaturas,
+        figuras dos diagramas e da arquitetura, capturas de ecrã e apêndices.
 \end{itemize}
 Os resultados obtidos foram verificados e alterados da seguinte forma:
 \begin{itemize}
@@ -80,16 +80,15 @@ Os resultados obtidos foram verificados e alterados da seguinte forma:
   \item os problemas encontrados nessas verificações foram corrigidos (por
         exemplo, um erro no início do \cod{bd.sql} gerado, a falta da
         desagregação dos novos lotes por país e colunas cortadas na interface);
-  \item [\textbf{acrescentar o que cada elemento reviu, alterou ou testou
-        pessoalmente}].
+  \item \acompletar{o que cada elemento reviu, alterou ou testou pessoalmente}.
 \end{itemize}
-As restantes partes foram realizadas sem inteligência
-artificial [\textbf{confirmar}]. Os autores compreendem todo o trabalho
+As restantes partes, nomeadamente as subsecções individuais do capítulo~8 e o
+epílogo, foram realizadas sem inteligência artificial. Os autores compreendem todo o trabalho
 entregue e assumem a responsabilidade pelo seu conteúdo.
 
 \vspace{2cm}
 \noindent
 \begin{tabular}{@{}p{0.31\textwidth}p{0.31\textwidth}p{0.31\textwidth}@{}}
 \rule{0.29\textwidth}{0.4pt} & \rule{0.29\textwidth}{0.4pt} & \rule{0.29\textwidth}{0.4pt} \\
-Ivan Bonifácio, a53628 & {[Nome]}, a54272 & Rodrigo Cerdeira, a54709 \\
+Ivan Bonifácio, a53628 & Tiago Cunha, a54272 & Rodrigo Cerdeira, a54709 \\
 \end{tabular}

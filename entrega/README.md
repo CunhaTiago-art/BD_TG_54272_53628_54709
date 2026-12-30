@@ -72,14 +72,13 @@ O gerador corre primeiro a verificação das regras e aborta se alguma falhar. D
 **Do grupo:**
 
 1. **Relatório** (`rel.pdf`), com o capítulo 11 completo e assinado pelos três.
-2. **Nome de a54272** (App A), para o capítulo 11 e para a folha de confirmação (secção 5).
-3. **Capítulo 11** ([`cap11_declaracao_ia.tex`](cap11_declaracao_ia.tex)): versões do Google Gemini, do Google Antigravity e do ChatGPT, o que cada elemento fez com elas e como declarar as palavras-passe que foram escritas no Claude Code (secção 20 do enunciado).
-4. **Servidor da UBI (`BD_PL1_01`):**
+2. **Capítulo 11** ([`cap11_declaracao_ia.tex`](cap11_declaracao_ia.tex)): ferramentas por elemento já indicadas; falta o que cada elemento reviu, alterou ou testou e decidir como declarar as palavras-passe que foram escritas no Claude Code (secção 20 do enunciado).
+3. **Servidor da UBI (`BD_PL1_01`):**
    - Verificado em 30/12 só em leitura, com `~/bookledger-ubi/testar_ubi.sh --com-login`: as 4 roles (`app_operador`, `app_gestor_loja`, `app_consumidor`, `app_admin`) sem `db_owner`, as 4 contas de demonstração, as 14 cadeias oficiais válidas (servidor e Python de acordo) e os privilégios mínimos.
    - **Lote `252`** (criado com `op.gardunha`, sem eventos): apagado da `BD_PL1_01` em 30/12 com `~/bookledger-ubi/apagar_lote_252.sql`; a base voltou a 14 lotes, todos válidos.
    - **Vista corrigida aplicada** em 30/12: `dbo.v_estatisticas_globais` na `BD_PL1_01` já é a versão de `sql/05_vistas.sql` (14 lotes, 14 válidas, 0 comprometidas).
-5. **Folha de confirmação** (secção 5) assinada pelos três.
-6. **No dia 2 ou 3 de janeiro:** voltar a gerar os ficheiros com o relatório e cumprir a lista da secção 4.
+4. **Folha de confirmação** (secção 5) assinada pelos três.
+5. **No dia 2 ou 3 de janeiro:** voltar a gerar os ficheiros com o relatório e cumprir a lista da secção 4.
 
 **Feito desde 30/12:** opção "Terminar Sessão" nas 3 aplicações (PR #6), Makefiles das Aplicações A e B, correção da vista `v_estatisticas_globais` e caminhos para `Diagramas/` (PR #7). O `bd.sql`, o `app.zip` e o `SHA256SUMS.txt` foram gerados de novo e testados (bd.sql num SQL Server vazio; 6 testes obrigatórios e 17 unitários OK).
 
@@ -124,5 +123,5 @@ Cada elemento confirma que domina e sabe explicar, sem apoio de ferramentas exte
 | Nome do elemento | N.º de aluno | Aplicação atribuída | Acordo / rubrica |
 |---|---|---|---|
 | Ivan Bonifácio | a53628 | App C — Consumidor e Auditoria | |
-| | a54272 | App A — Produtores | |
+| Tiago Cunha | a54272 | App A — Produtores | |
 | Rodrigo Cerdeira | a54709 | App B — Lojas | |

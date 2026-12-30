@@ -37,12 +37,11 @@ O `make figuras` volta a gerar as figuras e os apêndices (só é preciso se os 
 
 Procurar **`A COMPLETAR`** em `capitulos/` e em `../entrega/cap11_declaracao_ia.tex`: são as partes que só o grupo pode escrever.
 
-- Nome de a54272 (capa e capítulo 11).
 - Agradecimentos (há uma sugestão para rever).
 - Capítulo 8: confirmar a tabela de tarefas e escrever a subsecção de cada elemento.
 - Capítulo 9: outras conclusões do grupo, se as houver.
 - Capítulo 10: o epílogo, todo.
-- Capítulo 11: versões das ferramentas e o que cada elemento fez com elas.
+- Capítulo 11: o que cada elemento reviu, alterou ou testou pessoalmente.
 
 O `make pdf` avisa se o PDF ainda tiver partes `A COMPLETAR`.
 
