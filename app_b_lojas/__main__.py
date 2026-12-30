@@ -19,6 +19,15 @@ from common.ui import DialogoLogin, aplicar_estilo_ttk
 
 
 def main() -> int:
+    # "Terminar Sessão" fecha a janela principal e volta a pedir o login
+    while True:
+        codigo, terminou_sessao = _executar_sessao()
+        if not terminou_sessao:
+            return codigo
+
+
+def _executar_sessao() -> tuple[int, bool]:
+    """Corre um login e a janela principal; devolve (código de saída, terminou a sessão)."""
     raiz = tk.Tk()
     raiz.withdraw()
     aplicar_estilo_ttk(raiz)
@@ -29,7 +38,7 @@ def main() -> int:
     except ErroBaseDados as exc:
         messagebox.showerror("Erro de Ligação — Aplicação B", str(exc), parent=raiz)
         raiz.destroy()
-        return 1
+        return 1, False
 
     try:
         # 2) Autenticação do gestor: só o perfil GestorLoja pode entrar
@@ -43,14 +52,14 @@ def main() -> int:
         raiz.wait_window(dialogo)
         if dialogo.resultado is None:
             raiz.destroy()
-            return 0
+            return 0, False
 
         # 3) Interface -> lógica -> dados
         logica = LogicaAppB(DadosAppB(bd), dialogo.resultado)
-        AplicacaoB(raiz, logica)
+        app = AplicacaoB(raiz, logica)
         raiz.deiconify()
         raiz.mainloop()
-        return 0
+        return 0, app.terminou_sessao
     finally:
         terminar_sessao(bd)
         bd.fechar()

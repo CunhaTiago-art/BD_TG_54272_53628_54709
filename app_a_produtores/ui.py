@@ -19,6 +19,7 @@ from common.ui import (
     COR_PRIMARIA,
     aplicar_estilo_ttk,
     centrar_janela,
+    confirmar_terminar_sessao,
     criar_treeview_com_scroll,
     formatar_valor,
     preencher_treeview,
@@ -51,6 +52,8 @@ class AplicacaoA:
         self.raiz = raiz
         self.logica = logica
         self._ao_fechar = ao_fechar
+        # Fica True quando o utilizador termina a sessão (o arranque volta ao login)
+        self.terminou_sessao = False
 
         self._produtos_mapa: dict[str, dict[str, Any]] = {}
         self._lotes_mapa: dict[str, dict[str, Any]] = {}
@@ -81,6 +84,9 @@ class AplicacaoA:
         cab = tk.Frame(self.raiz, bg=COR_PRIMARIA, padx=16, pady=10)
         cab.pack(fill="x")
 
+        # Os botões à direita são empacotados primeiro para nunca ficarem cortados
+        dir_box = tk.Frame(cab, bg=COR_PRIMARIA)
+        dir_box.pack(side="right")
         esq = tk.Frame(cab, bg=COR_PRIMARIA)
         esq.pack(side="left", fill="x", expand=True)
 
@@ -93,20 +99,18 @@ class AplicacaoA:
         ).pack(anchor="w")
 
         info_emp = (
-            f"Operador: {sessao.nome} ({sessao.username})  |  "
+            f"Operador: {sessao.nome} ({sessao.username})\n"
             f"Empresa: {sessao.nome_empresa or '—'} "
             f"[{sessao.tipo_empresa or '—'} · GLN {sessao.gln_empresa or '—'}]"
         )
         tk.Label(
             esq,
             text=info_emp,
+            justify="left",
             bg=COR_PRIMARIA,
             fg="#D6EAF8",
             font=("Segoe UI", 9),
         ).pack(anchor="w", pady=(2, 0))
-
-        dir_box = tk.Frame(cab, bg=COR_PRIMARIA)
-        dir_box.pack(side="right")
 
         tk.Label(
             dir_box,
@@ -119,6 +123,9 @@ class AplicacaoA:
         ).pack(side="left", padx=(0, 10))
 
         ttk.Button(dir_box, text="Atualizar Tudo", command=self._atualizar_tudo).pack(side="left")
+        ttk.Button(dir_box, text="Terminar Sessão", command=self._terminar_sessao).pack(
+            side="left", padx=(8, 0)
+        )
 
     def _construir_abas(self) -> None:
         self.notebook = ttk.Notebook(self.raiz)
@@ -1536,6 +1543,18 @@ class AplicacaoA:
         qtd = self.logica.marcar_notificacao_lida(None)
         self._recarregar_alertas_e_notificacoes()
         self._definir_status(f"{qtd} notificação(ões) marcada(s) como lida(s).")
+
+    def _terminar_sessao(self) -> None:
+        """Fecha a janela como ao sair, mas pede ao arranque para voltar ao login."""
+        if not confirmar_terminar_sessao(self.raiz):
+            return
+        self.terminou_sessao = True
+        self._encerrar()
+        try:
+            if self.raiz.winfo_exists():
+                self.terminou_sessao = False  # o fecho foi cancelado: a sessão continua
+        except tk.TclError:
+            pass
 
     def _encerrar(self) -> None:
         try:

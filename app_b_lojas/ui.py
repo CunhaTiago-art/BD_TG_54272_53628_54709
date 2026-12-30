@@ -17,6 +17,7 @@ from common.ui import (
     COR_PRIMARIA,
     COR_TEXTO_SUAVE,
     centrar_janela,
+    confirmar_terminar_sessao,
     criar_treeview_com_scroll,
     formatar_valor,
     preencher_treeview,
@@ -50,6 +51,8 @@ class AplicacaoB:
         # Rótulo mostrado na combobox -> dados do lote
         self._lotes_rececao: dict[str, dict[str, Any]] = {}
         self._lotes_venda: dict[str, dict[str, Any]] = {}
+        # Fica True quando o utilizador termina a sessão (o arranque volta ao login)
+        self.terminou_sessao = False
 
         raiz.title("BookLedger — Aplicação B (Lojas)")
         raiz.configure(background=COR_FUNDO)
@@ -86,7 +89,8 @@ class AplicacaoB:
         sessao = self.logica.sessao
         cab = tk.Frame(self.raiz, bg=COR_PRIMARIA, padx=16, pady=10)
         cab.pack(fill="x")
-        ttk.Button(cab, text="Atualizar Tudo", command=self._atualizar_tudo).pack(side="right")
+        ttk.Button(cab, text="Terminar Sessão", command=self._terminar_sessao).pack(side="right")
+        ttk.Button(cab, text="Atualizar Tudo", command=self._atualizar_tudo).pack(side="right", padx=(0, 8))
         tk.Label(
             cab, textvariable=self._var_nao_lidas, bg="#154360", fg="#FDEBD0",
             font=("Segoe UI", 9, "bold"), padx=10, pady=4,
@@ -98,6 +102,13 @@ class AplicacaoB:
             f"Loja: {sessao.codigo_loja} — {sessao.nome_empresa}",
             style="Subtitulo.TLabel",
         ).pack(anchor="w")
+
+    def _terminar_sessao(self) -> None:
+        """Fecha a janela como ao sair, mas pede ao arranque para voltar ao login."""
+        if not confirmar_terminar_sessao(self.raiz):
+            return
+        self.terminou_sessao = True
+        self.raiz.destroy()
 
     def _estado(self, texto: str) -> None:
         self._var_estado.set(f"{datetime.now():%H:%M:%S} — {texto}")

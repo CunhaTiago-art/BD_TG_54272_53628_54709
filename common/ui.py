@@ -195,6 +195,15 @@ def preencher_treeview(
         tree.insert("", "end", values=valores, tags=tag_tuple)
 
 
+def confirmar_terminar_sessao(janela: tk.Misc) -> bool:
+    """Pergunta se o utilizador quer terminar a sessão e voltar ao ecrã de login."""
+    return messagebox.askyesno(
+        "Terminar Sessão",
+        "Terminar a sessão e voltar ao ecrã de login?",
+        parent=janela,
+    )
+
+
 class DialogoLogin(tk.Toplevel):
     """Janela modal de autenticação (textos por omissão: Aplicação A)."""
 

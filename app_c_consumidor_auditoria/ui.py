@@ -28,6 +28,7 @@ from common.ui import (
     COR_PRIMARIA,
     COR_TEXTO_SUAVE,
     centrar_janela,
+    confirmar_terminar_sessao,
     criar_treeview_com_scroll,
     formatar_valor,
     preencher_treeview,
@@ -413,6 +414,8 @@ class AplicacaoC:
         self.raiz = raiz
         self.logica = logica
         self._var_estado = tk.StringVar(value="Pronto.")
+        # Fica True quando o utilizador termina a sessão (o arranque volta ao login)
+        self.terminou_sessao = False
 
         perfil = "Administrador" if logica.administrador else "Consumidor"
         raiz.title(f"BookLedger — Aplicação C (Consumidor e Auditoria) · {perfil}")
@@ -454,14 +457,32 @@ class AplicacaoC:
         sessao = self.logica.sessao
         cab = tk.Frame(self.raiz, bg=COR_PRIMARIA, padx=16, pady=10)
         cab.pack(fill="x")
+        ttk.Button(cab, text="Terminar Sessão", command=self._terminar_sessao).pack(side="right")
         if self.logica.administrador:
-            ttk.Button(cab, text="Atualizar Tudo", command=self._atualizar_tudo).pack(side="right")
+            ttk.Button(cab, text="Atualizar Tudo", command=self._atualizar_tudo).pack(
+                side="right", padx=(0, 8)
+            )
         ttk.Label(
             cab, text="BookLedger — Aplicação C · Consumidor e Auditoria", style="Titulo.TLabel"
         ).pack(anchor="w")
         ttk.Label(
             cab, text=f"{perfil}: {sessao.nome} ({sessao.username})", style="Subtitulo.TLabel"
         ).pack(anchor="w")
+
+    def _terminar_sessao(self) -> None:
+        """Fecha a janela como ao sair, mas pede ao arranque para voltar ao login."""
+        if not confirmar_terminar_sessao(self.raiz):
+            return
+        self.terminou_sessao = True
+        if self.logica.administrador:
+            self._fechar()  # propõe repor uma fraude pendente antes de sair
+        else:
+            self.raiz.destroy()
+        try:
+            if self.raiz.winfo_exists():
+                self.terminou_sessao = False  # o fecho foi cancelado: a sessão continua
+        except tk.TclError:
+            pass
 
     def estado(self, texto: str) -> None:
         self._var_estado.set(f"{datetime.now():%H:%M:%S} — {texto}")
