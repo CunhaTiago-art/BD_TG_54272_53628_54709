@@ -62,7 +62,7 @@ O gerador corre primeiro a verificação das regras e aborta se alguma falhar. D
 | 10 | 3 aplicações e o percurso completo de um lote | `app_*` | Feito: percurso de ponta a ponta (App A → B → C) |
 | 12 | Estatísticas globais e gráfico matplotlib | App C | Feito: valores iguais a contagens diretas na BD |
 | 13 | 6 testes obrigatórios | `tests/` | Feito: todos passam numa BD criada pelo `bd.sql` |
-| 14.1–14.2 | DER e modelo relacional em ERDPlus | `docs/diagramas/` | Feito; as imagens da evolução do DER vão no relatório |
+| 14.1–14.2 | DER e modelo relacional em ERDPlus | `Diagramas/` | Feito; as imagens da evolução do DER vão no relatório |
 | 17 | 3 ficheiros | esta pasta | **Falta o `rel.pdf`** |
 | 19 | Relatório (capítulos 1 a 14) | — | **Em falta** |
 | 20 | Declaração de IA assinada pelos três | [`cap11_declaracao_ia.tex`](cap11_declaracao_ia.tex) | **Rascunho**: faltam dados de cada elemento |
@@ -85,7 +85,7 @@ python entrega/verificar_regras.py
 
 | Regra | Origem | Verificação | Resultado (30/12) |
 |---|---|---|---|
-| R1 — nomes exatos das 17 tabelas | Plano, ponto 5; `docs/diagramas/esquema_relacional.md` | `CREATE TABLE` em `sql/01_criar_bd_e_tabelas.sql` comparados com o esquema relacional final | OK |
+| R1 — nomes exatos das 17 tabelas | Plano, ponto 5; `Diagramas/esquema_relacional.md` | `CREATE TABLE` em `sql/01_criar_bd_e_tabelas.sql` comparados com o esquema relacional final | OK |
 | R2 — só consultas parametrizadas em `pyodbc` | Plano, ponto 5; RNF03 | AST: SQL construído com f-string, `+`, `%` ou `.format` é recusado. Única exceção justificada: `EXECUTE AS USER`, validado por lista branca, em `common/db.py` | OK |
 | R3 — nenhuma palavra-passe em claro | Plano, ponto 5; enunciado, secção 20 | `config.ini`, `.env` e `CREDENCIAIS_LOCAIS.md` não estão no Git; não há valores literais de `password`/`PWD` | OK |
 | R4 — separação UI / lógica / dados | RNF07 | Nenhum `app_*/ui.py` importa `dados` nem `pyodbc` | OK |

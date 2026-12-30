@@ -1,6 +1,6 @@
 """Desenha (Graphviz) os diagramas do relatório a partir dos ficheiros .erdplus do grupo.
 
-Lê docs/diagramas/*.erdplus e escreve em relatorio/figuras/:
+Lê Diagramas/*.erdplus e escreve em relatorio/figuras/:
   - der_v1.pdf, der_v2.pdf, der_v3.pdf  (DER conceptual: entidades, relacionamentos e cardinalidades)
   - esquema_relacional.pdf               (17 tabelas, colunas, PK, FK e chaves únicas)
 
@@ -16,7 +16,7 @@ import subprocess
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-ORIGEM = RAIZ / "docs" / "diagramas"
+ORIGEM = RAIZ / "Diagramas"
 DESTINO = RAIZ / "relatorio" / "figuras"
 
 CARD = {("Mandatory", "One"): "1", ("Optional", "One"): "0..1",

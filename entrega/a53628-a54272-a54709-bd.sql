@@ -5483,7 +5483,10 @@ SELECT
     ) AS lotes_expirados,
     (SELECT COUNT(*) FROM dbo.v_lotes_em_transporte WHERE mais_de_48h = 1)       AS lotes_em_transporte_48h,
     (SELECT COUNT(*) FROM dbo.v_estado_cadeias WHERE estado_cadeia = 'Valida')   AS cadeias_validas,
-    (SELECT COUNT(*) FROM dbo.v_estado_cadeias WHERE estado_cadeia <> 'Valida')  AS cadeias_comprometidas;
+    -- Mesmo critério dos alertas de sp_validar_lote: um lote acabado de criar, ainda sem
+    -- eventos (SemBlocos), não tem cadeia e por isso não conta como comprometido
+    (SELECT COUNT(*) FROM dbo.v_estado_cadeias
+      WHERE estado_cadeia IN ('CadeiaComprometida', 'EncadeamentoQuebrado', 'EventoNaoSelado')) AS cadeias_comprometidas;
 GO
 
 -- Estatísticas por loja (+ versão isolada para GestorLoja — App B, RF11)

@@ -6,7 +6,6 @@ O sistema acompanha cada lote de produto alimentar desde a captura ou produção
 
 - **Enunciado:** [`docs/enunciado.pdf`](docs/enunciado.pdf) (versão 2, 21/11/2026).
 - **Plano de divisão de trabalho:** [`docs/Plano de Divisão de Trabalho - BookLedger.pdf`](<docs/Plano de Divisão de Trabalho - BookLedger.pdf>).
-- **Contrato técnico** (tabelas, funções, *stored procedures*, vistas e *roles*): [`docs/CONTEXTO_NOVO.md`](docs/CONTEXTO_NOVO.md).
 
 ---
 
@@ -27,7 +26,7 @@ O sistema acompanha cada lote de produto alimentar desde a captura ou produção
 
 ## Estado do projeto
 
-- [x] **Modelação:** DER conceptual em 3 versões e esquema relacional final em 3FN, com 17 tabelas, 31 chaves estrangeiras (3 compostas) e 9 chaves únicas compostas (`docs/diagramas/`).
+- [x] **Modelação:** DER conceptual em 3 versões e esquema relacional final em 3FN, com 17 tabelas, 31 chaves estrangeiras (3 compostas) e 9 chaves únicas compostas (`Diagramas/`).
 - [x] **Dados:** os 8 CSV oficiais do Moodle (`csv/`), carregados sem alterações.
 - [x] **Base de dados:** scripts `00` a `10` (`sql/`). Criam e povoam a base de raiz sem erros, com as 14 cadeias válidas. Testados em SQL Server 2022 e 2025 Express.
 - [x] **Aplicação A — Produtores e Intermediários** e **Testes 1 e 5** (Elemento 1).
@@ -109,13 +108,13 @@ A raiz tem apenas o código e a configuração. A documentação está em `docs/
 │   ├── cap11_declaracao_ia.tex        #   Rascunho do capítulo 11 (declaração de IA)
 │   └── README.md                      #   Lista de verificação final e folha de confirmação
 │
+├── Diagramas/                         # DER v1 → v3, esquema relacional final (.erdplus) e gerar_erdplus.py
+├── relatorio/                         # Relatório: figuras e scripts que as geram
+│
 └── docs/                              # Documentação
     ├── enunciado.pdf
     ├── Plano de Divisão de Trabalho - BookLedger.pdf
-    ├── CONTEXTO_NOVO.md               #   Contrato técnico completo e atualizado
-    ├── diagramas/                     #   DER v1 → v3, esquema relacional final (.erdplus) e gerar_erdplus.py
-    ├── referencias/                   #   Exemplos de relatórios (de outros trabalhos)
-    └── historico/                     #   CONTEXTO.md, PROGRESSO.md e App-B-so-alteracoes.zip (já aplicado)
+    └── referencias/                   #   Exemplos de relatórios (de outros trabalhos)
 ```
 
 Cada elemento pode ter também uma pasta **`Moodle/`** local com o material dado pelo professor (enunciado, CSV, exemplo de aplicação e capturas de acesso ao servidor). Essa pasta é **ignorada pelo Git**, porque inclui credenciais e um executável. A aplicação usa sempre os CSV de `csv/`, que são iguais aos do Moodle.
@@ -226,7 +225,7 @@ python loader/gerar_sql_csv.py
 **Notas sobre a Aplicação C:**
 
 - **Login:** a mesma janela serve os dois perfis, e cada conta entra com a ligação da sua role (`rl_consumidor` ou `rl_admin`).
-- **Makefile (Linux):** na pasta `app_c_consumidor_auditoria/`, executa `make setup` para preparar o ambiente, `make config` para criar `config.ini` (sem o sobrescrever), `make check-db` para testar a ligação e `make run` para iniciar. `make help` lista os restantes comandos. O Microsoft ODBC Driver 18 e o SQL Server têm de estar instalados/configurados à parte.
+- **Makefile (Linux):** em cada pasta de aplicação (`app_a_produtores/`, `app_b_lojas/` e `app_c_consumidor_auditoria/`), executa `make setup` para preparar o ambiente, `make config` para criar `config.ini` (sem o sobrescrever), `make check-db` para testar a ligação e `make run` para iniciar. `make help` lista os restantes comandos. O `make test` corre os testes da aplicação: Testes 1 e 5 na A, 2 e 6 na B (escrevem na base do `config.ini`, por isso só numa base local) e os unitários na C. O Microsoft ODBC Driver 18 e o SQL Server têm de estar instalados/configurados à parte.
 - **Verificação da cadeia:** é feita no SQL Server (`sp_validar_lote`, que fica na auditoria) e repetida em Python (`ledger.py`), que recalcula o SHA-256 sem usar o hash do servidor.
 - **Demonstração de fraude:** nem o perfil Administrador pode alterar eventos (`DENY` e trigger `trg_evento_imutavel`). O ecrã usa a ligação `[fraude]` para desativar o trigger, alterar um evento e reativá-lo, tudo numa só transação, e mostra a deteção.
   - Antes de alterar, mostra o servidor, a base e o login, e grava o valor original em `~/.bookledger/fraude_pendente.json`.
@@ -344,9 +343,7 @@ O trabalho comum, a cargo de todo o grupo, inclui a base de dados, o carregament
 
 ## Documentação
 
-- [`docs/CONTEXTO_NOVO.md`](docs/CONTEXTO_NOVO.md): contrato técnico completo (tabelas, funções, *stored procedures*, vistas e roles).
-- [`docs/diagramas/der.md`](docs/diagramas/der.md): evolução do DER conceptual (v1 → v3) e decisões de modelação.
-- [`docs/diagramas/esquema_relacional.md`](docs/diagramas/esquema_relacional.md): esquema relacional em 3FN, chaves únicas compostas e desnormalizações justificadas.
-- `docs/diagramas/*.erdplus`: abrem no ERDPlus. Regeneram-se com `python docs/diagramas/gerar_erdplus.py`.
-- [`docs/historico/`](docs/historico/): especificação e auditoria iniciais (`CONTEXTO.md`) e registo de marcos (`PROGRESSO.md`). Usam caminhos antigos: `TG/` era a raiz deste repositório e `Diagramas/` passou a `docs/diagramas/`.
+- [`Diagramas/der.md`](Diagramas/der.md): evolução do DER conceptual (v1 → v3) e decisões de modelação.
+- [`Diagramas/esquema_relacional.md`](Diagramas/esquema_relacional.md): esquema relacional em 3FN, chaves únicas compostas e desnormalizações justificadas.
+- `Diagramas/*.erdplus`: abrem no ERDPlus. Regeneram-se com `python Diagramas/gerar_erdplus.py`.
 - [`entrega/README.md`](entrega/README.md): regras e lista de verificação da entrega.
