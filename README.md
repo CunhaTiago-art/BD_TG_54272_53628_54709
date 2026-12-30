@@ -226,6 +226,7 @@ python loader/gerar_sql_csv.py
 **Notas sobre a Aplicação C:**
 
 - **Login:** a mesma janela serve os dois perfis, e cada conta entra com a ligação da sua role (`rl_consumidor` ou `rl_admin`).
+- **Makefile (Linux):** na pasta `app_c_consumidor_auditoria/`, executa `make setup` para preparar o ambiente, `make config` para criar `config.ini` (sem o sobrescrever), `make check-db` para testar a ligação e `make run` para iniciar. `make help` lista os restantes comandos. O Microsoft ODBC Driver 18 e o SQL Server têm de estar instalados/configurados à parte.
 - **Verificação da cadeia:** é feita no SQL Server (`sp_validar_lote`, que fica na auditoria) e repetida em Python (`ledger.py`), que recalcula o SHA-256 sem usar o hash do servidor.
 - **Demonstração de fraude:** nem o perfil Administrador pode alterar eventos (`DENY` e trigger `trg_evento_imutavel`). O ecrã usa a ligação `[fraude]` para desativar o trigger, alterar um evento e reativá-lo, tudo numa só transação, e mostra a deteção.
   - Antes de alterar, mostra o servidor, a base e o login, e grava o valor original em `~/.bookledger/fraude_pendente.json`.
