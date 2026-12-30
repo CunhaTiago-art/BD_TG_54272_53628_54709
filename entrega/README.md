@@ -14,7 +14,7 @@ Os números de aluno vão sempre **por ordem crescente**: `a53628-a54272-a54709`
 | Ficheiro | Conteúdo | Estado (30/12/2026) |
 |---|---|---|
 | [`a53628-a54272-a54709-bd.sql`](a53628-a54272-a54709-bd.sql) | Script único que recria a estrutura e os dados (`sql/00_run_all.sql` com os scripts 01 a 09 incluídos) | **Pronto e testado** |
-| [`a53628-a54272-a54709-app.zip`](a53628-a54272-a54709-app.zip) | Código-fonte das 3 aplicações, `common/`, `loader/`, `tests/`, `sql/`, `csv/`, `README.md`, `requirements.txt` e `config.example.ini` (56 ficheiros) | **Pronto e testado** |
+| [`a53628-a54272-a54709-app.zip`](a53628-a54272-a54709-app.zip) | Código-fonte das 3 aplicações (incl. «Terminar Sessão» e Makefiles), `common/`, `loader/`, `tests/`, `sql/`, `csv/`, `README.md`, `requirements.txt` e `config.example.ini` (59 ficheiros) | **Pronto e testado** |
 | `a53628-a54272-a54709-rel.pdf` | Relatório (LaTeX, estrutura da secção 19) | **Em falta**: o relatório ainda não existe |
 | [`SHA256SUMS.txt`](SHA256SUMS.txt) | SHA-256 dos ficheiros acima, para confirmar que o que se submete é o que foi testado | Pronto |
 
@@ -62,7 +62,7 @@ O gerador corre primeiro a verificação das regras e aborta se alguma falhar. D
 | 10 | 3 aplicações e o percurso completo de um lote | `app_*` | Feito: percurso de ponta a ponta (App A → B → C) |
 | 12 | Estatísticas globais e gráfico matplotlib | App C | Feito: valores iguais a contagens diretas na BD |
 | 13 | 6 testes obrigatórios | `tests/` | Feito: todos passam numa BD criada pelo `bd.sql` |
-| 14.1–14.2 | DER e modelo relacional em ERDPlus | `Diagramas/` | Feito; as imagens da evolução do DER vão no relatório |
+| 14.1–14.2 | DER e modelo relacional em ERDPlus | `Diagramas/` | Feito; as imagens da evolução do DER estão em `relatorio/figuras/` |
 | 17 | 3 ficheiros | esta pasta | **Falta o `rel.pdf`** |
 | 19 | Relatório (capítulos 1 a 14) | — | **Em falta** |
 | 20 | Declaração de IA assinada pelos três | [`cap11_declaracao_ia.tex`](cap11_declaracao_ia.tex) | **Rascunho**: faltam dados de cada elemento |
@@ -76,8 +76,8 @@ O gerador corre primeiro a verificação das regras e aborta se alguma falhar. D
 3. **Capítulo 11** ([`cap11_declaracao_ia.tex`](cap11_declaracao_ia.tex)): versões do Google Gemini, do Google Antigravity e do ChatGPT, o que cada elemento fez com elas e como declarar as palavras-passe que foram escritas no Claude Code (secção 20 do enunciado).
 4. **Servidor da UBI (`BD_PL1_01`):**
    - Verificado em 30/12 só em leitura, com `~/bookledger-ubi/testar_ubi.sh --com-login`: as 4 roles (`app_operador`, `app_gestor_loja`, `app_consumidor`, `app_admin`) sem `db_owner`, as 4 contas de demonstração, as 14 cadeias oficiais válidas (servidor e Python de acordo) e os privilégios mínimos.
-   - **Falta aplicar a vista corrigida:** correr na `BD_PL1_01` o `CREATE OR ALTER VIEW dbo.v_estatisticas_globais` de `sql/05_vistas.sql`. Sem isso, a App C conta o lote `252` (sem eventos) como "cadeia comprometida". É uma escrita na base partilhada: combinar antes com o grupo.
-   - **Lote `252`:** foi criado com `op.gardunha` e não tem eventos. Decidir se lhe é registado um primeiro evento na App A ou se fica e é explicado na defesa.
+   - **Lote `252`** (criado com `op.gardunha`, sem eventos): apagado da `BD_PL1_01` em 30/12 com `~/bookledger-ubi/apagar_lote_252.sql`; a base voltou a 14 lotes, todos válidos.
+   - **Falta aplicar a vista corrigida:** correr na `BD_PL1_01` o `CREATE OR ALTER VIEW dbo.v_estatisticas_globais` de `sql/05_vistas.sql` (há uma cópia pronta em `~/bookledger-ubi/aplicar_vista_estatisticas.sql`). Sem ela, um lote novo ainda sem eventos volta a aparecer como "cadeia comprometida".
 5. **Folha de confirmação** (secção 5) assinada pelos três.
 6. **No dia 2 ou 3 de janeiro:** voltar a gerar os ficheiros com o relatório e cumprir a lista da secção 4.
 
@@ -106,7 +106,7 @@ Não é possível verificar automaticamente a regra *"não introduzir dados pess
 
 Os pontos 1, 2, 3 e 6 foram verificados em 30/12 na branch `reorganizacao`. Têm de ser repetidos com a versão final.
 
-- [ ] As três aplicações (A, B e C) estão na `main` e aparecem no `app.zip`. O gerador avisa se faltar alguma.
+- [x] As três aplicações (A, B e C) estão na `main` e aparecem no `app.zip` (com PR #6 «Terminar Sessão» incluído). O gerador avisa se faltar alguma.
 - [ ] `bd.sql` corre sem erros numa instância vazia e `sp_validar_todos` devolve 14/14 cadeias válidas.
 - [ ] Os 6 testes obrigatórios passam sobre a BD recriada a partir do `bd.sql`.
 - [ ] O relatório tem os capítulos 1 a 14 da secção 19, a capa com os elementos por ordem crescente do número de aluno e o cap. 11 ([cap11_declaracao_ia.tex](cap11_declaracao_ia.tex)) preenchido e assinado pelos três.
