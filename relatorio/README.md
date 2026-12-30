@@ -35,15 +35,12 @@ O `make figuras` volta a gerar as figuras e os apêndices (só é preciso se os 
 
 ## Antes da entrega
 
-Procurar **`A COMPLETAR`** em `capitulos/` e em `../entrega/cap11_declaracao_ia.tex`: são as partes que só o grupo pode escrever.
+Procurar **`A COMPLETAR`** em `capitulos/` e em `../entrega/cap11_declaracao_ia.tex`. Todo o texto já está escrito; as marcas que restam são revisões que só cada elemento pode fazer:
 
-- Nome de a54272 (capa e capítulo 11).
-- Agradecimentos (há uma sugestão para rever).
-- Capítulo 8: confirmar a tabela de tarefas e escrever a subsecção de cada elemento.
-- Capítulo 9: outras conclusões do grupo, se as houver.
-- Capítulo 10: o epílogo, todo.
-- Capítulo 11: versões das ferramentas e o que cada elemento fez com elas.
-- Capítulo 7: confirmar que a vista corrigida foi aplicada na `BD_PL1_01`.
+- Agradecimentos: rever o texto.
+- Capítulo 8: cada elemento revê e reescreve a sua subsecção (a proposta resume o histórico do repositório).
+- Capítulo 10: o grupo revê o epílogo (proposta) e confirma que corresponde à sua opinião.
+- Capítulo 11: o que cada elemento reviu, alterou ou testou; se as palavras-passe já foram alteradas; e cada elemento confirma a frase "As restantes partes foram realizadas sem IA".
 
 O `make pdf` avisa se o PDF ainda tiver partes `A COMPLETAR`.
 

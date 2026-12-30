@@ -6,48 +6,69 @@ O trabalho seguiu o plano de divisão acordado pelo grupo (16 de dezembro de 202
 \section{Lista de tarefas}
 \label{sec:lista-tarefas}
 
-\acompletar{o grupo confirma ou corrige quem fez cada tarefa; a tabela segue o plano de divisão}
+A Tabela~\ref{tab:tarefas} resume as tarefas e quem as realizou. As tarefas conjuntas foram discutidas e decididas pelos três elementos; a coluna da direita indica também quem as integrou no repositório, de acordo com o histórico do Git.
 
 \begin{table}[htbp]
 \centering
 \caption{Tarefas e responsáveis.}
 \label{tab:tarefas}
 \footnotesize
-\begin{tabular}{|p{0.55\textwidth}|p{0.33\textwidth}|}
+\begin{tabular}{|p{0.5\textwidth}|p{0.38\textwidth}|}
 \hline
 \textbf{Tarefa} & \textbf{Responsável} \\ \hline
-Modelação: DER (três versões) e esquema relacional & Grupo \\ \hline
-Base de dados: tabelas, funções, procedimentos, triggers, vistas, índices e segurança (\cod{sql/}) & Grupo \\ \hline
-Carregamento dos CSV oficiais e povoamento complementar (\cod{loader/}, \cod{sql/08}, \cod{sql/09}) & Grupo \\ \hline
-Camada comum Python (\cod{common/}) & Grupo \\ \hline
-Aplicação~A --- Produtores e intermediários; Testes~1 e~5 & Elemento~1 --- a54272 \\ \hline
+Modelação: DER (três versões) e esquema relacional & Grupo (integração: Tiago Cunha) \\ \hline
+Base de dados: tabelas, funções, procedimentos, triggers, vistas, índices e segurança (\cod{sql/}) & Grupo (integração: Tiago Cunha) \\ \hline
+Carregamento dos CSV oficiais e povoamento complementar (\cod{loader/}, \cod{sql/08}, \cod{sql/09}) & Grupo (integração: Tiago Cunha) \\ \hline
+Camada comum Python (\cod{common/}) & Tiago Cunha \\ \hline
+Aplicação~A --- Produtores e intermediários; Testes~1 e~5 & Elemento~1 --- a54272, Tiago Cunha \\ \hline
+Suporte ao servidor da UBI (\cod{impersonate\_user}, \cod{sql/10\_utilizadores\_ubi.sql}) & Tiago Cunha \\ \hline
 Aplicação~B --- Lojas; Testes~2 e~6 & Elemento~2 --- a54709, Rodrigo Cerdeira \\ \hline
 Aplicação~C --- Consumidor e auditoria; Testes~3 e~4 & Elemento~3 --- a53628, Ivan Bonifácio \\ \hline
 Entrega: verificação das regras, geração dos ficheiros e confirmação (\cod{entrega/}) & Elemento~3 --- a53628, Ivan Bonifácio \\ \hline
-Relatório & Grupo \\ \hline
+Integração final, ``Terminar Sessão'', verificação na UBI & Ivan Bonifácio \\ \hline
+Relatório & Grupo (redação com o Claude Code, capítulo~\ref{chap:declaracao-ia}) \\ \hline
 \end{tabular}
 \end{table}
 
-\section{Elemento 1 --- a54272}
+\section{Elemento 1 --- a54272, Tiago Cunha}
 \label{sec:elemento1}
 
-\acompletar{nome; descrição precisa das tarefas realizadas por este elemento (Aplicação~A, Testes~1 e~5 e a sua parte nas tarefas conjuntas), com pseudocódigo se necessário}
+\acompletar{Tiago Cunha revê e reescreve esta subsecção pelas suas palavras; a lista resume o que consta do histórico do repositório}
+
+De acordo com o histórico do repositório, o Tiago Cunha desenvolveu a Aplicação~A e preparou a base comum do projeto:
+\begin{itemize}
+  \item a \textbf{base inicial do repositório}: a modelação final na pasta \cod{Diagramas/}, os CSV oficiais e os scripts SQL do BookLedger, de que partiram as três aplicações;
+  \item a \textbf{camada comum} (\cod{common/}): ligação \cod{pyodbc} com consultas parametrizadas, autenticação PBKDF2 com sessão assinada, validações do domínio e a janela de autenticação, incluindo o suporte a autenticação Windows com \cod{EXECUTE AS USER} e o \cod{REVERT} ao fechar a ligação;
+  \item a \textbf{Aplicação~A}: criação e consulta de lotes, registo de eventos com selagem, correções, associação de documentos com o hash do ficheiro, importação de CSV com pré-visualização e relatório de erros, e alertas da empresa;
+  \item os \textbf{Testes~1 e~5} e o utilitário \cod{loader/definir\_passwords\_seed.py}, que define a palavra-passe das contas de demonstração sem a guardar em claro;
+  \item o \textbf{suporte ao servidor da UBI}: a impersonação dos utilizadores de cada perfil e o hash calculado sempre em UTF-8, para coincidir com a colação do servidor.
+\end{itemize}
 
 \section{Elemento 2 --- a54709, Rodrigo Cerdeira}
 \label{sec:elemento2}
 
-\acompletar{descrição precisa das tarefas realizadas por este elemento (Aplicação~B, Testes~2 e~6 e a sua parte nas tarefas conjuntas), com pseudocódigo se necessário}
+\acompletar{Rodrigo Cerdeira revê e reescreve esta subsecção pelas suas palavras; a lista resume o que consta do histórico do repositório}
+
+De acordo com o histórico do repositório, o Rodrigo Cerdeira desenvolveu a Aplicação~B, para os gestores de loja:
+\begin{itemize}
+  \item \textbf{existências} de cada lote na loja, calculadas a partir das receções e das vendas;
+  \item \textbf{receção} de lotes, com aviso quando a temperatura está fora do intervalo do produto, e \textbf{venda}, com validação da quantidade disponível e recusa de lotes recolhidos;
+  \item \textbf{alertas e notificações} da loja, com filtros por prioridade, nível, estado e tipo, resolução com nota e ativação das notificações de prioridade alta;
+  \item \textbf{estatísticas da loja};
+  \item os \textbf{Testes~2 e~6}: a quebra da cadeia de frio no lote \cod{SAL-NOR-2026-014}, com o tratamento do alerta, e a recusa da venda do lote recolhido \cod{ALF-AND-2026-031} pelas três vias possíveis.
+\end{itemize}
 
 \section{Elemento 3 --- a53628, Ivan Bonifácio}
 \label{sec:elemento3}
 
-\acompletar{rever e escrever pelas próprias palavras; o texto abaixo só enumera o que está no repositório}
+\acompletar{Ivan Bonifácio revê e reescreve esta subsecção pelas suas palavras}
 
+De acordo com o histórico do repositório, o Ivan Bonifácio desenvolveu a Aplicação~C e tratou da entrega:
 \begin{itemize}
-  \item \textbf{Aplicação~C} (\cod{app\_c\_consumidor\_auditoria/}): pesquisa e rastreabilidade de um lote, verificação da cadeia no servidor e em Python (\cod{ledger.py}), validação de todas as cadeias, auditoria, estatísticas globais com o gráfico \cod{matplotlib}, gestão de utilizadores e ecrã de demonstração de fraude, com reposição do valor original mesmo depois de a aplicação ser fechada a meio.
-  \item \textbf{Testes~3 e~4} e os 17 testes unitários da Aplicação~C.
-  \item \textbf{Entrega}: o script \cod{entrega/verificar\_regras.py}, que confirma os nomes das 17 tabelas, o SQL parametrizado, a ausência de palavras-passe em claro e a separação das camadas; o gerador \cod{entrega/gerar\_entrega.py}, que produz o script único da base de dados, o arquivo do código e os hashes SHA-256 dos ficheiros entregues; e o teste dos ficheiros numa instância vazia.
-  \item \textbf{Integração}: opção ``Terminar Sessão'' nas três aplicações, \cod{Makefile} de cada aplicação, configuração de um único login com \cod{EXECUTE AS USER}, correção da vista das estatísticas globais e verificação só de leitura no servidor da UBI.
+  \item a \textbf{Aplicação~C}: pesquisa e rastreabilidade de um lote, verificação da cadeia no servidor e em Python (\cod{ledger.py}), validação de todas as cadeias, auditoria, estatísticas globais com o gráfico \cod{matplotlib}, gestão de utilizadores e ecrã de demonstração de fraude, com reposição do valor original mesmo que a aplicação seja fechada a meio;
+  \item os \textbf{Testes~3 e~4} e os 17 testes unitários da Aplicação~C;
+  \item a \textbf{entrega}: o script \cod{entrega/verificar\_regras.py}, que confirma os nomes das 17 tabelas, o SQL parametrizado, a ausência de palavras-passe em claro e a separação das camadas, e o gerador \cod{entrega/gerar\_entrega.py}, que produz o script único da base de dados, o arquivo do código e os hashes SHA-256 dos ficheiros;
+  \item a \textbf{integração final}: opção ``Terminar Sessão'' nas três aplicações, \cod{Makefile} de cada aplicação, configuração de um único login com \cod{EXECUTE AS USER}, correção da vista das estatísticas globais e verificação só de leitura no servidor da UBI.
 \end{itemize}
 
 Pseudocódigo da verificação de uma cadeia (comum ao servidor e à Aplicação~C):
