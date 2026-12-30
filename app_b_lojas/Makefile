@@ -31,6 +31,7 @@ config:
 	fi
 
 check: venv
+	@"$(PYTHON)" -c "import pyodbc" 2>/dev/null || { echo "Faltam os requisitos Python no .venv (pyodbc, matplotlib). Execute primeiro: make setup"; exit 1; }
 	cd "$(PROJECT_ROOT)" && "$(PYTHON)" -c 'import pyodbc; drivers = pyodbc.drivers(); supported = ("ODBC Driver 18 for SQL Server", "ODBC Driver 17 for SQL Server"); print("pyodbc:", pyodbc.version); print("Driver ODBC:", next((d for d in supported if d in drivers), "em falta")); assert any(d in drivers for d in supported), "Instale o Microsoft ODBC Driver 18 ou 17 for SQL Server";'
 	@test -f "$(PROJECT_ROOT)/config.ini" || { echo "Falta config.ini; execute make config e preencha-o."; exit 1; }
 
