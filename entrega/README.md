@@ -77,7 +77,7 @@ O gerador corre primeiro a verificação das regras e aborta se alguma falhar. D
 4. **Servidor da UBI (`BD_PL1_01`):**
    - Verificado em 30/12 só em leitura, com `~/bookledger-ubi/testar_ubi.sh --com-login`: as 4 roles (`app_operador`, `app_gestor_loja`, `app_consumidor`, `app_admin`) sem `db_owner`, as 4 contas de demonstração, as 14 cadeias oficiais válidas (servidor e Python de acordo) e os privilégios mínimos.
    - **Lote `252`** (criado com `op.gardunha`, sem eventos): apagado da `BD_PL1_01` em 30/12 com `~/bookledger-ubi/apagar_lote_252.sql`; a base voltou a 14 lotes, todos válidos.
-   - **Falta aplicar a vista corrigida:** correr na `BD_PL1_01` o `CREATE OR ALTER VIEW dbo.v_estatisticas_globais` de `sql/05_vistas.sql` (há uma cópia pronta em `~/bookledger-ubi/aplicar_vista_estatisticas.sql`). Sem ela, um lote novo ainda sem eventos volta a aparecer como "cadeia comprometida".
+   - **Vista corrigida aplicada** em 30/12: `dbo.v_estatisticas_globais` na `BD_PL1_01` já é a versão de `sql/05_vistas.sql` (14 lotes, 14 válidas, 0 comprometidas).
 5. **Folha de confirmação** (secção 5) assinada pelos três.
 6. **No dia 2 ou 3 de janeiro:** voltar a gerar os ficheiros com o relatório e cumprir a lista da secção 4.
 

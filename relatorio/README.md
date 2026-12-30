@@ -43,7 +43,6 @@ Procurar **`A COMPLETAR`** em `capitulos/` e em `../entrega/cap11_declaracao_ia.
 - Capítulo 9: outras conclusões do grupo, se as houver.
 - Capítulo 10: o epílogo, todo.
 - Capítulo 11: versões das ferramentas e o que cada elemento fez com elas.
-- Capítulo 7: confirmar que a vista corrigida foi aplicada na `BD_PL1_01`.
 
 O `make pdf` avisa se o PDF ainda tiver partes `A COMPLETAR`.
 
