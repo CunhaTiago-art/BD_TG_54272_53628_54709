@@ -6,7 +6,7 @@ O sistema acompanha cada lote de produto alimentar desde a captura ou produção
 
 - **Enunciado:** [`docs/enunciado.pdf`](docs/enunciado.pdf) (versão 2, 21/11/2026).
 - **Plano de divisão de trabalho:** [`docs/Plano de Divisão de Trabalho - BookLedger.pdf`](<docs/Plano de Divisão de Trabalho - BookLedger.pdf>).
-- **Contrato técnico** (tabelas, funções, *stored procedures*, vistas e *roles*): [`docs/CONTEXTO_NOVO.md`](docs/CONTEXTO_NOVO.md).
+- **Modelação conceptual e relacional:** [`Diagramas/der.md`](Diagramas/der.md) e [`Diagramas/esquema_relacional.md`](Diagramas/esquema_relacional.md).
 
 ---
 
@@ -27,16 +27,16 @@ O sistema acompanha cada lote de produto alimentar desde a captura ou produção
 
 ## Estado do projeto
 
-- [x] **Modelação:** DER conceptual em 3 versões e esquema relacional final em 3FN, com 17 tabelas, 31 chaves estrangeiras (3 compostas) e 9 chaves únicas compostas (`docs/diagramas/`).
+- [x] **Modelação:** DER conceptual em 3 versões e esquema relacional final em 3FN, com 17 tabelas, 31 chaves estrangeiras (3 compostas) e 9 chaves únicas compostas (`Diagramas/`).
 - [x] **Dados:** os 8 CSV oficiais do Moodle (`csv/`), carregados sem alterações.
 - [x] **Base de dados:** scripts `00` a `10` (`sql/`). Criam e povoam a base de raiz sem erros, com as 14 cadeias válidas. Testados em SQL Server 2022 e 2025 Express.
 - [x] **Aplicação A — Produtores e Intermediários** e **Testes 1 e 5** (Elemento 1).
 - [x] **Aplicação B — Lojas** e **Testes 2 e 6** (Elemento 2).
 - [x] **Aplicação C — Consumidor e Auditoria** e **Testes 3 e 4** (Elemento 3).
-- [x] **Os 6 testes obrigatórios passam** numa base criada de raiz (SQL Server 2022).
-- [x] **Ferramentas de entrega** (`entrega/`): verificação das regras e geração dos 3 ficheiros.
-- [ ] **Repetir os testes no servidor da UBI** (`BD_PL1_01`).
-- [ ] **Relatório final** (LaTeX) e **submissão no Moodle** até 3 de janeiro de 2027, às 23h59.
+- [x] **Terminar Sessão:** disponível nas 3 aplicações (fecha a janela principal e regressa ao ecrã de login).
+- [x] **Os 6 testes obrigatórios** (SQL Server 2022) e os **17 testes unitários** passam; as 3 aplicações foram testadas contra a BD da UBI (`BD_PL1_01`).
+- [x] **Ferramentas e artefactos de entrega** (`entrega/`): regras R1–R4 verificadas; `bd.sql`, `app.zip` (59 ficheiros) e `SHA256SUMS.txt` gerados.
+- [ ] **Relatório final** (LaTeX, incluindo Capítulo 11 assinado pelos três) e **submissão no Moodle** até 3 de janeiro de 2027, às 23h59.
 
 ---
 
@@ -49,29 +49,32 @@ A raiz tem apenas o código e a configuração. A documentação está em `docs/
 ├── README.md                          # Este documento
 ├── config.example.ini                 # Modelo do config.ini (sem palavras-passe)
 ├── requirements.txt                   # pyodbc e matplotlib
-├── .gitignore                         # Exclui config.ini, .env, .venv/, dist/, __pycache__/
+├── .gitignore                         # Exclui config.ini, CREDENCIAIS_LOCAIS.md, CONTAS_APPS.txt, .env, .venv/, dist/, __pycache__/
 │
 ├── app_a_produtores/                  # Aplicação A — Produtores e Intermediários (Elemento 1)
 │   ├── __main__.py                    #   python -m app_a_produtores
 │   ├── dados.py                       #   Único módulo com SQL (role rl_operador)
 │   ├── logica.py                      #   Regras de negócio (RF02–RF05, RF08)
-│   └── ui.py                          #   Interface Tkinter (5 separadores)
+│   ├── ui.py                          #   Interface Tkinter (5 separadores + Terminar Sessão)
+│   └── Makefile                       #   Atalhos Linux (setup, config, check-db, run, test)
 ├── app_b_lojas/                       # Aplicação B — Lojas (Elemento 2)
 │   ├── __main__.py                    #   python -m app_b_lojas
 │   ├── dados.py                       #   Único módulo com SQL (role rl_gestor_loja)
 │   ├── logica.py                      #   Validações e regras da loja (RF03, RF06, RF08, RF11)
-│   └── ui.py                          #   Interface Tkinter (5 separadores)
+│   ├── ui.py                          #   Interface Tkinter (5 separadores + Terminar Sessão)
+│   └── Makefile                       #   Atalhos Linux (setup, config, check-db, run, test)
 ├── app_c_consumidor_auditoria/        # Aplicação C — Consumidor e Auditoria (Elemento 3)
 │   ├── __main__.py                    #   python -m app_c_consumidor_auditoria
 │   ├── dados.py                       #   Único módulo com SQL (rl_consumidor, rl_admin e ligação [fraude])
 │   ├── ledger.py                      #   Verificação do BookLedger em Python (SHA-256 recalculado no cliente)
 │   ├── logica.py                      #   Login por perfil, validação, utilizadores e demonstração de fraude
-│   └── ui.py                          #   Interface Tkinter (Consumidor: 1 separador; Administrador: 6)
+│   ├── ui.py                          #   Interface Tkinter (Consumidor: 1 separador; Admin: 6 + Terminar Sessão)
+│   └── Makefile                       #   Atalhos Linux (setup, config, check-db, run, test)
 ├── common/                            # Camada comum às três aplicações
 │   ├── db.py                          #   Ligação pyodbc parametrizada (SQL/Windows, EXECUTE AS USER)
 │   ├── auth.py                        #   PBKDF2-HMAC-SHA256 e sessão assinada (SESSION_CONTEXT)
 │   ├── validacao.py                   #   Constantes do domínio, validadores GS1/ISO e leitor de CSV
-│   └── ui.py                          #   Utilitários Tkinter e janela de login (sem acesso à BD)
+│   └── ui.py                          #   Utilitários Tkinter, janela de login e confirmação de terminar sessão
 │
 ├── csv/                               # 8 CSV oficiais do Moodle (';', UTF-8)
 │   ├── produtos.csv · fornecedores.csv · certificacoes.csv · lojas.csv
@@ -105,17 +108,26 @@ A raiz tem apenas o código e a configuração. A documentação está em `docs/
 │   └── unitarios_app_c.py                                 # 17 testes sem base de dados
 ├── entrega/                           # Ponto 5 do plano: entrega, integridade e confirmação
 │   ├── verificar_regras.py            #   17 tabelas, SQL parametrizado, sem palavras-passe, RNF07
-│   ├── gerar_entrega.py               #   Gera os 3 ficheiros do Moodle em dist/
+│   ├── gerar_entrega.py               #   Gera os 3 ficheiros do Moodle em dist/ (ou --saida entrega)
+│   ├── a53628-a54272-a54709-bd.sql    #   Script único da base de dados (pronto a submeter)
+│   ├── a53628-a54272-a54709-app.zip   #   Código-fonte das aplicações (pronto a submeter)
+│   ├── SHA256SUMS.txt                 #   Hashes SHA-256 dos artefactos de entrega
 │   ├── cap11_declaracao_ia.tex        #   Rascunho do capítulo 11 (declaração de IA)
 │   └── README.md                      #   Lista de verificação final e folha de confirmação
-│
-└── docs/                              # Documentação
+├── Diagramas/                         # Modelação conceptual e relacional
+│   ├── der.md                         #   Evolução do DER (v1 → v3) e decisões de modelação
+│   ├── esquema_relacional.md          #   Esquema relacional final (3FN) e restrições
+│   ├── der_v1_nucleo.erdplus · der_v2_bookledger_alertas.erdplus · der_v3_final.erdplus
+│   ├── esquema_relacional_final.erdplus
+│   ├── Explicação dos Diagramas.png
+│   └── gerar_erdplus.py               #   Regenera os 4 ficheiros .erdplus
+├── relatorio/                         # Figuras e scripts do relatório LaTeX
+│   ├── figuras/                       #   der_v1.pdf, der_v2.pdf, der_v3.pdf, esquema_relacional.pdf
+│   └── scripts/gerar_diagramas_erdplus.py
+└── docs/                              # Enunciado, plano de trabalho e referências
     ├── enunciado.pdf
     ├── Plano de Divisão de Trabalho - BookLedger.pdf
-    ├── CONTEXTO_NOVO.md               #   Contrato técnico completo e atualizado
-    ├── diagramas/                     #   DER v1 → v3, esquema relacional final (.erdplus) e gerar_erdplus.py
-    ├── referencias/                   #   Exemplos de relatórios (de outros trabalhos)
-    └── historico/                     #   CONTEXTO.md, PROGRESSO.md e App-B-so-alteracoes.zip (já aplicado)
+    └── referencias/                   #   Exemplos de relatórios (de outros trabalhos)
 ```
 
 Cada elemento pode ter também uma pasta **`Moodle/`** local com o material dado pelo professor (enunciado, CSV, exemplo de aplicação e capturas de acesso ao servidor). Essa pasta é **ignorada pelo Git**, porque inclui credenciais e um executável. A aplicação usa sempre os CSV de `csv/`, que são iguais aos do Moodle.
@@ -223,10 +235,11 @@ python loader/gerar_sql_csv.py
 | **B — Lojas** | `python -m app_b_lojas` | `gestor.lis01` | Receções e vendas com controlo de existências e recusa de lotes recolhidos (RF03, RF06); alertas e notificações (RF08); estatísticas da loja (RF11) |
 | **C — Consumidor e Auditoria** | `python -m app_c_consumidor_auditoria` | `consumidor.ana` ou `admin` | Pesquisa por código ou EAN, com cronologia, origem, empresas e certificações (RF09); validação de um lote ou de todos, com auditoria (RF10); estatísticas globais com gráfico matplotlib (RF11); utilizadores (RF12); demonstração de fraude |
 
-**Notas sobre a Aplicação C:**
+**Notas sobre as aplicações:**
 
-- **Login:** a mesma janela serve os dois perfis, e cada conta entra com a ligação da sua role (`rl_consumidor` ou `rl_admin`).
-- **Makefile (Linux):** na pasta `app_c_consumidor_auditoria/`, executa `make setup` para preparar o ambiente, `make config` para criar `config.ini` (sem o sobrescrever), `make check-db` para testar a ligação e `make run` para iniciar. `make help` lista os restantes comandos. O Microsoft ODBC Driver 18 e o SQL Server têm de estar instalados/configurados à parte.
+- **Terminar Sessão:** disponível nas 3 aplicações; encerra a sessão atual (`SESSION_CONTEXT`) e volta a apresentar o ecrã de login sem fechar o processo.
+- **Makefiles (Linux):** cada aplicação (`app_a_produtores/`, `app_b_lojas/` e `app_c_consumidor_auditoria/`) inclui um `Makefile` com `make setup`, `make config`, `make check-db`, `make run` e `make test` (`make help` lista todos os alvos). O Microsoft ODBC Driver 18 e o SQL Server têm de estar instalados/configurados à parte.
+- **Login na Aplicação C:** a mesma janela serve os dois perfis, e cada conta entra com a ligação da sua role (`rl_consumidor` ou `rl_admin`).
 - **Verificação da cadeia:** é feita no SQL Server (`sp_validar_lote`, que fica na auditoria) e repetida em Python (`ledger.py`), que recalcula o SHA-256 sem usar o hash do servidor.
 - **Demonstração de fraude:** nem o perfil Administrador pode alterar eventos (`DENY` e trigger `trg_evento_imutavel`). O ecrã usa a ligação `[fraude]` para desativar o trigger, alterar um evento e reativá-lo, tudo numa só transação, e mostra a deteção.
   - Antes de alterar, mostra o servidor, a base e o login, e grava o valor original em `~/.bookledger/fraude_pendente.json`.
@@ -344,9 +357,7 @@ O trabalho comum, a cargo de todo o grupo, inclui a base de dados, o carregament
 
 ## Documentação
 
-- [`docs/CONTEXTO_NOVO.md`](docs/CONTEXTO_NOVO.md): contrato técnico completo (tabelas, funções, *stored procedures*, vistas e roles).
-- [`docs/diagramas/der.md`](docs/diagramas/der.md): evolução do DER conceptual (v1 → v3) e decisões de modelação.
-- [`docs/diagramas/esquema_relacional.md`](docs/diagramas/esquema_relacional.md): esquema relacional em 3FN, chaves únicas compostas e desnormalizações justificadas.
-- `docs/diagramas/*.erdplus`: abrem no ERDPlus. Regeneram-se com `python docs/diagramas/gerar_erdplus.py`.
-- [`docs/historico/`](docs/historico/): especificação e auditoria iniciais (`CONTEXTO.md`) e registo de marcos (`PROGRESSO.md`). Usam caminhos antigos: `TG/` era a raiz deste repositório e `Diagramas/` passou a `docs/diagramas/`.
+- [`Diagramas/der.md`](Diagramas/der.md): evolução do DER conceptual (v1 → v3) e decisões de modelação.
+- [`Diagramas/esquema_relacional.md`](Diagramas/esquema_relacional.md): esquema relacional em 3FN, chaves únicas compostas e desnormalizações justificadas.
+- `Diagramas/*.erdplus`: abrem no ERDPlus. Regeneram-se com `python Diagramas/gerar_erdplus.py`.
 - [`entrega/README.md`](entrega/README.md): regras e lista de verificação da entrega.
