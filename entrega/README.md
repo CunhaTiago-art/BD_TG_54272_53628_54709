@@ -15,7 +15,7 @@ Os números de aluno vão sempre **por ordem crescente**: `a53628-a54272-a54709`
 |---|---|---|
 | [`a53628-a54272-a54709-bd.sql`](a53628-a54272-a54709-bd.sql) | Script único que recria a estrutura e os dados (`sql/00_run_all.sql` com os scripts 01 a 09 incluídos) | **Pronto e testado** |
 | [`a53628-a54272-a54709-app.zip`](a53628-a54272-a54709-app.zip) | Código-fonte das 3 aplicações (incl. «Terminar Sessão» e Makefiles), `common/`, `loader/`, `tests/`, `sql/`, `csv/`, `README.md`, `requirements.txt` e `config.example.ini` (59 ficheiros) | **Pronto e testado** |
-| `a53628-a54272-a54709-rel.pdf` | Relatório (LaTeX, estrutura da secção 19) | **Em falta**: o relatório ainda não existe |
+| [`a53628-a54272-a54709-rel.pdf`](a53628-a54272-a54709-rel.pdf) | Relatório (LaTeX, estrutura da secção 19, 112 páginas) | **Gerado em 30/12**; falta a revisão das partes pessoais `[A COMPLETAR]` e voltar a gerar |
 | [`SHA256SUMS.txt`](SHA256SUMS.txt) | SHA-256 dos ficheiros acima, para confirmar que o que se submete é o que foi testado | Pronto |
 
 **Como foram testados** (SQL Server 2022, ODBC Driver 18):
@@ -63,8 +63,8 @@ O gerador corre primeiro a verificação das regras e aborta se alguma falhar. D
 | 12 | Estatísticas globais e gráfico matplotlib | App C | Feito: valores iguais a contagens diretas na BD |
 | 13 | 6 testes obrigatórios | `tests/` | Feito: todos passam numa BD criada pelo `bd.sql` |
 | 14.1–14.2 | DER e modelo relacional em ERDPlus | `Diagramas/` | Feito; as imagens da evolução do DER estão em `relatorio/figuras/` |
-| 17 | 3 ficheiros | esta pasta | **Falta o `rel.pdf`** |
-| 19 | Relatório (capítulos 1 a 14) | — | **Em falta** |
+| 17 | 3 ficheiros | esta pasta | Os 3 gerados; o `rel.pdf` ainda tem partes `[A COMPLETAR]` |
+| 19 | Relatório (capítulos 1 a 14) | [`relatorio/`](../relatorio/) | Feito; faltam as revisões pessoais |
 | 20 | Declaração de IA assinada pelos três | [`cap11_declaracao_ia.tex`](cap11_declaracao_ia.tex) | **Rascunho**: faltam dados de cada elemento |
 
 ### Em aberto
