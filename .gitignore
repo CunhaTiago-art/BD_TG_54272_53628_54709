@@ -35,17 +35,3 @@ Moodle/
 # Ficheiros temporários de editores (podem conter palavras-passe do config)
 *.swp
 *~
-
-# Aplicações A, B e C e ficheiros dependentes (mantidos apenas localmente)
-/app_a_produtores/
-/app_b_lojas/
-/app_c_consumidor_auditoria/
-/common/
-/tests/
-/config.example.ini
-/requirements.txt
-/loader/definir_passwords_seed.py
-/entrega/a53628-a54272-a54709-app.zip
-/entrega/gerar_entrega.py
-/entrega/verificar_regras.py
-/docs/referencias/
