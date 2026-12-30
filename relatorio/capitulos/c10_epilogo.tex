@@ -1,16 +1,29 @@
 \chapter{Epílogo}
 \label{chap:epilogo}
 
-\acompletar{reflexão crítica do grupo sobre a unidade curricular: pontos a manter, a alterar e a eliminar. Este capítulo tem de ser escrito pelos elementos do grupo}
+\acompletar{proposta escrita com o Claude Code; o grupo revê, altera e confirma que corresponde à sua opinião}
+
+Este capítulo apresenta a reflexão do grupo sobre a unidade curricular de Bases de Dados.
 
 \section{Pontos a manter}
 
-\acompletar{}
+\begin{itemize}
+  \item \textbf{Um trabalho prático com um caso realista e dados reais.} Os ficheiros CSV oficiais, com lotes, empresas e eventos verosímeis, obrigaram a tomar decisões de modelação que um enunciado puramente teórico não levanta, como a relação N:M entre documentos e eventos ou o produtor que é um transformador.
+  \item \textbf{O BookLedger.} Ligar a matéria de integridade, transações, triggers e privilégios a um problema atual --- detetar a adulteração de registos --- tornou evidente para que serve cada mecanismo da base de dados.
+  \item \textbf{A ênfase em pôr a lógica no servidor.} Implementar as regras em procedimentos, triggers e roles, e não só nas aplicações, mostrou na prática a diferença entre uma regra que as aplicações respeitam e uma regra que a base de dados garante.
+  \item \textbf{O acesso a um servidor SQL Server da universidade}, que permitiu trabalhar num ambiente cliente/servidor real.
+\end{itemize}
 
 \section{Pontos a alterar}
 
-\acompletar{}
+\begin{itemize}
+  \item \textbf{O acesso ao servidor da UBI.} Ter um único login por grupo, partilhado e com privilégios de dono da base, obriga a soluções como a impersonação para aplicar os privilégios mínimos. Um login por perfil, ou a permissão de criar utilizadores na base do grupo, aproximaria o trabalho do que se pede na secção 9.
+  \item \textbf{O calendário.} O trabalho concentra-se nas semanas antes do Natal e na passagem de ano, em simultâneo com outras unidades curriculares; uma entrega intermédia, por exemplo do modelo de dados, distribuiria melhor o esforço e daria retorno mais cedo.
+  \item \textbf{Exemplos de aplicações cliente.} Um pequeno exemplo de referência de uma aplicação Python ligada ao SQL Server, com consultas parametrizadas e tratamento de erros, ajudaria a uniformizar o ponto de partida dos grupos.
+\end{itemize}
 
 \section{Pontos a eliminar}
 
-\acompletar{}
+\begin{itemize}
+  \item \textbf{A exigência de dez registos nas tabelas técnicas.} Tabelas como a de erros de importação ou a da chave da sessão não têm, pela sua natureza, dez registos legítimos; seria mais claro limitar a regra às tabelas do domínio.
+\end{itemize}
